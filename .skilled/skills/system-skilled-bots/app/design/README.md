@@ -34,8 +34,8 @@ The frames come from the crate's own tests. [`write-frames.sh`](write-frames.sh)
 
 | Fixture | Source |
 |---|---|
-| `mockups.md` | [The terminal screen design](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/c43b16660a70eb27a7b40c4746c476651538e29c/specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md) |
-| `chat-mockups.md` | [The chat pane design](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/c43b16660a70eb27a7b40c4746c476651538e29c/specs/system-skilled-bots/003-openbot-parity-build/010-conversations/001-chat-ux-and-pane-map/design/mockups.md) |
+| `mockups.md` | [The terminal screen design](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/6a525f415d138f6d8d6b2027d552f3400722a721/specs/system-skilled-bots/003-openbot-parity-build/003-terminal-screen/001-ux-and-component-map/design/mockups.md) |
+| `chat-mockups.md` | [The chat pane design](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/6a525f415d138f6d8d6b2027d552f3400722a721/specs/system-skilled-bots/003-openbot-parity-build/010-conversations/001-chat-ux-and-pane-map/design/mockups.md) |
 
 ---
 

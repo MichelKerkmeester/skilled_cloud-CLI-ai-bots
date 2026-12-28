@@ -150,4 +150,4 @@ The first command runs the `tests.rs` module with the rest of the crate's unit t
 - [`../components/README.md`](../components/README.md) the parts that draw the labels this table holds
 - [`../../README.md`](../../README.md) the crate: build, run, keys and exit codes
 - [`../../tests/README.md`](../../tests/README.md) the integration tests
-- [the module layout design](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/c43b16660a70eb27a7b40c4746c476651538e29c/specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/010-ui-architecture/design/ui-architecture.md) the design document for the module layout
+- [the module layout design](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/6a525f415d138f6d8d6b2027d552f3400722a721/specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/010-ui-architecture/design/ui-architecture.md) the design document for the module layout
