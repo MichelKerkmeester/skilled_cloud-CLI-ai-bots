@@ -1,0 +1,319 @@
+{
+  "contract": 2,
+  "payloads": {
+    "chat-transcript": {
+      "$": [
+        "object"
+      ],
+      "$.conversationId": [
+        "string"
+      ],
+      "$.messages": [
+        "array"
+      ],
+      "$.messages[]": [
+        "object"
+      ],
+      "$.messages[].at": [
+        "string"
+      ],
+      "$.messages[].botId": [
+        "string"
+      ],
+      "$.messages[].by": [
+        "string"
+      ],
+      "$.messages[].conversationId": [
+        "string"
+      ],
+      "$.messages[].id": [
+        "string"
+      ],
+      "$.messages[].role": [
+        "string"
+      ],
+      "$.messages[].runId": [
+        "null",
+        "string"
+      ],
+      "$.messages[].schemaVersion": [
+        "number"
+      ],
+      "$.messages[].text": [
+        "string"
+      ],
+      "$.version": [
+        "number"
+      ]
+    },
+    "chat-list": {
+      "$": [
+        "object"
+      ],
+      "$.alias": [
+        "null"
+      ],
+      "$.botId": [
+        "string"
+      ],
+      "$.conversations": [
+        "array"
+      ],
+      "$.conversations[]": [
+        "object"
+      ],
+      "$.conversations[].conversationId": [
+        "string"
+      ],
+      "$.conversations[].lastMessageAt": [
+        "string"
+      ],
+      "$.conversations[].title": [
+        "string"
+      ],
+      "$.conversations[].titleSource": [
+        "string"
+      ],
+      "$.version": [
+        "number"
+      ]
+    },
+    "inbox": {
+      "$": [
+        "object"
+      ],
+      "$.items": [
+        "array"
+      ],
+      "$.items[]": [
+        "object"
+      ],
+      "$.items[].actionKind": [
+        "string"
+      ],
+      "$.items[].answer": [
+        "null"
+      ],
+      "$.items[].args": [
+        "null",
+        "object"
+      ],
+      "$.items[].args.command": [
+        "string"
+      ],
+      "$.items[].asked": [
+        "string"
+      ],
+      "$.items[].askedAgain": [
+        "null"
+      ],
+      "$.items[].askedAgainAt": [
+        "null"
+      ],
+      "$.items[].asks": [
+        "string"
+      ],
+      "$.items[].at": [
+        "string"
+      ],
+      "$.items[].botId": [
+        "string"
+      ],
+      "$.items[].changedKeys": [
+        "null"
+      ],
+      "$.items[].clash": [
+        "null"
+      ],
+      "$.items[].commandKinds": [
+        "array",
+        "null"
+      ],
+      "$.items[].commandKinds[]": [
+        "string"
+      ],
+      "$.items[].createdAt": [
+        "string"
+      ],
+      "$.items[].expiresAt": [
+        "string"
+      ],
+      "$.items[].grants": [
+        "null",
+        "object"
+      ],
+      "$.items[].grants.action": [
+        "string"
+      ],
+      "$.items[].grants.grantedAt": [
+        "null"
+      ],
+      "$.items[].grants.grantedBy": [
+        "null"
+      ],
+      "$.items[].grants.kind": [
+        "string"
+      ],
+      "$.items[].grants.rung": [
+        "string"
+      ],
+      "$.items[].grants.scope": [
+        "null"
+      ],
+      "$.items[].id": [
+        "string"
+      ],
+      "$.items[].kind": [
+        "null"
+      ],
+      "$.items[].kindShown": [
+        "null",
+        "string"
+      ],
+      "$.items[].masked": [
+        "boolean"
+      ],
+      "$.items[].notice": [
+        "null"
+      ],
+      "$.items[].options": [
+        "array",
+        "null"
+      ],
+      "$.items[].options[]": [
+        "string"
+      ],
+      "$.items[].proposal": [
+        "null"
+      ],
+      "$.items[].question": [
+        "string"
+      ],
+      "$.items[].questions": [
+        "array"
+      ],
+      "$.items[].questions[]": [
+        "object"
+      ],
+      "$.items[].questions[].asks": [
+        "string"
+      ],
+      "$.items[].questions[].facts": [
+        "object"
+      ],
+      "$.items[].questions[].facts.asked": [
+        "string"
+      ],
+      "$.items[].questions[].facts.asks": [
+        "string"
+      ],
+      "$.items[].questions[].facts.clash": [
+        "null"
+      ],
+      "$.items[].questions[].facts.commandKinds": [
+        "null"
+      ],
+      "$.items[].questions[].facts.kindShown": [
+        "null"
+      ],
+      "$.items[].questions[].facts.masked": [
+        "boolean"
+      ],
+      "$.items[].questions[].facts.where": [
+        "null"
+      ],
+      "$.items[].questions[].facts.yesNo": [
+        "boolean"
+      ],
+      "$.items[].questions[].id": [
+        "string"
+      ],
+      "$.items[].questions[].options": [
+        "array",
+        "null"
+      ],
+      "$.items[].questions[].options[]": [
+        "object"
+      ],
+      "$.items[].questions[].options[].description": [
+        "null",
+        "string"
+      ],
+      "$.items[].questions[].options[].label": [
+        "string"
+      ],
+      "$.items[].questions[].required": [
+        "boolean"
+      ],
+      "$.items[].questions[].text": [
+        "string"
+      ],
+      "$.items[].standing": [
+        "object"
+      ],
+      "$.items[].standing.because": [
+        "string"
+      ],
+      "$.items[].standing.covers": [
+        "string"
+      ],
+      "$.items[].standing.kind": [
+        "string"
+      ],
+      "$.items[].standing.maxHours": [
+        "number"
+      ],
+      "$.items[].standing.offer": [
+        "boolean"
+      ],
+      "$.items[].standing.target": [
+        "null"
+      ],
+      "$.items[].state": [
+        "string"
+      ],
+      "$.items[].where": [
+        "null",
+        "object"
+      ],
+      "$.items[].where.branch": [
+        "string"
+      ],
+      "$.items[].where.kind": [
+        "string"
+      ],
+      "$.items[].where.path": [
+        "string"
+      ],
+      "$.items[].yesNo": [
+        "boolean"
+      ],
+      "$.version": [
+        "number"
+      ]
+    }
+  },
+  "fixtureLag": {
+    "inbox.grant.json": [
+      "$.items[].questions",
+      "$.items[].questions[]",
+      "$.items[].questions[].asks",
+      "$.items[].questions[].facts",
+      "$.items[].questions[].facts.asked",
+      "$.items[].questions[].facts.asks",
+      "$.items[].questions[].facts.clash",
+      "$.items[].questions[].facts.commandKinds",
+      "$.items[].questions[].facts.kindShown",
+      "$.items[].questions[].facts.masked",
+      "$.items[].questions[].facts.where",
+      "$.items[].questions[].facts.yesNo",
+      "$.items[].questions[].id",
+      "$.items[].questions[].options",
+      "$.items[].questions[].options[]",
+      "$.items[].questions[].options[].description",
+      "$.items[].questions[].options[].label",
+      "$.items[].questions[].required",
+      "$.items[].questions[].text"
+    ]
+  }
+}

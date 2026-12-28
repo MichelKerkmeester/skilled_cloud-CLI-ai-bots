@@ -1,0 +1,80 @@
+---
+description: Check a repository's bots/ folder with the bot definition checker, read-only, naming each failed invariant. :auto/:confirm.
+argument-hint: "[--root <dir>] [--strict] [--bot <id>] [--json] [:auto|:confirm]"
+allowed-tools: Read, Bash, Grep, Glob
+---
+<!-- skill_agent: system-skilled-bots -->
+
+# /doctor:bots Router
+
+This command is a thin router. It runs the bot definition checker once over a repository's `bots/` folder, the read-only setup check, the read-only listener check and the read-only readiness report, then loads its workflow YAML and the presentation contract.
+
+## 0. OPTIONAL INPUT
+
+`/doctor:bots` takes no positional target. `--root <dir>` names the repository whose `bots/` folder is checked, and the current working directory is used without it. `--strict` turns advisory findings into failures. `--bot <id>` checks `bots/<id>/BOT.md` alone, with the repository checks it depends on. `--json` has the checker print one JSON document instead of finding lines.
+
+---
+
+## 1. ROUTER CONTRACT
+
+Do not dispatch agents from this Markdown file. Do not edit workflow YAML while executing this command. Do not edit a `BOT.md`: this route only reads, and the `skilled-bot-creation` mode of `system-skilled-bots` owns every edit.
+
+Load the presentation contract before showing the setup display, the check report, a result summary or next-step text.
+
+---
+
+## 2. OWNED ASSETS
+
+| Purpose | Asset |
+|---------|-------|
+| Presentation source of truth | `.skilled/commands/doctor/assets/doctor-bots-presentation.txt` |
+| Auto workflow | `.skilled/commands/doctor/assets/doctor-bots-auto.yaml` |
+| Confirm workflow | `.skilled/commands/doctor/assets/doctor-bots-confirm.yaml` |
+| Definition checker | `.skilled/skills/system-skilled-bots/scripts/bot-check.cjs` |
+| Setup check | `.skilled/bin/bots.cjs`, the `setup --check --json` form only |
+| Listener check | `.skilled/bin/bots.cjs`, the `channel list --json` form only |
+| Readiness report | `.skilled/bin/bots.cjs`, the `status --ready --json` form only |
+
+---
+
+## 3. MODE ROUTING
+
+- If any referenced asset is missing, stop and report the missing path.
+- The YAML owns workflow behavior. The presentation text owns visible wording and layout.
+
+1. Parse `$ARGUMENTS` for attached suffixes: `:auto` sets `execution_mode = AUTONOMOUS`, `:confirm` sets `INTERACTIVE`, and no suffix uses the confirm workflow.
+2. Parse `--root`, `--strict`, `--bot` and `--json`, and reject any other argument before the YAML loads, with the argument failure wording from the presentation contract.
+3. Read `.skilled/commands/doctor/assets/doctor-bots-presentation.txt` and run its setup resolution.
+4. Load the workflow YAML bound to the resolved mode from the EXECUTION TARGETS table below.
+5. Execute the selected YAML step by step.
+6. Use the presentation contract, not this router, for prompts, the check report and result display.
+
+---
+
+## 4. EXECUTION TARGETS
+
+| Target | Workflow |
+|--------|----------|
+| `bots-check` | `.skilled/commands/doctor/assets/doctor-bots-auto.yaml` |
+
+The `:confirm` workflow, `.skilled/commands/doctor/assets/doctor-bots-confirm.yaml`, runs the same `bots-check` route with one checkpoint. Section 3 names when it is chosen.
+
+---
+
+## 5. PRESENTATION BOUNDARY
+
+The argument failure wording, the setup dashboard, the check report, result templates and next-step text live only in `.skilled/commands/doctor/assets/doctor-bots-presentation.txt`.
+
+---
+
+## 6. WORKFLOW SUMMARY
+
+The bound workflow YAML runs `bot-check.cjs` once on the repository, passing `--bot` and `--json` through when given, shows every finding line as printed with its invariant id (every refusal of one BOT.md, not only the first), and maps the exit status to a result: 0 passes, 1 names the failed invariants, 2 means the audit could not finish.
+Lines whose invariant id is `workflow`, `workflow-steps`, `workflow-chain` or starts with `workflow.` report the declared workflow files beside the bot folders, and the presentation contract shows them in their own block beside the bot findings.
+After the checker, the workflow runs `node .skilled/bin/bots.cjs setup --check --json --repo "{root}"` once and shows each setup step with its state and the next command. That leg reads local state only, never runs setup and never changes the status, and it names `node .skilled/bin/bots.cjs setup` when a step is left.
+Last, the workflow runs `node .skilled/bin/bots.cjs channel list --json --repo "{root}"` once and names each listener that is degraded (its polls keep failing or it is waiting out a provider limit until it connects again on its own), credential-rejected (it stopped because the provider refused its credential), halted (the provider stopped it for a setting a relaunch cannot fix) or down while its channel is enabled, each with its repair when it has one, and names each channel with a dead letter, a send that may not have arrived, with `bots channel dead` as the repair, warning past 500 on one channel that every drain pass reads them all and naming `bots channel dismiss --older-than`. It also names a Slack workspace recorded as refusing message metadata, with the file to delete once the app accepts it. That leg reads local state only and never changes the status.
+Last, the workflow runs `node .skilled/bin/bots.cjs status --ready --json --repo "{root}"` once after the listener leg and shows one line for each host gap and bot gap with its fix, showing each bot with `ready: true` as ready and each bot with `ready: false` as not ready (blocked by the host gap when it has no gap of its own). That leg reads local state only, changes nothing and never changes the status. A bot may also carry `notes`, such as that a run from this session would be refused because the session is hosted by the bot's own executor; a note never changes `ready`, the gaps or the exit code.
+The `font` row passes when a JetBrainsMono Nerd Font file sits in `~/Library/Fonts` or `/Library/Fonts`, the font `bots ui` opens its own window in. Without one it reads missing with `brew install --cask font-jetbrains-mono-nerd-font` as its next step, which `bots setup` runs only after a typed yes, and off macOS it reads unavailable.
+`:auto` executes autonomously.
+`:confirm` stops once, before the checker runs.
+The route writes nothing.

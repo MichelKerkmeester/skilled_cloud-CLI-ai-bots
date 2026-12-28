@@ -1,0 +1,103 @@
+{
+  "resourceContractVersion": 1,
+  "skill": "system-skilled-bots",
+  "version": "1.9.0.0",
+  "description": "Declarative packet registry: workflowMode, packetKind, backendKind, toolSurface, and advisorRouting for system-skilled-bots. The advisor routes the hub identity; the hub selects one of four workflow packets: skilled-bot-creation, skilled-bot-execution, skilled-bot-scheduling and skilled-bot-status.",
+  "discriminator": {
+    "workflowMode": "Public hub/mode key. Stable identity used by the hub router and this registry. Carried by every mode.",
+    "packetKind": "Axis discriminator: workflow for process/lifecycle packets, surface for read-only evidence-base packets, transport for packets that bridge to an external tool's CLI/MCP surface.",
+    "backendKind": "Which backend runs the mode. Create uses template-scaffold. Run, schedule and status use bots-cli, the bots runtime verbs."
+  },
+  "advisorRoutingContract": {
+    "routingClass": "How the advisor finds the packet. lexical = weighted-regex scoring and projection maps. alias-fold = projection-only alias. metadata = resolved by hub membership with no advisor map entry. command-bridge = routed by command. Every mode here uses metadata.",
+    "legacyAdvisorId": "Legacy skill id used by lexical and alias-fold projection maps only.",
+    "advisorDefaultMode": "Marks the default mode a multi-mode legacy id folds to. Never inferred from array order.",
+    "legacyAliases": "Advisor system-id aliases for lexical or alias-fold routes; drift guards compare these order-insensitively.",
+    "driftGuard": "Path to the registry-vs-advisor drift-guard test. Required (here or in the advisor-projection extension) when any mode uses routingClass lexical or alias-fold.",
+    "packetSkillName": "The packet SKILL.md name. Folder equals packetSkillName unless grandfatheredFolderMismatch is true.",
+    "grandfatheredFolderMismatch": "Required on every mode; false unless a legacy folder/name mismatch is intentionally preserved.",
+    "toolSurface": "Required on every mode; declares allowed tools, forbidden tools, mutating posture, and any bash allowlist."
+  },
+  "modes": [
+    {
+      "workflowMode": "skilled-bot-creation",
+      "packetKind": "workflow",
+      "backendKind": "template-scaffold",
+      "toolSurface": {
+        "allowed": ["Read", "Write", "Edit", "Grep", "Glob"],
+        "forbidden": ["Bash", "Task"],
+        "mutatesWorkspace": true,
+        "bashAllowlist": []
+      },
+      "packet": "skilled-bot-creation",
+      "packetSkillName": "skilled-bot-creation",
+      "grandfatheredFolderMismatch": false,
+      "command": "/bots:create",
+      "aliases": ["author a bot", "write a bot", "create a bot", "new bot.md", "bot definition", "edit a bot", "bot recipe", "a bot from a recipe", "make a bot that triggers when", "factory bot", "factory recipe"],
+      "advisorRouting": {
+        "routingClass": "metadata",
+        "packetSkillName": "skilled-bot-creation"
+      }
+    },
+    {
+      "workflowMode": "skilled-bot-execution",
+      "packetKind": "workflow",
+      "backendKind": "bots-cli",
+      "toolSurface": {
+        "allowed": ["Read", "Bash", "Grep", "Glob"],
+        "forbidden": ["Write", "Edit", "Task"],
+        "mutatesWorkspace": true,
+        "bashAllowlist": ["node .skilled/bin/bots.cjs"]
+      },
+      "packet": "skilled-bot-execution",
+      "packetSkillName": "skilled-bot-execution",
+      "grandfatheredFolderMismatch": false,
+      "command": "/bots:run",
+      "aliases": ["run the bot", "run a bot", "drain the bot queue", "drain the bot", "enqueue a bot run", "answer the bot", "bots answer", "bot's pending request", "bots chat", "chat with my bot", "bot conversation", "bots channel", "bot messaging channel", "bot channel roster", "bot answers on", "bots remember", "bot memory", "bots skill propose", "bot skill proposal", "manage bot channels", "remember for the bot", "propose a bot skill", "bot's memory", "in the bot's memory", "keep the bot thread", "bot once now", "run the bot once", "bot once", "skill from the finished bot run", "skill from the bot run", "software factory", "setup factory"],
+      "advisorRouting": {
+        "routingClass": "metadata",
+        "packetSkillName": "skilled-bot-execution"
+      }
+    },
+    {
+      "workflowMode": "skilled-bot-scheduling",
+      "packetKind": "workflow",
+      "backendKind": "bots-cli",
+      "toolSurface": {
+        "allowed": ["Read", "Bash", "Grep", "Glob"],
+        "forbidden": ["Write", "Edit", "Task"],
+        "mutatesWorkspace": false,
+        "bashAllowlist": ["node .skilled/bin/bots.cjs"]
+      },
+      "packet": "skilled-bot-scheduling",
+      "packetSkillName": "skilled-bot-scheduling",
+      "grandfatheredFolderMismatch": false,
+      "command": "/bots:schedule",
+      "aliases": ["schedule a bot", "pause the bot", "resume the bot", "enable the bot", "disable the bot"],
+      "advisorRouting": {
+        "routingClass": "metadata",
+        "packetSkillName": "skilled-bot-scheduling"
+      }
+    },
+    {
+      "workflowMode": "skilled-bot-status",
+      "packetKind": "workflow",
+      "backendKind": "bots-cli",
+      "toolSurface": {
+        "allowed": ["Read", "Bash", "Grep", "Glob"],
+        "forbidden": ["Write", "Edit", "Task"],
+        "mutatesWorkspace": false,
+        "bashAllowlist": ["node .skilled/bin/bots.cjs list", "node .skilled/bin/bots.cjs show", "node .skilled/bin/bots.cjs status", "node .skilled/bin/bots.cjs inbox", "node .skilled/bin/bots.cjs activity", "node .skilled/bin/bots.cjs routines", "node .skilled/bin/bots.cjs runs", "node .skilled/bin/bots.cjs grants list", "node .skilled/bin/bots.cjs channel list", "node .skilled/bin/bots.cjs remember --list", "node .skilled/bin/bots.cjs workflow check", "node .skilled/bin/bots.cjs help"]
+      },
+      "packet": "skilled-bot-status",
+      "packetSkillName": "skilled-bot-status",
+      "grandfatheredFolderMismatch": false,
+      "command": "/bots:status",
+      "aliases": ["bots list", "list my bots", "bots show", "bot timeline", "bot status", "bots status", "last bot run", "which bots are installed", "bot inbox", "bots inbox", "what do the bots need from me", "open bot needs-you items", "bots activity", "bot activity", "bots routines", "bot routines", "which bot routines are enabled", "bots ui", "bots terminal screen", "terminal screen for the bots", "what every bot is doing", "routine bots with their failure streak", "where the bot ran"],
+      "advisorRouting": {
+        "routingClass": "metadata",
+        "packetSkillName": "skilled-bot-status"
+      }
+    }
+  ]
+}

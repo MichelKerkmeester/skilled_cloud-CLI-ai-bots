@@ -1,0 +1,97 @@
+# Dependency trees a worktree needs before it can build, test, or pass its own
+# commit gates. Every one of these is gitignored, so a fresh worktree has none
+# of them and fails in ways that read as broken code rather than missing deps.
+#
+# One path per line, relative to the repository root, naming a directory that
+# holds a package.json. A line may add a second whitespace-separated field: a
+# file relative to the package directory that the package's build writes.
+# Provision builds the package when that file is missing, and rebuilds it when
+# the package's git-tracked files changed since provisioning last built it. Any
+# further fields name other repository-relative paths the build compiles, whose
+# tracked files count the same way. A package with a bun.lock or bun.lockb
+# and no package-lock.json is installed and built with bun. Blank lines and #
+# comments are ignored, except for the two comment forms that other tools read:
+# the "excluded:" and "regenerable:" markers further down.
+#
+# Order is install order: a package whose build another package consumes comes
+# first.
+
+# The shared source tree. Hook and script tests resolve vitest from here.
+.skilled
+
+# The OpenCode plugins, which live where the OpenCode runtime loads them and
+# resolve the plugin SDK and zod from this tree. Without it the plugin tests
+# that import a plugin fail on import.
+.opencode
+
+# Spec-kit, its shared library, and the two builds that the validation
+# orchestrator and the spec CLI are compiled into. Each build pulls in the
+# shared library through its project references. Without the runtime output,
+# the metadata re-derive behind repair-derived cannot import @spec-kit/runtime;
+# without the CLI output, the continuity writer is missing.
+.skilled/skills/system-spec-kit
+.skilled/skills/system-spec-kit/shared
+.skilled/skills/system-spec-kit/runtime  dist/api/index.js  .skilled/skills/system-spec-kit/shared
+.skilled/skills/system-spec-kit/runtime/cli  dist/continuity/generate-context.js  .skilled/skills/system-spec-kit/shared  .skilled/skills/system-spec-kit/runtime
+
+# The history lookup engine behind the session handover's History Lookup section.
+# Its CLI reads the hook state the runtime compiles, so it builds after the
+# runtime. Without its output a handover prints no lookup section, and the
+# printed command refuses with core_unavailable.
+.skilled/hooks/session-handover/history  dist/cli.js  .skilled/skills/system-spec-kit/runtime
+
+# The advisor daemon and CLI front door. The OpenCode advisor plugin imports its
+# built renderer directly.
+.skilled/skills/system-skilled-advisor/runtime  dist/runtime/lib/render.js  .skilled/skills/system-skilled-advisor/hooks  .skilled/skills/system-spec-kit/shared
+
+# The deep-loop skill root, whose only dependency links the spec-kit shared
+# package for the mode packets' scripts outside runtime/. The agent-mirror commit
+# gate imports its frontmatter parser through that link.
+.skilled/skills/system-deep-loop
+
+# The deep-loop runtime, which the fan-out runner needs.
+.skilled/skills/system-deep-loop/runtime
+
+# The bots runtime. The bots CLI loads its TypeScript through tsx and keeps its
+# state in better-sqlite3, and it imports the deep-loop runtime libraries, so it
+# installs after them.
+.skilled/skills/system-skilled-bots/backend
+
+# sk-doc. A conformance check copies a real skill hub into a temporary
+# directory; in a provisioned checkout the copy carries these dependencies with
+# it, and without them the check fails on a hub that is correct.
+.skilled/skills/sk-doc
+
+# The two Pi extensions this repository ships. Each runs its tests and type check
+# from its own directory against its own devDependencies, so a fresh worktree
+# cannot run either without this.
+.pi/extensions/pi-cache-optimizer
+.pi/extensions/pi-fast-mode-w-subagent-support
+
+# The DESIGN.md generator's backend. Its vitest suite imports css-tree, culori and
+# the Playwright packages from here, and its build writes the CLI entry the
+# extract pipeline runs. The install downloads no browser.
+.skilled/skills/sk-design/sk-design-md-generator/backend  dist/cli.js
+
+# Ignored files a build or install writes into a checkout, that no package line above
+# names as its output. The numbered-worktree reaper treats each as regenerable, so a finished
+# worktree holding one is still removed. Only the reaper reads these lines, and every
+# other reader of this file sees a comment. List a path only when a build or install
+# restores it exactly. A database or a session-state folder can hold work that nothing
+# rebuilds, so neither belongs here.
+#
+# regenerable: .skilled/skills/system-spec-kit/.node-version-marker
+# The Node version stamp spec-kit's postinstall records.
+
+# Tracked packages left out on purpose. The completeness test in
+# tests/worktree-naming.test.sh reads the path on each "excluded:" line and fails
+# on a tracked package.json that is neither listed nor excluded.
+#
+# excluded: .skilled/skills/mcp-code-mode/mcp-server
+# Code Mode's server must be installed under Node 24: isolated-vm has no build for
+# later Node, and a server built under another version crashes on its first tool
+# call. Its INSTALL-GUIDE.md owns that install.
+#
+# excluded: .skilled/skills/mcp-tooling/mcp-click-up/mcp-servers/clickup-mcp
+# A placeholder that declares no dependencies; the clickup_official manual starts
+# the hosted server through npx mcp-remote.

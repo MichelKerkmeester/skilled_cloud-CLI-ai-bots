@@ -1,0 +1,43 @@
+{
+  "modes": [
+    {
+      "leaves": [
+        "references/bot-definition.md"
+      ],
+      "packet": "skilled-bot-creation",
+      "workflowMode": "skilled-bot-creation"
+    },
+    {
+      "leaves": [
+        "references/approval-ladder.md",
+        "references/messaging-channels.md",
+        "references/run-queue-and-answer.md"
+      ],
+      "packet": "skilled-bot-execution",
+      "workflowMode": "skilled-bot-execution"
+    },
+    {
+      "leaves": [
+        "references/schedule-lifecycle.md"
+      ],
+      "packet": "skilled-bot-scheduling",
+      "workflowMode": "skilled-bot-scheduling"
+    },
+    {
+      "leaves": [
+        "references/design-system/add-a-part.md",
+        "references/design-system/add-a-state.md",
+        "references/design-system/change-a-picture.md",
+        "references/design-system/change-a-token.md",
+        "references/design-system/change-words.md",
+        "references/design-system/folder-rule.md",
+        "references/design-system/readme-template.md",
+        "references/status-and-inbox.md",
+        "references/terminal-screen.md"
+      ],
+      "packet": "skilled-bot-status",
+      "workflowMode": "skilled-bot-status"
+    }
+  ],
+  "resourceContractVersion": 1
+}

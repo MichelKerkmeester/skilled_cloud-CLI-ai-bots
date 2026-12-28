@@ -1,0 +1,459 @@
+// ───────────────────────────────────────────────────────────────────
+// MODULE: Pane Test Support
+// ───────────────────────────────────────────────────────────────────
+
+//! The shared helpers the pane tests build their states and compare their frames with.
+
+// Not every test group calls every helper, so the unused ones are allowed.
+#![allow(dead_code)]
+
+use ratatui::backend::TestBackend;
+use ratatui::Terminal;
+use unicode_width::UnicodeWidthStr;
+
+use super::common::frames;
+use bots_tui::ids::Surface;
+use bots_tui::keys::Key;
+use bots_tui::layout::frame::split_in;
+use bots_tui::model::{
+    parse_utc, ActivityGroup, ActivityPayload, InboxItem, InboxPayload, Routine, RoutinesPayload,
+    RunState, StatusPayload, Transcript,
+};
+use bots_tui::screens;
+use bots_tui::state::{FailKind, Msg, Payload, Read, ReadError, Size, State};
+use bots_tui::update::reads::on_fetched;
+use bots_tui::update::update;
+use bots_tui::Options;
+
+/// The instant every fixture is written against.
+pub const NOW: &str = "2026-11-25T21:14:04.000Z";
+
+/// The instant every fixture is written against, parsed so a bad literal fails loudly.
+pub fn now() -> i64 {
+    parse_utc(NOW).expect("the fixture instant parses")
+}
+
+/// The activity fixture, parsed from the payload the runtime prints.
+pub fn activity_fixture() -> Vec<ActivityGroup> {
+    let payload: ActivityPayload =
+        serde_json::from_str(include_str!("../fixtures/payloads/activity.json"))
+            .expect("the activity fixture parses");
+    payload.groups
+}
+
+/// The inbox fixture, parsed from the payload the runtime prints.
+pub fn inbox_fixture() -> Vec<InboxItem> {
+    let payload: InboxPayload =
+        serde_json::from_str(include_str!("../fixtures/payloads/inbox.json"))
+            .expect("the inbox fixture parses");
+    payload.items
+}
+
+/// The routines fixture, parsed from the payload the runtime prints.
+pub fn routines_fixture() -> Vec<Routine> {
+    let payload: RoutinesPayload =
+        serde_json::from_str(include_str!("../fixtures/payloads/routines.json"))
+            .expect("the routines fixture parses");
+    payload.routines
+}
+
+/// The status fixture, parsed from the payload the runtime prints.
+pub fn status_fixture() -> StatusPayload {
+    serde_json::from_str(include_str!("../fixtures/payloads/status.json"))
+        .expect("the status fixture parses")
+}
+
+/// The chat transcript fixture, parsed from the payload the runtime prints.
+pub fn chat_fixture() -> Transcript {
+    serde_json::from_str(include_str!("../fixtures/payloads/chat-transcript.json"))
+        .expect("the chat transcript fixture parses")
+}
+
+/// The activity fixture without the two rows the mockup leaves out of its stale frame.
+pub fn eight() -> Vec<ActivityGroup> {
+    let mut groups = activity_fixture();
+    for group in &mut groups {
+        group.rows.retain(|row| {
+            !(row.bot_id == "nightly-report"
+                && matches!(row.state, RunState::Scheduled | RunState::Recurring))
+        });
+    }
+    groups
+}
+
+/// The surface a payload belongs to.
+pub fn surface_of(payload: &Payload) -> Surface {
+    match payload {
+        Payload::Status(_) => Surface::Status,
+        Payload::Activity(_) => Surface::Activity,
+        Payload::Inbox(_) => Surface::Inbox,
+        Payload::Routines(_) => Surface::Routines,
+        Payload::Chat(_) => Surface::Chat,
+        Payload::Conversations(_) => Surface::Chat,
+        Payload::Board(_) => Surface::Board,
+        // A timeline is read for one bot and lands through its own message, not a surface read.
+        Payload::Timeline(_) => panic!("a timeline lands through Msg::Shown"),
+        Payload::Grants(_) => panic!("the grants land through Msg::GrantsListed"),
+        Payload::Run(_) => panic!("a run's detail lands through Msg::RunShown"),
+        Payload::Permissions(_) => panic!("the permissions land through Msg::PermissionsListed"),
+    }
+}
+
+/// Adds one to a surface's generation and returns it, so the reply is the newest one.
+pub fn bump(state: &mut State, surface: Surface) -> u64 {
+    let generation = match surface {
+        Surface::Status => &mut state.status.generation,
+        Surface::Activity => &mut state.activity.generation,
+        Surface::Inbox => &mut state.inbox.generation,
+        Surface::Routines => &mut state.routines.generation,
+        Surface::Chat => &mut state.chat.generation,
+        Surface::Board => &mut state.board.generation,
+    };
+    *generation += 1;
+    *generation
+}
+
+/// A state at one size, with the status fixture landed.
+pub fn base(cols: u16, rows: u16) -> State {
+    let mut state = State {
+        size: Size { cols, rows },
+        now: now(),
+        ..State::default()
+    };
+    land(&mut state, Payload::Status(status_fixture()));
+    state
+}
+
+/// Lands one payload on the surface its variant names.
+pub fn land(state: &mut State, payload: Payload) {
+    let surface = surface_of(&payload);
+    let generation = bump(state, surface);
+    on_fetched(
+        state,
+        surface,
+        generation,
+        Ok(Read {
+            payload,
+            warning: None,
+        }),
+    );
+}
+
+/// Fails one surface with the line its verb prints when the index is locked.
+pub fn fail(state: &mut State, surface: Surface) {
+    let verb = match surface {
+        Surface::Status => "status",
+        Surface::Activity => "activity",
+        Surface::Inbox => "inbox",
+        Surface::Routines => "routines",
+        Surface::Chat => "chat --transcript",
+        Surface::Board => "list",
+    };
+    let generation = bump(state, surface);
+    on_fetched(
+        state,
+        surface,
+        generation,
+        Err(ReadError {
+            kind: FailKind::Exit(1),
+            line: format!("bots: {verb} --json exited 1: index locked"),
+        }),
+    );
+}
+
+/// Lands a payload, then fails the same surface later, so the rows stay and the pane is stale.
+pub fn land_stale(state: &mut State, payload: Payload) {
+    let surface = surface_of(&payload);
+    state.now = now() - 150_000;
+    land(state, payload);
+    state.now = now();
+    fail(state, surface);
+}
+
+/// The page states the pane tests and the golden record build by name.
+pub const PANE_FRAMES: [&str; 4] = [
+    "Page, every read landed",
+    "Page, only the inbox read",
+    "Page, empty reads",
+    "Header, status failed, rows kept",
+];
+
+/// Presses one key through the reducer, as the event loop does.
+pub fn press(state: &mut State, key: Key) {
+    update(state, Msg::Key(key));
+}
+
+/// The state one mockup frame is drawn from.
+pub fn frame_state(heading: &str, cols: u16, rows: u16) -> State {
+    match heading {
+        "Header, status failed, rows kept" => {
+            // The rows stay when the status read fails, so the header says so over the page.
+            let mut state = base(cols, rows);
+            land(&mut state, Payload::Inbox(inbox_fixture()));
+            land(&mut state, Payload::Activity(activity_fixture()));
+            fail(&mut state, Surface::Status);
+            state
+        }
+        "Palette and help, filtered" => {
+            let mut state = base(cols, rows);
+            land(&mut state, Payload::Inbox(inbox_fixture()));
+            land(&mut state, Payload::Routines(routines_fixture()));
+            press(&mut state, Key::Ctrl('p'));
+            for c in "able".chars() {
+                press(&mut state, Key::Char(c));
+            }
+            state
+        }
+        "Page, every read landed" => {
+            let mut state = base(cols, rows);
+            land(&mut state, Payload::Inbox(inbox_fixture()));
+            land(&mut state, Payload::Activity(activity_fixture()));
+            state
+        }
+        "Page, only the inbox read" => {
+            let mut state = base(cols, rows);
+            land(&mut state, Payload::Inbox(inbox_fixture()));
+            state
+        }
+        "Page, empty reads" => {
+            let mut state = base(cols, rows);
+            land(&mut state, Payload::Inbox(Vec::new()));
+            land(&mut state, Payload::Activity(Vec::new()));
+            state
+        }
+        other => panic!("no frame state is built for {other}"),
+    }
+}
+
+/// Draws the pane body at one size and returns every row's cells and the count draw returned.
+pub fn draw_body(state: &State, cols: u16, rows: u16, opts: Options) -> (Vec<String>, usize) {
+    let mut terminal =
+        Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
+    let mut count = 0usize;
+    terminal
+        .draw(|frame| {
+            // The pane draws into the rectangle the shell gives it: the body less its margins and,
+            // from the sidebar's width, the column of bots. A pane draws the same on
+            // any row, so it is set at the body's top, where these tests read it.
+            let theme = screens::drawn_theme(state, &opts);
+            let state = &*screens::aligned(state, &theme);
+            let band = bots_tui::layout::frame::bands_titled(frame.area(), state.title_row()).body;
+            let page = split_in(band, state).main;
+            let body = ratatui::layout::Rect::new(page.x, band.y, page.width, page.height);
+            let mut theme = theme;
+            theme.titled = state.title_row();
+            let look = theme.look();
+            let (lines, composer) = screens::bot_page::chat_pane(state, &look, body);
+            count = bots_tui::components::pane_frame::paint_open(
+                frame,
+                body,
+                &look,
+                lines,
+                composer,
+                false,
+                true,
+                !bots_tui::state::first_run(state),
+            );
+        })
+        .expect("the frame draws");
+    let buffer = terminal.backend().buffer();
+    let drawn = (0..rows)
+        .map(|y| (0..cols).map(|x| buffer[(x, y)].symbol()).collect())
+        .collect();
+    (drawn, count)
+}
+
+/// Draws the whole shell at one size and returns every row's cells.
+pub fn draw_frame(state: &State, cols: u16, rows: u16, opts: Options) -> Vec<String> {
+    let mut terminal =
+        Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
+    terminal
+        .draw(|frame| screens::draw(frame, state, &opts))
+        .expect("the frame draws");
+    let buffer = terminal.backend().buffer();
+    (0..rows)
+        .map(|y| (0..cols).map(|x| buffer[(x, y)].symbol()).collect())
+        .collect()
+}
+
+/// Draws the whole shell at one size and returns the rows whose words stand in reverse video,
+/// which is how sixteen colours and mono mark the picked row where no band can draw. A state glyph
+/// on its own chip is reversed too, so only a reversed letter or digit counts.
+pub fn reversed_rows(state: &State, cols: u16, rows: u16, opts: Options) -> Vec<String> {
+    let mut terminal =
+        Terminal::new(TestBackend::new(cols, rows)).expect("the test terminal opens");
+    terminal
+        .draw(|frame| screens::draw(frame, state, &opts))
+        .expect("the frame draws");
+    let buffer = terminal.backend().buffer();
+    (0..rows)
+        .filter(|y| {
+            (0..cols).any(|x| {
+                let cell = &buffer[(x, *y)];
+                cell.modifier.contains(ratatui::style::Modifier::REVERSED)
+                    && cell.symbol().chars().any(char::is_alphanumeric)
+            })
+        })
+        .map(|y| (0..cols).map(|x| buffer[(x, y)].symbol()).collect())
+        .collect()
+}
+
+/// One mockup row the fixtures and the shared rules cannot draw as the mockup does.
+pub struct Correction {
+    /// The frame the row belongs to.
+    pub heading: &'static str,
+    /// The frame size the row belongs to.
+    pub size: &'static str,
+    /// The frame row the correction replaces.
+    pub row: usize,
+    /// The list side of the corrected row.
+    pub left: &'static str,
+    /// The detail side of the corrected row.
+    pub right: &'static str,
+    /// Why the mockup and the drawn row differ.
+    pub reason: &'static str,
+}
+
+/// The mockup rows the drawn frame corrects.
+///
+/// The write pass fills every row from the frame the tests draw, so the document and the pane
+/// agree everywhere and no row needs a correction. A frame that again draws a row the document
+/// cannot carry puts its correction back here.
+pub const CORRECTIONS: &[Correction] = &[];
+
+/// The mockup frame with every correction of this heading and size put in place.
+pub fn expected_frame(heading: &str, size: &str) -> Vec<String> {
+    let mut lines = frames::load_frame(heading, size);
+    let cols = size
+        .split_once('x')
+        .map_or(0usize, |(cols, _)| cols.parse().unwrap_or(0));
+    for correction in CORRECTIONS
+        .iter()
+        .filter(|row| row.heading == heading && row.size == size)
+    {
+        let mut line = String::from(correction.left);
+        if cols >= 120 {
+            let width = UnicodeWidthStr::width(correction.left);
+            line.push_str(&" ".repeat(72usize.saturating_sub(width)));
+            line.push('\u{2502}');
+            line.push_str(correction.right);
+        }
+        let width = UnicodeWidthStr::width(line.as_str());
+        line.push_str(&" ".repeat(cols.saturating_sub(width)));
+        assert_ne!(
+            lines[correction.row], line,
+            "the mockup now draws this row, so remove the correction: {heading} at {size} row {}",
+            correction.row
+        );
+        lines[correction.row] = line;
+    }
+    lines
+}
+
+/// Puts the rows one pane comparison is about to read into the mockup, when a run asks for it.
+///
+/// A row a correction replaces is left out, because the mockup keeps the line the design
+/// draws there and the comparison supplies the drawn line itself.
+pub fn write_frame(
+    heading: &str,
+    size: &str,
+    drawn: &[String],
+    rows: std::ops::RangeInclusive<usize>,
+) {
+    let written: Vec<usize> = rows
+        .filter(|row| {
+            !CORRECTIONS.iter().any(|correction| {
+                correction.heading == heading && correction.size == size && correction.row == *row
+            })
+        })
+        .collect();
+    frames::write_rows("mockups.md", heading, size, drawn, &written);
+}
+
+/// Compares the drawn rows against the frame's rows, every cell.
+pub fn assert_rows(
+    heading: &str,
+    size: &str,
+    drawn: &[String],
+    rows: std::ops::RangeInclusive<usize>,
+) {
+    // The writer runs first, so a write pass compares against the rows it just wrote.
+    write_frame(heading, size, drawn, rows.clone());
+    let expected = expected_frame(heading, size);
+    for row in rows {
+        assert_eq!(drawn[row], expected[row], "{heading} at {size} row {row}");
+    }
+}
+
+/// Compares the body rows of one frame at both sizes against the mockup.
+pub fn assert_body(heading: &str) {
+    for (cols, rows) in [(80u16, 24u16), (120u16, 40u16)] {
+        let state = frame_state(heading, cols, rows);
+        // The whole frame is drawn, so the body rows carry the column of bots beside the pane
+        // wherever the size draws one, as the snapshot of the same frame does.
+        let drawn = draw_frame(&state, cols, rows, Options::default());
+        let size = format!("{cols}x{rows}");
+        // The body starts under the tab strip and ends above the status bar.
+        assert_rows(heading, &size, &drawn, 1..=usize::from(rows) - 2);
+    }
+}
+
+/// The options a case draws with when it reads a pane's text: the screen's own, so a case reads
+/// the frame the operator sees.
+pub fn boxed() -> Options {
+    Options::default()
+}
+
+/// The text one frame row draws inside the first pane it crosses: everything after that pane's
+/// left rule and before its right rule, with the blank column the rule keeps before the text, so a
+/// case reads the indent and the words where the pane draws them.
+pub fn in_pane(row: &str) -> String {
+    // An ASCII frame draws the rule's side as a bar.
+    let side = if row.contains('\u{2502}') {
+        '\u{2502}'
+    } else {
+        '|'
+    };
+    // A pane with no side rule keeps the frame's margin and the rule's own column blank, so the
+    // row reads from the column after them, where a side rule would leave it.
+    let Some(start) = row.find(side) else {
+        let row = row.trim_end();
+        return row.strip_prefix("  ").unwrap_or(row).to_string();
+    };
+    let rest = &row[start + side.len_utf8()..];
+    let inside = match rest.find(side) {
+        Some(end) => &rest[..end],
+        None => rest,
+    };
+    inside.trim_end().to_string()
+}
+
+/// The text one frame row draws inside the last pane it crosses, the detail beside a list whether
+/// or not a column of bots stands before it.
+pub fn in_last_pane(row: &str) -> String {
+    let trimmed = row.trim_end();
+    let Some(close) = trimmed.rfind('\u{2502}') else {
+        return String::new();
+    };
+    let before = &trimmed[..close];
+    match before.rfind('\u{2502}') {
+        Some(open) => before[open + '\u{2502}'.len_utf8()..]
+            .trim_end()
+            .to_string(),
+        None => String::new(),
+    }
+}
+
+/// The text one frame row draws inside the second pane it crosses, the detail beside a list.
+pub fn in_second_pane(row: &str) -> String {
+    let mut seen = 0;
+    for (at, c) in row.char_indices() {
+        if c == '\u{2502}' {
+            seen += 1;
+            if seen == 2 {
+                return in_pane(&row[at + c.len_utf8()..]);
+            }
+        }
+    }
+    String::new()
+}

@@ -1,0 +1,732 @@
+{
+ "description": "Every page of the bots terminal app with its code and pictures. Paths of code start at the app folder. A picture names the entry of the golden test that draws it and its size in columns and rows.",
+ "pages": [
+  {
+   "folder": "conversation",
+   "name": "Conversation",
+   "code": [
+    "src/screens/bot_page.rs",
+    "src/layout/chat.rs",
+    "src/layout/chat/block.rs",
+    "src/layout/chat/groups.rs",
+    "src/layout/chat/kept.rs",
+    "src/layout/chat/talk.rs",
+    "src/state/chat.rs",
+    "src/state/timeline.rs",
+    "src/keys/chat.rs",
+    "src/update/chat.rs"
+   ],
+   "screenshots": [
+    {
+     "file": "conversation.png",
+     "entry": "chat: the main chat at the mockup size",
+     "cols": 132,
+     "rows": 30
+    },
+    {
+     "file": "conversation-composing.png",
+     "entry": "Chat, composing",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "conversation-empty.png",
+     "entry": "Chat, empty",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "conversation-failed.png",
+     "entry": "Chat, failed with its reason",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "conversation-file-list.png",
+     "entry": "page: the file list",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "conversation-load-error.png",
+     "entry": "Chat, load error with no rows",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "conversation-loading.png",
+     "entry": "Chat, loading",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "conversation-parked.png",
+     "entry": "Chat, parked with its item id",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "conversation-queued.png",
+     "entry": "page: the queued line",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "conversation-redacted.png",
+     "entry": "Chat, redacted reply",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "conversation-rendered.png",
+     "entry": "chat: a rendered reply with a highlighted block",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "conversation-reply.png",
+     "entry": "Chat, reply arrived",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "conversation-runs-unavailable.png",
+     "entry": "bot page: runs unavailable",
+     "cols": 120,
+     "rows": 36
+    },
+    {
+     "file": "conversation-sending.png",
+     "entry": "Chat, sending",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "conversation-stale.png",
+     "entry": "Chat, stale with the rows kept",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "conversation-thinking.png",
+     "entry": "chat: a thought while a run works",
+     "cols": 120,
+     "rows": 36
+    },
+    {
+     "file": "conversation-narrow.png",
+     "entry": "chat: a thought while a run works",
+     "cols": 46,
+     "rows": 24
+    },
+    {
+     "file": "conversation-search.png",
+     "entry": "page: the transcript search",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "conversation-viewer.png",
+     "entry": "chat: the transcript viewer",
+     "cols": 80,
+     "rows": 24
+    }
+   ]
+  },
+  {
+   "folder": "question",
+   "name": "Question",
+   "code": [
+    "src/layout/overlay.rs",
+    "src/layout/overlay/card.rs",
+    "src/layout/overlay/question_screen.rs",
+    "src/state/card.rs",
+    "src/state/overlay.rs",
+    "src/keys/overlay.rs",
+    "src/update/overlay.rs",
+    "src/update/answers.rs"
+   ],
+   "screenshots": [
+    {
+     "file": "question.png",
+     "entry": "Mockup 2 Pinned question",
+     "cols": 100,
+     "rows": 28
+    },
+    {
+     "file": "question-choice.png",
+     "entry": "panel: the choice prompt",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "question-typed.png",
+     "entry": "question: typed answer",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "question-refused.png",
+     "entry": "panel: a refused answer",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "question-permission.png",
+     "entry": "panel: a permission on offer",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "question-evidence.png",
+     "entry": "page: the opened evidence",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "question-partly-read.png",
+     "entry": "question: unread",
+     "cols": 40,
+     "rows": 12
+    },
+    {
+     "file": "question-sending.png",
+     "entry": "panel: a sending answer",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "question-outcome-unknown.png",
+     "entry": "panel: an answer nobody knows of",
+     "cols": 80,
+     "rows": 12
+    },
+    {
+     "file": "question-expired.png",
+     "entry": "panel: a gone answer",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "question-withdrawn.png",
+     "entry": "withdrawn: the card",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "question-narrow.png",
+     "entry": "phone: the decision prompt",
+     "cols": 46,
+     "rows": 24
+    }
+   ]
+  },
+  {
+   "folder": "bots-list",
+   "name": "Bots list",
+   "code": [
+    "src/screens/bot_panel.rs",
+    "src/state/attention.rs",
+    "src/state/status.rs",
+    "src/update/lists.rs"
+   ],
+   "screenshots": [
+    {
+     "file": "bots-list.png",
+     "entry": "narrow: list",
+     "cols": 100,
+     "rows": 26
+    },
+    {
+     "file": "bots-list-elsewhere.png",
+     "entry": "page: the elsewhere rows",
+     "cols": 100,
+     "rows": 26
+    },
+    {
+     "file": "bots-list-filtered.png",
+     "entry": "page: the filtered list",
+     "cols": 100,
+     "rows": 26
+    },
+    {
+     "file": "bots-list-filtered-empty.png",
+     "entry": "page: the filtered empty list",
+     "cols": 100,
+     "rows": 26
+    },
+    {
+     "file": "bots-list-folded.png",
+     "entry": "page: the folded group",
+     "cols": 100,
+     "rows": 26
+    },
+    {
+     "file": "bots-list-may-need-you.png",
+     "entry": "page: may need you",
+     "cols": 40,
+     "rows": 24
+    },
+    {
+     "file": "bots-list-narrow.png",
+     "entry": "narrow: list",
+     "cols": 40,
+     "rows": 24
+    }
+   ]
+  },
+  {
+   "folder": "live-view",
+   "name": "Live view",
+   "code": [
+    "src/screens/live_run.rs",
+    "src/layout/live.rs",
+    "src/state/live.rs",
+    "src/keys/live.rs",
+    "src/update/live.rs"
+   ],
+   "screenshots": [
+    {
+     "file": "live-view.png",
+     "entry": "live: working",
+     "cols": 120,
+     "rows": 36
+    },
+    {
+     "file": "live-view-finished.png",
+     "entry": "live: finished",
+     "cols": 72,
+     "rows": 14
+    },
+    {
+     "file": "live-view-find.png",
+     "entry": "live: find",
+     "cols": 72,
+     "rows": 14
+    },
+    {
+     "file": "live-view-question.png",
+     "entry": "live: a question waits",
+     "cols": 72,
+     "rows": 14
+    },
+    {
+     "file": "live-view-quiet.png",
+     "entry": "live: quiet",
+     "cols": 72,
+     "rows": 14
+    },
+    {
+     "file": "live-view-nothing-kept.png",
+     "entry": "live: nothing kept",
+     "cols": 72,
+     "rows": 14
+    },
+    {
+     "file": "live-view-find-no-match.png",
+     "entry": "page: the find with no match",
+     "cols": 72,
+     "rows": 14
+    },
+    {
+     "file": "live-view-held.png",
+     "entry": "page: the held view",
+     "cols": 120,
+     "rows": 36
+    },
+    {
+     "file": "live-view-stop.png",
+     "entry": "page: the stop question",
+     "cols": 72,
+     "rows": 14
+    },
+    {
+     "file": "live-view-thinking-not-shared.png",
+     "entry": "live: thinking not shared",
+     "cols": 72,
+     "rows": 14
+    },
+    {
+     "file": "live-view-narrow.png",
+     "entry": "live: working in a narrow window",
+     "cols": 46,
+     "rows": 24
+    }
+   ]
+  },
+  {
+   "folder": "run-detail",
+   "name": "Run detail",
+   "code": [
+    "src/layout/overlay.rs",
+    "src/state/overlay.rs",
+    "src/keys/overlay.rs"
+   ],
+   "screenshots": [
+    {
+     "file": "run-detail.png",
+     "entry": "Mockup 4 Run detail",
+     "cols": 100,
+     "rows": 27
+    },
+    {
+     "file": "run-detail-long-values.png",
+     "entry": "run detail: long values",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "run-detail-done.png",
+     "entry": "page: the done run",
+     "cols": 100,
+     "rows": 27
+    },
+    {
+     "file": "run-detail-read-failed.png",
+     "entry": "page: the failed run read",
+     "cols": 100,
+     "rows": 27
+    },
+    {
+     "file": "run-detail-reading.png",
+     "entry": "page: the reading run",
+     "cols": 100,
+     "rows": 27
+    },
+    {
+     "file": "run-detail-narrow.png",
+     "entry": "run detail keys",
+     "cols": 40,
+     "rows": 24
+    }
+   ]
+  },
+  {
+   "folder": "command-menu",
+   "name": "Command menu",
+   "code": [
+    "src/layout/palette.rs",
+    "src/state/palette.rs",
+    "src/keys/shell.rs",
+    "src/update/shell.rs"
+   ],
+   "screenshots": [
+    {
+     "file": "command-menu.png",
+     "entry": "command menu",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "command-menu-armed.png",
+     "entry": "page: the armed docked entry",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "command-menu-conversations.png",
+     "entry": "chat: the menu lists conversations",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "command-menu-filtered.png",
+     "entry": "palette: the filtered menu",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "command-menu-no-match.png",
+     "entry": "palette: a filter that matches nothing",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "command-menu-confirm.png",
+     "entry": "palette: the confirm line waits",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "command-menu-too-short.png",
+     "entry": "page: the taller confirm",
+     "cols": 24,
+     "rows": 8
+    }
+   ]
+  },
+  {
+   "folder": "help",
+   "name": "Help",
+   "code": [
+    "src/layout/palette.rs",
+    "src/state/help.rs",
+    "src/keys/mod.rs"
+   ],
+   "screenshots": [
+    {
+     "file": "help.png",
+     "entry": "help: the keys on chat",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "help-more-below.png",
+     "entry": "help: more below",
+     "cols": 40,
+     "rows": 24
+    },
+    {
+     "file": "help-on-activity.png",
+     "entry": "help: the keys on activity",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "help-docked-short.png",
+     "entry": "chat: help docks above the input on a short body",
+     "cols": 92,
+     "rows": 12
+    },
+    {
+     "file": "help-answering-group.png",
+     "entry": "page: help answering group",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "help-mouse-group.png",
+     "entry": "page: help mouse group",
+     "cols": 80,
+     "rows": 21
+    }
+   ]
+  },
+  {
+   "folder": "health",
+   "name": "Health",
+   "code": [
+    "src/state/health.rs",
+    "src/keys/health.rs",
+    "src/layout/palette.rs"
+   ],
+   "screenshots": [
+    {
+     "file": "health.png",
+     "entry": "page: health",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "health-calm.png",
+     "entry": "page: health calm",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "health-waiting.png",
+     "entry": "page: health waiting",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "health-read-failed.png",
+     "entry": "page: health read failed",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "health-stale.png",
+     "entry": "page: health stale",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "health-ids-shown.png",
+     "entry": "page: health ids shown",
+     "cols": 100,
+     "rows": 30
+    }
+   ]
+  },
+  {
+   "folder": "settings",
+   "name": "Settings",
+   "code": [
+    "src/state/health.rs",
+    "src/keys/health.rs",
+    "src/layout/palette.rs"
+   ],
+   "screenshots": [
+    {
+     "file": "settings.png",
+     "entry": "page: settings",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "settings-narrow.png",
+     "entry": "page: settings narrow",
+     "cols": 40,
+     "rows": 24
+    }
+   ]
+  },
+  {
+   "folder": "permissions",
+   "name": "Permissions",
+   "code": [
+    "src/state/permissions.rs",
+    "src/keys/permissions.rs",
+    "src/update/permissions.rs"
+   ],
+   "screenshots": [
+    {
+     "file": "permissions.png",
+     "entry": "page: permissions",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "permissions-empty.png",
+     "entry": "page: permissions empty",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "permissions-reading.png",
+     "entry": "page: permissions reading",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "permissions-read-failed.png",
+     "entry": "page: permissions read failed",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "permissions-failed-kept.png",
+     "entry": "page: permissions read failed, rows kept",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "permissions-ask-take-back.png",
+     "entry": "page: permissions ask to take back",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "permissions-take-back-failed.png",
+     "entry": "page: permissions take back failed",
+     "cols": 100,
+     "rows": 30
+    }
+   ]
+  },
+  {
+   "folder": "elsewhere",
+   "name": "Elsewhere",
+   "code": [
+    "src/state/permissions.rs",
+    "src/keys/permissions.rs",
+    "src/update/permissions.rs"
+   ],
+   "screenshots": [
+    {
+     "file": "elsewhere.png",
+     "entry": "page: elsewhere",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "elsewhere-no-longer-waiting.png",
+     "entry": "page: elsewhere no longer waiting",
+     "cols": 100,
+     "rows": 30
+    },
+    {
+     "file": "elsewhere-folder-unknown.png",
+     "entry": "page: elsewhere folder unknown",
+     "cols": 100,
+     "rows": 30
+    }
+   ]
+  },
+  {
+   "folder": "first-run",
+   "name": "First run",
+   "code": [
+    "src/screens/mod.rs",
+    "src/state/status.rs"
+   ],
+   "screenshots": [
+    {
+     "file": "first-run.png",
+     "entry": "first run: the page",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "first-run-no-status.png",
+     "entry": "first run: no status read yet",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "first-run-index-built.png",
+     "entry": "first run: the index line says built",
+     "cols": 80,
+     "rows": 24
+    },
+    {
+     "file": "first-run-short-body.png",
+     "entry": "page: first run short body",
+     "cols": 80,
+     "rows": 18
+    },
+    {
+     "file": "first-run-read-failed.png",
+     "entry": "page: first run read failed",
+     "cols": 80,
+     "rows": 24
+    }
+   ]
+  },
+  {
+   "folder": "too-small",
+   "name": "Too small",
+   "code": [
+    "src/screens/mod.rs",
+    "src/style/metrics.rs"
+   ],
+   "screenshots": [
+    {
+     "file": "too-small.png",
+     "entry": "sweep: a frame one column under the floor",
+     "cols": 23,
+     "rows": 8
+    },
+    {
+     "file": "too-small-full-line.png",
+     "entry": "page: too small full line",
+     "cols": 48,
+     "rows": 6
+    },
+    {
+     "file": "too-small-exit-alone.png",
+     "entry": "keys: every size from 1x1 to 40x10",
+     "cols": 22,
+     "rows": 8
+    },
+    {
+     "file": "too-small-blank.png",
+     "entry": "app: no resize draws an empty frame",
+     "cols": 80,
+     "rows": 24
+    }
+   ]
+  }
+ ]
+}

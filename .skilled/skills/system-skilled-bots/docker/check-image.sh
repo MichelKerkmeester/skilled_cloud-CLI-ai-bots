@@ -1,0 +1,487 @@
+#!/usr/bin/env bash
+# Builds the image, starts it on throwaway volumes and tries the ways it can fail.
+# It uses its own compose project and never touches a real install.
+# A failed part prints its reason and ends the script with exit 1.
+# With KEEP_IMAGES=1 the two built images stay behind as
+# skilled-bots:check-old and skilled-bots:check-new.
+
+set -uo pipefail
+
+DOCKER_DIR=$(cd "$(dirname "$0")" && pwd -P)
+SKILL_DIR=$(cd "$DOCKER_DIR/.." && pwd -P)
+REPO_ROOT=$(cd "$SKILL_DIR/../../.." && pwd -P)
+STUB_DIR="$SKILL_DIR/backend/tests/fixtures/stub-executor"
+CLI=/srv/bots/checkout/.skilled/bin/bots.cjs
+PROJECT="${BOTS_CHECK_PROJECT:-sw-image-bots-check}"
+KEEP_IMAGES="${KEEP_IMAGES:-0}"
+export TZ="${TZ:-UTC}"
+
+case "$PROJECT" in
+    ''|*[!a-zA-Z0-9_-]*) printf 'check-image: fail: the project name %s is not usable\n' "$PROJECT" >&2; exit 1 ;;
+esac
+
+if ! command -v docker >/dev/null 2>&1; then
+    printf 'check-image: fail: docker is not on PATH\n' >&2
+    exit 1
+fi
+if ! command -v python3 >/dev/null 2>&1; then
+    printf 'check-image: fail: python3 is not on PATH\n' >&2
+    exit 1
+fi
+
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/sw-image-bots-check.XXXXXX") || {
+    printf 'check-image: fail: no temp folder could be made\n' >&2
+    exit 1
+}
+GENERATED="$DOCKER_DIR/.check-image.compose.yaml"
+COMPOSE_FILE="$DOCKER_DIR/compose.yaml"
+OVERRIDE="$WORK/override.yaml"
+VERSIONS_NEW="$WORK/versions-new.env"
+SEED_SCRIPT="$WORK/seed.sh"
+
+cat > "$OVERRIDE" <<EOF
+services:
+  bots:
+    image: skilled-bots:check-build
+    volumes:
+      - "$STUB_DIR:/opt/bots-stub:ro"
+    environment:
+      PATH: /opt/bots-stub:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin
+EOF
+
+if [ ! -f "$DOCKER_DIR/seccomp.json" ]; then
+    printf 'check-image: note: seccomp.json is not present yet, testing without the shipped call filter\n' >&2
+    grep -v 'seccomp=' "$DOCKER_DIR/compose.yaml" > "$GENERATED"
+    COMPOSE_FILE="$GENERATED"
+fi
+
+cleanup() {
+    trap - EXIT
+    docker rm -f "${PROJECT}-seed" "${PROJECT}-browser" >/dev/null 2>&1 || true
+    docker compose -p "$PROJECT" -f "$COMPOSE_FILE" -f "$OVERRIDE" down -v --remove-orphans >/dev/null 2>&1 || true
+    docker volume rm "${PROJECT}_checkout" "${PROJECT}_state" "${PROJECT}_home" >/dev/null 2>&1 || true
+    rm -f "$GENERATED"
+    rm -rf "$WORK"
+    docker rmi skilled-bots:check-build >/dev/null 2>&1 || true
+    if [ "$KEEP_IMAGES" != "1" ]; then
+        docker rmi skilled-bots:check-old skilled-bots:check-new >/dev/null 2>&1 || true
+    fi
+}
+trap cleanup EXIT
+
+fail() {
+    printf 'check-image: fail: %s\n' "$1" >&2
+    exit 1
+}
+
+compose_old() {
+    docker compose -p "$PROJECT" --env-file "$DOCKER_DIR/versions.env" -f "$COMPOSE_FILE" -f "$OVERRIDE" "$@"
+}
+
+compose_new() {
+    docker compose -p "$PROJECT" --env-file "$VERSIONS_NEW" -f "$COMPOSE_FILE" -f "$OVERRIDE" "$@"
+}
+
+exec_old() {
+    compose_old exec -T bots "$@"
+}
+
+read_version() {
+    grep -E "^$1=" "$DOCKER_DIR/versions.env" | tail -n 1 | cut -d= -f2-
+}
+
+container_id() {
+    compose_old ps -q bots 2>/dev/null | head -n 1
+}
+
+show_logs() {
+    compose_old logs --tail 40 bots 2>&1 | tail -n 40 >&2 || true
+}
+
+wait_healthy() {
+    deadline=$((SECONDS + 480))
+    while [ "$SECONDS" -lt "$deadline" ]; do
+        cid=$(container_id)
+        if [ -n "$cid" ]; then
+            state=$(docker inspect -f '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' "$cid" 2>/dev/null || true)
+            case "$state" in
+                "running healthy") return 0 ;;
+                exited*|dead*) printf 'check-image: container stopped early: %s\n' "$state" >&2; show_logs; return 1 ;;
+            esac
+        fi
+        sleep 5
+    done
+    printf 'check-image: container did not turn healthy in time\n' >&2
+    show_logs
+    return 1
+}
+
+has_file() {
+    compose_old exec -T bots test -f "$1" >/dev/null 2>&1
+}
+
+check_tool_version() {
+    tool="$1"
+    want="$2"
+    # The stub folder leads PATH for the serve process. Call the real
+    # binary by its full path so a stub version can never pass for a tool.
+    out=$(exec_old "/usr/local/bin/$tool" --version 2>&1) || fail "$tool --version failed: $out"
+    case "$out" in
+        *"$want"*) ;;
+        *) fail "$tool printed [$out] and versions.env asks for [$want]" ;;
+    esac
+}
+
+# A schedule may not fire more often than every 15 minutes, so each test bot gets one start of its own
+# about two minutes ahead, in the time zone of the container.
+schedule_soon() {
+    # shellcheck disable=SC2016 # The container shell expands these values
+    out=$(exec_old sh -c 'set -eu
+        slot=$(date -d "@$(($(date +%s) + 150))" "+%-M %-H * * *")
+        sed -i "s/expression: \"[^\"]*\"/expression: \"$slot\"/" "bots/$1/BOT.md"
+        git -c user.email=check@example.invalid -c user.name=check commit -q --no-verify -m "schedule $1" -- "bots/$1/BOT.md"' sh "$1" 2>&1) \
+        || fail "setting the start time of $1 failed: $out"
+}
+
+cat > "$SEED_SCRIPT" <<'SEED'
+set -eu
+copy_tree() {
+    src="$1"
+    dst="$2"
+    mkdir -p "$dst"
+    (cd "$src" && tar -cf - --exclude=.git --exclude=node_modules --exclude=target .) | (cd "$dst" && tar -xf -)
+}
+copy_tree /host-repo/.skilled/bin /srv/bots/checkout/.skilled/bin
+copy_tree /host-repo/.skilled/skills/system-skilled-bots /srv/bots/checkout/.skilled/skills/system-skilled-bots
+copy_tree /host-repo/.skilled/skills/system-deep-loop /srv/bots/checkout/.skilled/skills/system-deep-loop
+copy_tree /host-repo/.skilled/skills/sk-code /srv/bots/checkout/.skilled/skills/sk-code
+# A copy of the bots on their own comes without this folder, and its engine does not ask for it.
+if [ -d /host-repo/.skilled/skills/system-spec-kit/shared ]; then
+    copy_tree /host-repo/.skilled/skills/system-spec-kit/shared /srv/bots/checkout/.skilled/skills/system-spec-kit/shared
+fi
+# A clone carries the ignore rules, and a run refuses a checkout that would track its run folders.
+cp /host-repo/.gitignore /srv/bots/checkout/.gitignore
+mkdir -p /srv/bots/checkout/bots/checkbot /srv/bots/checkout/bots/sleepbot
+# No stateRoot here: the image alone has to name the state folder, as it does for a fresh clone.
+printf '{"identity":"local/bots-check","defaultIsolation":"shared"}\n' > /srv/bots/checkout/bots/config.json
+cat > /srv/bots/checkout/bots/checkbot/BOT.md <<'BOT'
+---
+id: checkbot
+trigger: {kind: cron, expression: "0 9 * * *"}
+runtime: {kind: cli-codex}
+isolation: shared
+delivery: local-only
+---
+Draft the parked note.
+STUB:park-edit=parked-note.txt
+BOT
+cat > /srv/bots/checkout/bots/sleepbot/BOT.md <<'BOT'
+---
+id: sleepbot
+trigger: {kind: cron, expression: "0 9 * * *"}
+runtime: {kind: cli-codex}
+isolation: shared
+delivery: local-only
+budget: {timeoutSeconds: 600}
+---
+Take a long rest.
+STUB:sleep=120
+BOT
+printf 'check-marker\n' > /srv/bots/checkout/check-marker.txt
+printf 'check-marker\n' > /srv/bots/state/check-marker.txt
+printf 'check-marker\n' > /home/bots/.check-marker.txt
+git -C /srv/bots/checkout init -q
+git -C /srv/bots/checkout -c user.email=check@example.invalid -c user.name=check add -A
+git -C /srv/bots/checkout -c user.email=check@example.invalid -c user.name=check commit -q --no-verify -m "check world"
+SEED
+
+# Build the image from versions.env and keep a named copy of it.
+compose_old build || fail "docker compose build failed"
+docker tag skilled-bots:check-build skilled-bots:check-old || fail "the built image cannot be tagged as skilled-bots:check-old"
+printf 'ok: build\n'
+
+# Docker refuses every start when the host enforces AppArmor and the profile is not loaded.
+# Its own message names neither the file nor the step that is missing.
+if docker info --format '{{.SecurityOptions}}' 2>/dev/null | grep -q 'name=apparmor'; then
+    out=$(docker run --rm --security-opt apparmor=skilled-bots --entrypoint cat skilled-bots:check-old /proc/self/attr/current 2>&1) \
+        || fail "this host enforces AppArmor and the profile skilled-bots does not load: $out
+Load it with: sudo install -m 0644 '$DOCKER_DIR/apparmor-profile' /etc/apparmor.d/skilled-bots && sudo apparmor_parser -r /etc/apparmor.d/skilled-bots"
+    case "$out" in
+        "skilled-bots (enforce)"*) ;;
+        *) fail "the container runs under the AppArmor profile [$out] instead of skilled-bots (enforce)" ;;
+    esac
+    printf 'ok: apparmor\n'
+else
+    printf 'check-image: note: this host has no AppArmor, so the profile is not tried here\n' >&2
+fi
+
+# Seed the three volumes with a throwaway checkout, a state marker and a home marker.
+docker rm -f "${PROJECT}-seed" >/dev/null 2>&1 || true
+docker run --rm -i --name "${PROJECT}-seed" \
+    -v "${PROJECT}_checkout:/srv/bots/checkout" \
+    -v "${PROJECT}_state:/srv/bots/state" \
+    -v "${PROJECT}_home:/home/bots" \
+    -v "$REPO_ROOT:/host-repo:ro" \
+    --entrypoint sh skilled-bots:check-old -s < "$SEED_SCRIPT" >/dev/null 2>&1 \
+    || fail "seeding the checkout volume failed"
+
+compose_old up -d >/dev/null 2>&1 || fail "docker compose up failed"
+wait_healthy || fail "the container did not turn healthy"
+printf 'ok: start\n'
+
+# Compare what the image prints with versions.env.
+check_tool_version claude "$(read_version CLAUDE_VERSION)"
+check_tool_version codex "$(read_version CODEX_VERSION)"
+check_tool_version opencode "$(read_version OPENCODE_VERSION)"
+check_tool_version pi "$(read_version PI_VERSION)"
+check_tool_version vibe "$(read_version VIBE_VERSION)"
+check_tool_version node "v$(read_version NODE_VERSION)"
+check_tool_version age "$(read_version AGE_VERSION)"
+check_tool_version cloudflared "$(read_version CLOUDFLARED_VERSION)"
+exec_old ps --version >/dev/null 2>&1 || fail "ps --version failed in the image"
+ui_out=$(exec_old bots-ui --version 2>&1) || fail "bots-ui --version failed: $ui_out"
+case "$ui_out" in
+    *contract*) ;;
+    *) fail "bots-ui printed [$ui_out] without its contract" ;;
+esac
+printf 'ok: versions\n'
+
+# Start one sandbox the way the tools start theirs.
+bwrap_out=$(exec_old bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true 2>&1) \
+    || fail "bubblewrap cannot start a sandbox in this container: $bwrap_out"
+bwrap_out=$(exec_old /opt/codex/codex-resources/bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true 2>&1) \
+    || fail "the bubblewrap bundled with the codex tool cannot start a sandbox: $bwrap_out"
+printf 'ok: sandbox\n'
+
+# Compare the call filter with the approved list.
+# The list holds the calls that are allowed without a condition, then one
+# line per rule with a condition, so any later change of the filter fails here.
+if [ -f "$DOCKER_DIR/seccomp.json" ]; then
+    python3 - "$DOCKER_DIR/seccomp.json" > "$WORK/seccomp-current.txt" <<'PY' \
+        || fail "seccomp.json cannot be read as a filter that refuses by default"
+import json
+import sys
+
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+if data.get("defaultAction") != "SCMP_ACT_ERRNO":
+    sys.exit("the filter no longer refuses a call by default")
+names = set()
+kept = []
+for rule in data["syscalls"]:
+    if rule.get("action") == "SCMP_ACT_ALLOW" and "args" not in rule and "includes" not in rule and "excludes" not in rule:
+        names.update(rule["names"])
+    else:
+        kept.append(json.dumps({key: value for key, value in rule.items() if key != "comment"}, sort_keys=True))
+rest = {key: value for key, value in data.items() if key != "syscalls"}
+print("\n".join(sorted(names) + sorted(kept) + [json.dumps(rest, sort_keys=True)]))
+PY
+    if ! cmp -s "$WORK/seccomp-current.txt" "$DOCKER_DIR/seccomp-allowlist.txt"; then
+        diff "$DOCKER_DIR/seccomp-allowlist.txt" "$WORK/seccomp-current.txt" >&2 || true
+        fail "seccomp.json differs from seccomp-allowlist.txt"
+    fi
+    printf 'ok: seccomp list\n'
+else
+    printf 'check-image: note: seccomp.json is not present, skipping the filter comparison\n' >&2
+fi
+
+# Try the browser in a short lived container without a network.
+# The network holds lo alone there, which the start script requires.
+# It also holds no proxy, so the page opened here is a blank one.
+# The shipped call filter and the dropped capabilities stay in place.
+check_tool_version agent-browser "$(read_version AGENT_BROWSER_VERSION)"
+exec_old cmp /opt/bots/chromium-policy.json /etc/chromium/policies/managed/bots.json >/dev/null 2>&1 \
+    || fail "the installed Chromium policy differs from the shipped policy"
+docker rm -f "${PROJECT}-browser" >/dev/null 2>&1 || true
+docker run -d --name "${PROJECT}-browser" \
+    --network none \
+    --cap-drop ALL \
+    --memory 2g \
+    --security-opt no-new-privileges:true \
+    --security-opt apparmor=skilled-bots \
+    --security-opt "seccomp=$DOCKER_DIR/seccomp.json" \
+    --shm-size 1g \
+    --entrypoint sleep skilled-bots:check-old 2147483647 >/dev/null 2>&1 \
+    || fail "the browser container cannot start"
+browser_exec() {
+    docker exec "${PROJECT}-browser" "$@"
+}
+browser_out=$(browser_exec timeout 90 agent-browser open about:blank 2>&1) \
+    || fail "the browser cannot open a blank page in its container: $browser_out"
+if browser_exec sh -c 'ps aux | grep "[c]hromium" | grep -q -- "--no-sandbox"'; then
+    fail "a Chromium process carries --no-sandbox"
+fi
+# The container puts one filter on every process, so only a second one is the sandbox of Chromium.
+sandbox_on=0
+for browser_pid in $(browser_exec sh -c 'pgrep chromium || true'); do
+    filters=$(browser_exec sh -c "grep Seccomp_filters /proc/$browser_pid/status 2>/dev/null | cut -f2" || true)
+    case "$filters" in
+        ''|0|1) ;;
+        *) sandbox_on=1 ;;
+    esac
+done
+[ "$sandbox_on" = "1" ] || fail "no Chromium process shows an active sandbox filter"
+for blocked in file:///etc/hosts chrome://version; do
+    blocked_out=$(browser_exec timeout 90 agent-browser open "$blocked" 2>&1) \
+        && fail "the browser opened $blocked: $blocked_out"
+    case "$blocked_out" in
+        *ERR_BLOCKED_BY_ADMINISTRATOR*) ;;
+        *) fail "the browser refused $blocked without the policy reason: $blocked_out" ;;
+    esac
+done
+# agent-browser rewrites a view-source address into an invalid one before Chromium sees it.
+# So this address goes to Chromium directly, or its policy rule would stay untested.
+blocked="view-source:file:///etc/hosts"
+cdp_url=$(browser_exec timeout 30 agent-browser get cdp-url 2>&1) \
+    || fail "the browser gives no address for direct commands: $cdp_url"
+blocked_out=$(docker exec -i "${PROJECT}-browser" timeout 30 node --input-type=module - "$cdp_url" "$blocked" 2>&1 <<'JS'
+const [socketUrl, address] = process.argv.slice(2);
+const socket = new WebSocket(socketUrl);
+const waiting = new Map();
+let lastId = 0;
+socket.onmessage = (event) => {
+    const message = JSON.parse(event.data);
+    waiting.get(message.id)?.(message);
+};
+const send = (method, params, sessionId) => new Promise((resolve) => {
+    const id = ++lastId;
+    waiting.set(id, resolve);
+    socket.send(JSON.stringify({ id, method, params, sessionId }));
+});
+await new Promise((resolve, reject) => {
+    socket.onopen = resolve;
+    socket.onerror = () => reject(new Error('the browser refused the connection'));
+});
+const { targetId } = (await send('Target.createTarget', { url: 'about:blank' })).result;
+const { sessionId } = (await send('Target.attachToTarget', { targetId, flatten: true })).result;
+const answer = await send('Page.navigate', { url: address }, sessionId);
+console.log(JSON.stringify(answer.error ?? answer.result));
+process.exit(0);
+JS
+) || fail "the direct command for $blocked failed: $blocked_out"
+case "$blocked_out" in
+    *ERR_BLOCKED_BY_ADMINISTRATOR*) ;;
+    *) fail "the browser did not refuse $blocked by policy: $blocked_out" ;;
+esac
+browser_exec timeout 30 agent-browser close >/dev/null 2>&1 || true
+docker rm -f "${PROJECT}-browser" >/dev/null 2>&1 || true
+
+# Take chroot out of the filter and watch the start refuse.
+# The probe must fail there and name the sandbox as the reason.
+python3 - "$DOCKER_DIR/seccomp.json" > "$WORK/seccomp-no-chroot.json" <<'PY'
+import json
+import sys
+
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+for rule in data["syscalls"]:
+    rule["names"] = [name for name in rule["names"] if name != "chroot"]
+data["syscalls"] = [rule for rule in data["syscalls"] if rule["names"]]
+json.dump(data, sys.stdout)
+PY
+refuse_out=$(docker run --rm --name "${PROJECT}-browser" \
+    --network none \
+    --cap-drop ALL \
+    --memory 2g \
+    --security-opt no-new-privileges:true \
+    --security-opt apparmor=skilled-bots \
+    --security-opt "seccomp=$WORK/seccomp-no-chroot.json" \
+    --shm-size 1g \
+    --entrypoint /opt/bots/start-chromium.sh skilled-bots:check-old --no-sandbox 2>&1)
+refuse_status=$?
+[ "$refuse_status" = "3" ] || fail "the start without chroot ended with exit $refuse_status instead of 3: $refuse_out"
+case "$refuse_out" in
+    *"sandbox probe failed"*) ;;
+    *) fail "the start without chroot did not name the sandbox probe: $refuse_out" ;;
+esac
+printf 'ok: browser\n'
+
+# Run a scheduled stub bot, answer its question and watch it finish.
+schedule_soon checkbot
+out=$(exec_old node "$CLI" schedule install checkbot 2>&1) || fail "installing the checkbot schedule failed: $out"
+out=$(exec_old node "$CLI" enable checkbot 2>&1) || fail "enabling checkbot failed: $out"
+item=""
+deadline=$((SECONDS + 300))
+while [ "$SECONDS" -lt "$deadline" ]; do
+    item_path=$(exec_old sh -c 'find /srv/bots/state -path "*/needs-you/*.json" -print -quit' 2>/dev/null || true)
+    if [ -n "$item_path" ] && has_file /srv/bots/checkout/parked-note.txt; then
+        item=$(basename "$item_path" .json)
+        break
+    fi
+    sleep 5
+done
+[ -n "$item" ] || fail "the stub bot never parked a question"
+out=$(exec_old node "$CLI" answer "$item" "keep it" 2>&1) || fail "answering the stub bot question failed: $out"
+resumed=0
+deadline=$((SECONDS + 180))
+drained=0
+while [ "$SECONDS" -lt "$deadline" ]; do
+    if has_file /srv/bots/checkout/parked-note.txt.resumed; then
+        resumed=1
+        break
+    fi
+    if [ "$drained" = "0" ] && [ "$SECONDS" -gt $((deadline - 90)) ]; then
+        exec_old node "$CLI" drain >/dev/null 2>&1 || true
+        drained=1
+    fi
+    sleep 5
+done
+[ "$resumed" = "1" ] || fail "the answered stub bot never finished its parked work"
+exec_old node "$CLI" disable checkbot >/dev/null 2>&1 || true
+printf 'ok: stub bot\n'
+
+# Recreate the container and find the data again.
+compose_old down --remove-orphans >/dev/null 2>&1 || fail "stopping the container for the recreate failed"
+compose_old up -d >/dev/null 2>&1 || fail "starting the recreated container failed"
+wait_healthy || fail "the recreated container did not turn healthy"
+has_file /srv/bots/checkout/parked-note.txt.resumed || fail "the resumed work is gone after the recreate"
+has_file /srv/bots/checkout/check-marker.txt || fail "the checkout marker is gone after the recreate"
+has_file /srv/bots/state/check-marker.txt || fail "the state marker is gone after the recreate"
+has_file /home/bots/.check-marker.txt || fail "the home marker is gone after the recreate"
+printf 'ok: recreate\n'
+
+# Rebuild with another Node version on the old volumes.
+node_cur=$(read_version NODE_VERSION)
+case "$node_cur" in
+    24.*) node_new=22.24.0 ;;
+    *) node_new=24.24.0 ;;
+esac
+sed "s/^NODE_VERSION=.*/NODE_VERSION=$node_new/" "$DOCKER_DIR/versions.env" > "$VERSIONS_NEW"
+compose_new build >/dev/null 2>&1 || fail "the rebuild with NODE_VERSION=$node_new failed"
+docker tag skilled-bots:check-build skilled-bots:check-new || fail "the rebuilt image cannot be tagged as skilled-bots:check-new"
+compose_new up -d >/dev/null 2>&1 || fail "starting the rebuilt container failed"
+wait_healthy || fail "the rebuilt container did not turn healthy"
+node_out=$(exec_old node --version 2>&1) || fail "node --version failed after the rebuild"
+case "$node_out" in
+    *"$node_new"*) ;;
+    *) fail "the rebuilt image prints node [$node_out] and the new versions file asks for [$node_new]" ;;
+esac
+has_file /srv/bots/checkout/parked-note.txt.resumed || fail "the resumed work is gone after the rebuild"
+has_file /home/bots/.check-marker.txt || fail "the home marker is gone after the rebuild"
+check_tool_version claude "$(read_version CLAUDE_VERSION)"
+printf 'ok: rebuild\n'
+
+# Stop the container with a running job and hold the stop time.
+schedule_soon sleepbot
+out=$(exec_old node "$CLI" schedule install sleepbot 2>&1) || fail "installing the sleepbot schedule failed: $out"
+out=$(exec_old node "$CLI" enable sleepbot 2>&1) || fail "enabling sleepbot failed: $out"
+running=0
+deadline=$((SECONDS + 300))
+while [ "$SECONDS" -lt "$deadline" ]; do
+    # shellcheck disable=SC2016 # The container shell expands the home folder
+    if compose_old exec -T bots sh -c 'grep -l "STUB:sleep=" "$HOME"/stub-receipts/*.json >/dev/null 2>&1' >/dev/null 2>&1; then
+        running=1
+        break
+    fi
+    sleep 5
+done
+[ "$running" = "1" ] || fail "the sleeping stub job never started"
+cid=$(container_id)
+stop_started=$SECONDS
+compose_old stop -t 30 >/dev/null 2>&1 || fail "docker compose stop failed with a running job"
+elapsed=$((SECONDS - stop_started))
+[ -n "$cid" ] || fail "no container id was found for the stop check"
+state=$(docker inspect -f '{{.State.Status}}' "$cid" 2>/dev/null || true)
+[ "$state" = "exited" ] || fail "the container did not stop with a running job, its state is [$state]"
+exit_code=$(docker inspect -f '{{.State.ExitCode}}' "$cid" 2>/dev/null || true)
+[ "$exit_code" = "0" ] || fail "the container stopped with a running job at exit code [$exit_code] instead of 0"
+[ "$elapsed" -le 30 ] || fail "stopping took ${elapsed}s with a running job"
+printf 'ok: stop\n'

@@ -1,0 +1,6677 @@
+# Whole-cell golden of bots-ui. Rewrite it with BOTS_GOLDEN_WRITE=1, never by hand.
+=== Page, every read landed 80x24 color
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+                                       ? digest +1 needs you · /bots or Option+N
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 9:20-59 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:39-79 fg=Yellow bg=Reset mod=BOLD
+
+=== Page, every read landed 120x40 color
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                               ? digest +1 needs you · /bots or Option+N
+style 16:53-66 fg=Reset bg=Reset mod=BOLD
+style 17:40-79 fg=DarkGray bg=Reset mod=NONE
+style 19:63-71 fg=DarkGray bg=Reset mod=NONE
+style 20:63-71 fg=DarkGray bg=Reset mod=NONE
+style 21:63-70 fg=DarkGray bg=Reset mod=NONE
+style 39:79-119 fg=Yellow bg=Reset mod=BOLD
+
+=== Page, every read landed 24x8 color
+     No bot chosen.
+Press Tab and pick one …
+
+Tab            bots list
+?              every key
+/ Ctrl+P       commands
+
+    ? 2 need you · /bots
+style 0:5-18 fg=Reset bg=Reset mod=BOLD
+style 1:0-23 fg=DarkGray bg=Reset mod=NONE
+style 3:15-23 fg=DarkGray bg=Reset mod=NONE
+style 4:15-23 fg=DarkGray bg=Reset mod=NONE
+style 5:15-22 fg=DarkGray bg=Reset mod=NONE
+style 7:4-23 fg=Yellow bg=Reset mod=BOLD
+
+=== Page, every read landed 80x24 mono
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+                                       ? digest +1 needs you · /bots or Option+N
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 23:39-79 fg=Reset bg=Reset mod=BOLD
+
+=== Page, every read landed 80x24 ascii
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+                                       ? digest +1 needs you - /bots or Option+N
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 9:20-59 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:39-79 fg=Yellow bg=Reset mod=BOLD
+
+=== Page, every read landed 120x40 mono
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                               ? digest +1 needs you · /bots or Option+N
+style 16:53-66 fg=Reset bg=Reset mod=BOLD
+style 39:79-119 fg=Reset bg=Reset mod=BOLD
+
+=== Page, every read landed 120x40 ascii
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                               ? digest +1 needs you - /bots or Option+N
+style 16:53-66 fg=Reset bg=Reset mod=BOLD
+style 17:40-79 fg=DarkGray bg=Reset mod=NONE
+style 19:63-71 fg=DarkGray bg=Reset mod=NONE
+style 20:63-71 fg=DarkGray bg=Reset mod=NONE
+style 21:63-70 fg=DarkGray bg=Reset mod=NONE
+style 39:79-119 fg=Yellow bg=Reset mod=BOLD
+
+=== Page, only the inbox read 80x24 color
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+                                       ? digest +1 needs you · /bots or Option+N
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 9:20-59 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:39-79 fg=Yellow bg=Reset mod=BOLD
+
+=== Page, only the inbox read 120x40 color
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                               ? digest +1 needs you · /bots or Option+N
+style 16:53-66 fg=Reset bg=Reset mod=BOLD
+style 17:40-79 fg=DarkGray bg=Reset mod=NONE
+style 19:63-71 fg=DarkGray bg=Reset mod=NONE
+style 20:63-71 fg=DarkGray bg=Reset mod=NONE
+style 21:63-70 fg=DarkGray bg=Reset mod=NONE
+style 39:79-119 fg=Yellow bg=Reset mod=BOLD
+
+=== Page, only the inbox read 24x8 color
+     No bot chosen.
+Press Tab and pick one …
+
+Tab            bots list
+?              every key
+/ Ctrl+P       commands
+
+    ? 2 need you · /bots
+style 0:5-18 fg=Reset bg=Reset mod=BOLD
+style 1:0-23 fg=DarkGray bg=Reset mod=NONE
+style 3:15-23 fg=DarkGray bg=Reset mod=NONE
+style 4:15-23 fg=DarkGray bg=Reset mod=NONE
+style 5:15-22 fg=DarkGray bg=Reset mod=NONE
+style 7:4-23 fg=Yellow bg=Reset mod=BOLD
+
+=== Page, only the inbox read 80x24 mono
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+                                       ? digest +1 needs you · /bots or Option+N
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 23:39-79 fg=Reset bg=Reset mod=BOLD
+
+=== Page, only the inbox read 80x24 ascii
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+                                       ? digest +1 needs you - /bots or Option+N
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 9:20-59 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:39-79 fg=Yellow bg=Reset mod=BOLD
+
+=== Page, only the inbox read 120x40 mono
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                               ? digest +1 needs you · /bots or Option+N
+style 16:53-66 fg=Reset bg=Reset mod=BOLD
+style 39:79-119 fg=Reset bg=Reset mod=BOLD
+
+=== Page, only the inbox read 120x40 ascii
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                               ? digest +1 needs you - /bots or Option+N
+style 16:53-66 fg=Reset bg=Reset mod=BOLD
+style 17:40-79 fg=DarkGray bg=Reset mod=NONE
+style 19:63-71 fg=DarkGray bg=Reset mod=NONE
+style 20:63-71 fg=DarkGray bg=Reset mod=NONE
+style 21:63-70 fg=DarkGray bg=Reset mod=NONE
+style 39:79-119 fg=Yellow bg=Reset mod=BOLD
+
+=== Page, empty reads 80x24 color
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 9:20-59 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+
+=== Page, empty reads 120x40 color
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+style 16:53-66 fg=Reset bg=Reset mod=BOLD
+style 17:40-79 fg=DarkGray bg=Reset mod=NONE
+style 19:63-71 fg=DarkGray bg=Reset mod=NONE
+style 20:63-71 fg=DarkGray bg=Reset mod=NONE
+style 21:63-70 fg=DarkGray bg=Reset mod=NONE
+
+=== Page, empty reads 24x8 color
+     No bot chosen.
+Press Tab and pick one …
+
+Tab            bots list
+?              every key
+/ Ctrl+P       commands
+
+
+style 0:5-18 fg=Reset bg=Reset mod=BOLD
+style 1:0-23 fg=DarkGray bg=Reset mod=NONE
+style 3:15-23 fg=DarkGray bg=Reset mod=NONE
+style 4:15-23 fg=DarkGray bg=Reset mod=NONE
+style 5:15-22 fg=DarkGray bg=Reset mod=NONE
+
+=== Page, empty reads 80x24 mono
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+
+=== Page, empty reads 80x24 ascii
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 9:20-59 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+
+=== Page, empty reads 120x40 mono
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+style 16:53-66 fg=Reset bg=Reset mod=BOLD
+
+=== Page, empty reads 120x40 ascii
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+style 16:53-66 fg=Reset bg=Reset mod=BOLD
+style 17:40-79 fg=DarkGray bg=Reset mod=NONE
+style 19:63-71 fg=DarkGray bg=Reset mod=NONE
+style 20:63-71 fg=DarkGray bg=Reset mod=NONE
+style 21:63-70 fg=DarkGray bg=Reset mod=NONE
+
+=== Header, status failed, rows kept 80x24 color
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+× bots: status --json exited 1: index locked
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 9:20-59 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:0-0 fg=Red bg=Reset mod=NONE
+
+=== Header, status failed, rows kept 120x40 color
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+× bots: status --json exited 1: index locked
+style 16:53-66 fg=Reset bg=Reset mod=BOLD
+style 17:40-79 fg=DarkGray bg=Reset mod=NONE
+style 19:63-71 fg=DarkGray bg=Reset mod=NONE
+style 20:63-71 fg=DarkGray bg=Reset mod=NONE
+style 21:63-70 fg=DarkGray bg=Reset mod=NONE
+style 39:0-0 fg=Red bg=Reset mod=NONE
+
+=== Header, status failed, rows kept 24x8 color
+     No bot chosen.
+Press Tab and pick one …
+
+Tab            bots list
+?              every key
+/ Ctrl+P       commands
+
+× bots: status --json e…
+style 0:5-18 fg=Reset bg=Reset mod=BOLD
+style 1:0-23 fg=DarkGray bg=Reset mod=NONE
+style 3:15-23 fg=DarkGray bg=Reset mod=NONE
+style 4:15-23 fg=DarkGray bg=Reset mod=NONE
+style 5:15-22 fg=DarkGray bg=Reset mod=NONE
+style 7:0-0 fg=Red bg=Reset mod=NONE
+
+=== Header, status failed, rows kept 80x24 mono
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+× bots: status --json exited 1: index locked
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+
+=== Header, status failed, rows kept 80x24 ascii
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+x bots: status --json exited 1: index locked
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 9:20-59 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:0-0 fg=Red bg=Reset mod=NONE
+
+=== Header, status failed, rows kept 120x40 mono
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+× bots: status --json exited 1: index locked
+style 16:53-66 fg=Reset bg=Reset mod=BOLD
+
+=== Header, status failed, rows kept 120x40 ascii
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+x bots: status --json exited 1: index locked
+style 16:53-66 fg=Reset bg=Reset mod=BOLD
+style 17:40-79 fg=DarkGray bg=Reset mod=NONE
+style 19:63-71 fg=DarkGray bg=Reset mod=NONE
+style 20:63-71 fg=DarkGray bg=Reset mod=NONE
+style 21:63-70 fg=DarkGray bg=Reset mod=NONE
+style 39:0-0 fg=Red bg=Reset mod=NONE
+
+=== Palette and help, filtered 80x24 color
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+ ──────────────────────────────────────────────────────────────────────────────
+ Commands                                                                0 of 0
+
+ /able
+
+ Nothing matches able.
+
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 9:20-59 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 17:1-78 fg=Blue bg=Reset mod=BOLD
+style 18:1-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 18:73-78 fg=DarkGray bg=Reset mod=NONE
+
+=== Palette and help, filtered 120x40 color
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Commands                                                                                                        0 of 0
+
+ /able
+
+ Nothing matches able.
+
+style 16:53-66 fg=Reset bg=Reset mod=BOLD
+style 17:40-79 fg=DarkGray bg=Reset mod=NONE
+style 19:63-71 fg=DarkGray bg=Reset mod=NONE
+style 20:63-71 fg=DarkGray bg=Reset mod=NONE
+style 21:63-70 fg=DarkGray bg=Reset mod=NONE
+style 33:1-118 fg=Blue bg=Reset mod=BOLD
+style 34:1-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 34:113-118 fg=DarkGray bg=Reset mod=NONE
+
+=== Palette and help, filtered 24x8 color
+     No bot chosen.
+Press Tab and pick one …
+ ──────────────────────
+ Commands        0 of 0
+
+ /able
+
+ Nothing matches able.
+style 0:5-18 fg=Reset bg=Reset mod=BOLD
+style 1:0-23 fg=DarkGray bg=Reset mod=NONE
+style 2:1-22 fg=Blue bg=Reset mod=BOLD
+style 3:1-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 3:17-22 fg=DarkGray bg=Reset mod=NONE
+
+=== Palette and help, filtered 80x24 mono
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+ ──────────────────────────────────────────────────────────────────────────────
+ Commands                                                                0 of 0
+
+ /able
+
+ Nothing matches able.
+
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 17:1-78 fg=Reset bg=Reset mod=BOLD
+style 18:1-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+
+=== Palette and help, filtered 80x24 ascii
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+ ------------------------------------------------------------------------------
+ Commands                                                                0 of 0
+
+ /able
+
+ Nothing matches able.
+
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 9:20-59 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 17:1-78 fg=Blue bg=Reset mod=BOLD
+style 18:1-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 18:73-78 fg=DarkGray bg=Reset mod=NONE
+
+=== Palette and help, filtered 120x40 mono
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Commands                                                                                                        0 of 0
+
+ /able
+
+ Nothing matches able.
+
+style 16:53-66 fg=Reset bg=Reset mod=BOLD
+style 33:1-118 fg=Reset bg=Reset mod=BOLD
+style 34:1-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+
+=== Palette and help, filtered 120x40 ascii
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     No bot chosen.
+                                        Press Tab and pick one in the bots list.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+ ----------------------------------------------------------------------------------------------------------------------
+ Commands                                                                                                        0 of 0
+
+ /able
+
+ Nothing matches able.
+
+style 16:53-66 fg=Reset bg=Reset mod=BOLD
+style 17:40-79 fg=DarkGray bg=Reset mod=NONE
+style 19:63-71 fg=DarkGray bg=Reset mod=NONE
+style 20:63-71 fg=DarkGray bg=Reset mod=NONE
+style 21:63-70 fg=DarkGray bg=Reset mod=NONE
+style 33:1-118 fg=Blue bg=Reset mod=BOLD
+style 34:1-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 34:113-118 fg=DarkGray bg=Reset mod=NONE
+
+=== chat: the transcript's first message 80x24 color
+
+Today
+
+ ❯ what changed on main since yesterday?
+
+ ● Three merges: the lint fix, the changelog and the CI cache bump.
+
+21:12  ? asked you a question                                       Ctrl+T Steps
+
+? hello asks                                                      Expires in 23h
+  Ship the release?
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯ Answer hello
+────────────────────────────────────────────────────────────────────────────────
+hello                                     ? digest needs you · /bots or Option+N
+
+style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 3:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-6 fg=DarkGray bg=Reset mod=NONE
+style 7:7-7 fg=Yellow bg=Reset mod=BOLD
+style 7:74-79 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:66-79 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=DarkGray bg=Reset mod=DIM
+style 20:0-14 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+style 22:42-79 fg=Yellow bg=Reset mod=BOLD
+
+=== chat: the transcript's first message 120x40 color
+
+Today
+
+ ❯ what changed on main since yesterday?
+
+ ● Three merges: the lint fix, the changelog and the CI cache bump.
+
+21:12  ? asked you a question                                                                               Ctrl+T Steps
+
+? hello asks                                                                                              Expires in 23h
+  Ship the release?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ❯ Answer hello
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+hello                                                                             ? digest needs you · /bots or Option+N
+
+style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 3:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-6 fg=DarkGray bg=Reset mod=NONE
+style 7:7-7 fg=Yellow bg=Reset mod=BOLD
+style 7:114-119 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:106-119 fg=DarkGray bg=Reset mod=NONE
+style 35:0-119 fg=DarkGray bg=Reset mod=DIM
+style 36:0-14 fg=DarkGray bg=Reset mod=DIM
+style 37:0-119 fg=DarkGray bg=Reset mod=DIM
+style 38:0-4 fg=DarkGray bg=Reset mod=NONE
+style 38:82-119 fg=Yellow bg=Reset mod=BOLD
+
+=== first run: the page 80x24 color
+Your AI teammate
+No bot in this repository yet.
+
+✓ bots CLI answered the status read
+◌ status index not built yet
+  ⎿  bots status --rebuild
+◌ bot none installed
+  ⎿  /bots:create to write the first one
+
+bots setup sets up this repository and its first bot.
+
+The bots list fills in once a bot is installed.
+Bots        Each bot and what it is doing, one key away.
+Page        The shown bot's story: its runs, asks and replies.
+Card        A question a bot waits on, answered in place.
+Message     Write to the shown bot under its page.
+
+
+
+
+
+
+
+
+style 0:0-15 fg=Reset bg=Reset mod=BOLD
+style 1:0-29 fg=DarkGray bg=Reset mod=NONE
+style 3:0-1 fg=Green bg=Reset mod=NONE
+style 4:0-1 fg=DarkGray bg=Reset mod=NONE
+style 5:0-25 fg=DarkGray bg=Reset mod=NONE
+style 6:0-1 fg=DarkGray bg=Reset mod=NONE
+style 7:0-39 fg=DarkGray bg=Reset mod=NONE
+style 11:0-46 fg=DarkGray bg=Reset mod=NONE
+style 12:12-55 fg=DarkGray bg=Reset mod=NONE
+style 13:12-61 fg=DarkGray bg=Reset mod=NONE
+style 14:12-56 fg=DarkGray bg=Reset mod=NONE
+style 15:12-49 fg=DarkGray bg=Reset mod=NONE
+
+=== first run: the page 80x24 ascii
+Your AI teammate
+No bot in this repository yet.
+
++ bots CLI answered the status read
+o status index not built yet
+  \  bots status --rebuild
+o bot none installed
+  \  /bots:create to write the first one
+
+bots setup sets up this repository and its first bot.
+
+The bots list fills in once a bot is installed.
+Bots        Each bot and what it is doing, one key away.
+Page        The shown bot's story: its runs, asks and replies.
+Card        A question a bot waits on, answered in place.
+Message     Write to the shown bot under its page.
+
+
+
+
+
+
+
+
+style 0:0-15 fg=Reset bg=Reset mod=BOLD
+style 1:0-29 fg=DarkGray bg=Reset mod=NONE
+style 3:0-1 fg=Green bg=Reset mod=NONE
+style 4:0-1 fg=DarkGray bg=Reset mod=NONE
+style 5:0-25 fg=DarkGray bg=Reset mod=NONE
+style 6:0-1 fg=DarkGray bg=Reset mod=NONE
+style 7:0-39 fg=DarkGray bg=Reset mod=NONE
+style 11:0-46 fg=DarkGray bg=Reset mod=NONE
+style 12:12-55 fg=DarkGray bg=Reset mod=NONE
+style 13:12-61 fg=DarkGray bg=Reset mod=NONE
+style 14:12-56 fg=DarkGray bg=Reset mod=NONE
+style 15:12-49 fg=DarkGray bg=Reset mod=NONE
+
+=== first run: a repository with a bot 80x24 color
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 9:20-59 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+
+=== first run: the index line says built 80x24 color
+Your AI teammate
+No bot in this repository yet.
+
+✓ bots CLI answered the status read
+✓ status index built
+◌ bot none installed
+  ⎿  /bots:create to write the first one
+
+bots setup sets up this repository and its first bot.
+
+The bots list fills in once a bot is installed.
+Bots        Each bot and what it is doing, one key away.
+Page        The shown bot's story: its runs, asks and replies.
+Card        A question a bot waits on, answered in place.
+Message     Write to the shown bot under its page.
+
+
+
+
+
+
+
+
+
+style 0:0-15 fg=Reset bg=Reset mod=BOLD
+style 1:0-29 fg=DarkGray bg=Reset mod=NONE
+style 3:0-1 fg=Green bg=Reset mod=NONE
+style 4:0-1 fg=Green bg=Reset mod=NONE
+style 5:0-1 fg=DarkGray bg=Reset mod=NONE
+style 6:0-39 fg=DarkGray bg=Reset mod=NONE
+style 10:0-46 fg=DarkGray bg=Reset mod=NONE
+style 11:12-55 fg=DarkGray bg=Reset mod=NONE
+style 12:12-61 fg=DarkGray bg=Reset mod=NONE
+style 13:12-56 fg=DarkGray bg=Reset mod=NONE
+style 14:12-49 fg=DarkGray bg=Reset mod=NONE
+
+=== first run: no status read yet 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+
+=== sweep: chat with a non-ascii message 80x24 ascii
+
+Today
+
+ > caf? ?
+
+ = Three merges: the lint fix, the changelog and the CI cache bump.
+
+21:12  ! asked you a question                                       Ctrl+T Steps
+
+! hello asks                                                      Expires in 23h
+  Ship the release?
+
+
+
+
+
+
+
+
+--------------------------------------------------------------------------------
+ > Answer hello
+--------------------------------------------------------------------------------
+hello                                     ? digest needs you - /bots or Option+N
+
+style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 3:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-6 fg=DarkGray bg=Reset mod=NONE
+style 7:7-7 fg=Yellow bg=Reset mod=BOLD
+style 7:74-79 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:66-79 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=DarkGray bg=Reset mod=DIM
+style 20:0-14 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+style 22:42-79 fg=Yellow bg=Reset mod=BOLD
+
+=== sweep: chat with a non-ascii message 24x8 ascii
+
+! hello asks         23h
+  Ship the release?
+------------------------
+ > Answer hello
+------------------------
+.. ? 1 needs you - /bots
+
+style 1:0-0 fg=Yellow bg=Reset mod=BOLD
+style 1:2-11 fg=Reset bg=Reset mod=BOLD
+style 1:21-23 fg=DarkGray bg=Reset mod=NONE
+style 3:0-23 fg=DarkGray bg=Reset mod=DIM
+style 4:0-14 fg=DarkGray bg=Reset mod=DIM
+style 5:0-23 fg=DarkGray bg=Reset mod=DIM
+style 6:3-23 fg=Yellow bg=Reset mod=BOLD
+
+=== sweep: chat typing a non-ascii draft 80x24 ascii
+
+Today
+
+ > caf? ?
+
+ = Three merges: the lint fix, the changelog and the CI cache bump.
+
+21:12  ! asked you a question                                       Ctrl+T Steps
+
+! hello asks                                                      Expires in 23h
+  Ship the release?
+
+
+
+
+
+
+
+
+--------------------------------------------------------------------------------
+ > caf? ?
+--------------------------------------------------------------------------------
+hello                                     ? digest needs you - /bots or Option+N
+
+style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 3:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-6 fg=DarkGray bg=Reset mod=NONE
+style 7:7-7 fg=Yellow bg=Reset mod=BOLD
+style 7:74-79 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:66-79 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=DarkGray bg=Reset mod=DIM
+style 20:0-2 fg=Reset bg=Reset mod=BOLD
+style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+style 22:42-79 fg=Yellow bg=Reset mod=BOLD
+cursor 3,20
+
+=== sweep: chat typing a non-ascii draft 24x8 ascii
+
+! hello asks         23h
+  Ship the release?
+------------------------
+ > caf? ?
+------------------------
+.. ? 1 needs you - /bots
+
+style 1:0-0 fg=Yellow bg=Reset mod=BOLD
+style 1:2-11 fg=Reset bg=Reset mod=BOLD
+style 1:21-23 fg=DarkGray bg=Reset mod=NONE
+style 3:0-23 fg=DarkGray bg=Reset mod=DIM
+style 4:0-2 fg=Reset bg=Reset mod=BOLD
+style 5:0-23 fg=DarkGray bg=Reset mod=DIM
+style 6:3-23 fg=Yellow bg=Reset mod=BOLD
+cursor 3,4
+
+=== sweep: the palette over the page 80x24 ascii
+ ------------------------------------------------------------------------------
+ Commands                                                               1 of 23
+
+ /
+
+   bots             open the bots list over the page, or close it - Alt+S
+   health           what each bot needs - Alt+E
+   help             every key of where you are - ?
+   answer           digest: Which channel?
+   answer           hello: Ship the release?
+   permissions      what runs without asking
+   refresh          read everything again now
+   settings         the flags this screen started with
+   is:needs         list only the bots that need you
+   is:answered      list only the bots with an answered question
+   answered today   list only the bots you answered today
+   ask              ask @bot @bot <text>: one message to each bot named
+   Tab Bots         Open the bots list
+   d Detail         Show the conversation's fields where no message can be...
+   Ctrl+F Search    Search the transcript, then n and N to step
+   Ctrl+O Output    Open or fold all tool output on the page
+   Enter Type       Start typing a message to the bot
+   Ctrl+L Redraw    Clear the terminal and draw the whole screen again
+   Alt+H Highlight  Turn code colouring in replies off or back on
+style 0:1-78 fg=Blue bg=Reset mod=BOLD
+style 1:1-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 1:72-78 fg=DarkGray bg=Reset mod=NONE
+style 5:1-2 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 5:20-72 fg=DarkGray bg=Reset mod=NONE
+style 6:20-46 fg=DarkGray bg=Reset mod=NONE
+style 7:20-49 fg=DarkGray bg=Reset mod=NONE
+style 8:20-41 fg=DarkGray bg=Reset mod=NONE
+style 9:20-43 fg=DarkGray bg=Reset mod=NONE
+style 10:20-43 fg=DarkGray bg=Reset mod=NONE
+style 11:20-44 fg=DarkGray bg=Reset mod=NONE
+style 12:20-53 fg=DarkGray bg=Reset mod=NONE
+style 13:20-51 fg=DarkGray bg=Reset mod=NONE
+style 14:20-63 fg=DarkGray bg=Reset mod=NONE
+style 15:20-56 fg=DarkGray bg=Reset mod=NONE
+style 16:20-70 fg=DarkGray bg=Reset mod=NONE
+style 17:20-37 fg=DarkGray bg=Reset mod=NONE
+style 18:20-76 fg=DarkGray bg=Reset mod=NONE
+style 19:20-62 fg=DarkGray bg=Reset mod=NONE
+style 20:20-59 fg=DarkGray bg=Reset mod=NONE
+style 21:20-52 fg=DarkGray bg=Reset mod=NONE
+style 22:20-69 fg=DarkGray bg=Reset mod=NONE
+style 23:20-64 fg=DarkGray bg=Reset mod=NONE
+
+=== sweep: the palette over the page 24x8 ascii
+ ----------------------
+ Commands       1 of 23
+
+ /
+
+   bots     ... - Alt+S
+   health   ... - Alt+E
+   help     ever... - ?
+style 0:1-22 fg=Blue bg=Reset mod=BOLD
+style 1:1-8 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 1:16-22 fg=DarkGray bg=Reset mod=NONE
+style 5:1-2 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 5:12-22 fg=DarkGray bg=Reset mod=NONE
+style 6:12-22 fg=DarkGray bg=Reset mod=NONE
+style 7:12-22 fg=DarkGray bg=Reset mod=NONE
+
+=== sweep: the approval prompt 80x24 ascii
+ BOTS    2 need you  1 failed                              Ctrl+N Next question
+-- PERMISSION  2 of 2 ----------------------------------------------------------
+ hello asks                                                      Expires in 23h
+ Ship the release?
+
+   1  Yes is not possible: the bots command is older than this app
+   2  Asks every time
+   3  No, and tell hello what to do instead
+
+
+
+
+
+
+
+
+
+
+
+
+--------------------------------------------------------------------------------
+ Say no or update the bots command.
+--------------------------------------------------------------------------------
+ ANSWER    3 No    Esc Later    Ctrl+T Steps    Tab Bots    Ctrl+] Fold
+style 0:1-4 fg=Reset bg=Reset mod=BOLD
+style 0:9-18 fg=Yellow bg=Reset mod=BOLD
+style 0:21-28 fg=Red bg=Reset mod=NONE
+style 0:59-64 fg=Reset bg=Reset mod=BOLD
+style 0:65-78 fg=DarkGray bg=Reset mod=NONE
+style 1:0-79 fg=Blue bg=Reset mod=BOLD
+style 2:65-78 fg=DarkGray bg=Reset mod=NONE
+style 5:1-65 fg=DarkGray bg=Reset mod=NONE
+style 6:1-20 fg=DarkGray bg=Reset mod=NONE
+style 7:1-42 fg=DarkGray bg=Reset mod=DIM
+style 20:0-79 fg=Blue bg=Reset mod=BOLD
+style 21:1-34 fg=DarkGray bg=Reset mod=DIM
+style 22:0-79 fg=Blue bg=Reset mod=BOLD
+style 23:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 23:11-11 fg=Reset bg=Reset mod=BOLD
+style 23:12-14 fg=DarkGray bg=Reset mod=NONE
+style 23:22-27 fg=DarkGray bg=Reset mod=NONE
+style 23:38-43 fg=DarkGray bg=Reset mod=NONE
+style 23:51-55 fg=DarkGray bg=Reset mod=NONE
+style 23:66-70 fg=DarkGray bg=Reset mod=NONE
+
+=== sweep: the approval prompt 24x8 ascii
+-- PERMISSION  23h -----
+ hello asks
+ Ship the release?
+   1  Yes is not possi.
+   2  Asks every time
+   3  No, and tell hel.
+
+ ANSWER  3 No  Esc Later
+style 0:0-23 fg=Blue bg=Reset mod=BOLD
+style 3:1-22 fg=DarkGray bg=Reset mod=NONE
+style 4:1-20 fg=DarkGray bg=Reset mod=NONE
+style 5:1-22 fg=DarkGray bg=Reset mod=DIM
+style 7:0-7 fg=Reset bg=Reset mod=BOLD | REVERSED
+style 7:9-9 fg=Reset bg=Reset mod=BOLD
+style 7:10-12 fg=DarkGray bg=Reset mod=NONE
+style 7:18-23 fg=DarkGray bg=Reset mod=NONE
+
+=== sweep: a frame one column under the floor 23x8 ascii
+Too small - Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== sizes: the page 24x8 color
+     No bot chosen.
+Press Tab and pick one …
+
+Tab            bots list
+?              every key
+/ Ctrl+P       commands
+
+
+style 0:5-18 fg=Reset bg=Reset mod=BOLD
+style 1:0-23 fg=DarkGray bg=Reset mod=NONE
+style 3:15-23 fg=DarkGray bg=Reset mod=NONE
+style 4:15-23 fg=DarkGray bg=Reset mod=NONE
+style 5:15-22 fg=DarkGray bg=Reset mod=NONE
+
+=== sizes: the page 30x10 color
+
+        No bot chosen.
+Press Tab and pick one in the…
+
+   Tab            bots list
+   ?              every key
+   / Ctrl+P       commands
+
+
+
+style 1:8-21 fg=Reset bg=Reset mod=BOLD
+style 2:0-29 fg=DarkGray bg=Reset mod=NONE
+style 4:18-26 fg=DarkGray bg=Reset mod=NONE
+style 5:18-26 fg=DarkGray bg=Reset mod=NONE
+style 6:18-25 fg=DarkGray bg=Reset mod=NONE
+
+=== sizes: the page 40x12 color
+
+
+             No bot chosen.
+Press Tab and pick one in the bots list.
+
+        Tab            bots list
+        ?              every key
+        / Ctrl+P       commands
+
+
+
+
+style 2:13-26 fg=Reset bg=Reset mod=BOLD
+style 3:0-39 fg=DarkGray bg=Reset mod=NONE
+style 5:23-31 fg=DarkGray bg=Reset mod=NONE
+style 6:23-31 fg=DarkGray bg=Reset mod=NONE
+style 7:23-30 fg=DarkGray bg=Reset mod=NONE
+
+=== sizes: the page 60x16 color
+
+
+
+
+                       No bot chosen.
+          Press Tab and pick one in the bots list.
+
+                  Tab            bots list
+                  ?              every key
+                  / Ctrl+P       commands
+
+
+
+
+
+
+style 4:23-36 fg=Reset bg=Reset mod=BOLD
+style 5:10-49 fg=DarkGray bg=Reset mod=NONE
+style 7:33-41 fg=DarkGray bg=Reset mod=NONE
+style 8:33-41 fg=DarkGray bg=Reset mod=NONE
+style 9:33-40 fg=DarkGray bg=Reset mod=NONE
+
+=== sizes: the page 80x24 color
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 9:20-59 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+
+=== sizes: a failed status read 24x8 color
+     No bot chosen.
+Press Tab and pick one …
+
+Tab            bots list
+?              every key
+/ Ctrl+P       commands
+
+× bots: status --json e…
+style 0:5-18 fg=Reset bg=Reset mod=BOLD
+style 1:0-23 fg=DarkGray bg=Reset mod=NONE
+style 3:15-23 fg=DarkGray bg=Reset mod=NONE
+style 4:15-23 fg=DarkGray bg=Reset mod=NONE
+style 5:15-22 fg=DarkGray bg=Reset mod=NONE
+style 7:0-0 fg=Red bg=Reset mod=NONE
+
+=== sizes: a failed status read 30x10 color
+
+        No bot chosen.
+Press Tab and pick one in the…
+
+   Tab            bots list
+   ?              every key
+   / Ctrl+P       commands
+
+
+× bots: status --json exited …
+style 1:8-21 fg=Reset bg=Reset mod=BOLD
+style 2:0-29 fg=DarkGray bg=Reset mod=NONE
+style 4:18-26 fg=DarkGray bg=Reset mod=NONE
+style 5:18-26 fg=DarkGray bg=Reset mod=NONE
+style 6:18-25 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Red bg=Reset mod=NONE
+
+=== sizes: a failed status read 40x12 color
+
+
+             No bot chosen.
+Press Tab and pick one in the bots list.
+
+        Tab            bots list
+        ?              every key
+        / Ctrl+P       commands
+
+
+
+× bots: status --json exited 1: index l…
+style 2:13-26 fg=Reset bg=Reset mod=BOLD
+style 3:0-39 fg=DarkGray bg=Reset mod=NONE
+style 5:23-31 fg=DarkGray bg=Reset mod=NONE
+style 6:23-31 fg=DarkGray bg=Reset mod=NONE
+style 7:23-30 fg=DarkGray bg=Reset mod=NONE
+style 11:0-0 fg=Red bg=Reset mod=NONE
+
+=== sizes: a failed status read 60x16 color
+
+
+
+
+                       No bot chosen.
+          Press Tab and pick one in the bots list.
+
+                  Tab            bots list
+                  ?              every key
+                  / Ctrl+P       commands
+
+
+
+
+
+× bots: status --json exited 1: index locked
+style 4:23-36 fg=Reset bg=Reset mod=BOLD
+style 5:10-49 fg=DarkGray bg=Reset mod=NONE
+style 7:33-41 fg=DarkGray bg=Reset mod=NONE
+style 8:33-41 fg=DarkGray bg=Reset mod=NONE
+style 9:33-40 fg=DarkGray bg=Reset mod=NONE
+style 15:0-0 fg=Red bg=Reset mod=NONE
+
+=== sizes: a failed status read 80x24 color
+
+
+
+
+
+
+
+
+                                 No bot chosen.
+                    Press Tab and pick one in the bots list.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+× bots: status --json exited 1: index locked
+style 8:33-46 fg=Reset bg=Reset mod=BOLD
+style 9:20-59 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:0-0 fg=Red bg=Reset mod=NONE
+
+=== sizes: the chat composer 24x8 color
+
+? hello asks         23h
+  Ship the release?
+────────────────────────
+ ❯ zq7
+────────────────────────
+h… ? 1 needs you · /bots
+
+style 1:0-0 fg=Yellow bg=Reset mod=BOLD
+style 1:2-11 fg=Reset bg=Reset mod=BOLD
+style 1:21-23 fg=DarkGray bg=Reset mod=NONE
+style 3:0-23 fg=DarkGray bg=Reset mod=DIM
+style 4:0-2 fg=Reset bg=Reset mod=BOLD
+style 5:0-23 fg=DarkGray bg=Reset mod=DIM
+style 6:0-1 fg=DarkGray bg=Reset mod=NONE
+style 6:3-23 fg=Yellow bg=Reset mod=BOLD
+cursor 3,4
+
+=== sizes: the chat composer 30x10 color
+  ↑ 10 lines above · PgUp · w…
+21:12  ? asked you a question
+
+? hello asks    Expires in 23h
+  Ship the release?
+──────────────────────────────
+ ❯ zq7
+──────────────────────────────
+hello    ? 1 needs you · /bots
+
+style 0:28-29 fg=DarkGray bg=Reset mod=NONE
+style 1:0-6 fg=DarkGray bg=Reset mod=NONE
+style 1:7-7 fg=Yellow bg=Reset mod=BOLD
+style 3:0-0 fg=Yellow bg=Reset mod=BOLD
+style 3:2-11 fg=Reset bg=Reset mod=BOLD
+style 3:16-29 fg=DarkGray bg=Reset mod=NONE
+style 5:0-29 fg=DarkGray bg=Reset mod=DIM
+style 6:0-2 fg=Reset bg=Reset mod=BOLD
+style 7:0-29 fg=DarkGray bg=Reset mod=DIM
+style 8:0-4 fg=DarkGray bg=Reset mod=NONE
+style 8:9-29 fg=Yellow bg=Reset mod=BOLD
+cursor 3,6
+
+=== sizes: the chat composer 40x12 color
+  ↑ 6 lines above · PgUp · what changed…
+   changelog and the CI cache bump.
+
+21:12  ? asked you a question     Ctrl+T
+
+? hello asks              Expires in 23h
+  Ship the release?
+────────────────────────────────────────
+ ❯ zq7
+────────────────────────────────────────
+hello              ? 1 needs you · /bots
+
+style 0:27-39 fg=DarkGray bg=Reset mod=NONE
+style 3:0-6 fg=DarkGray bg=Reset mod=NONE
+style 3:7-7 fg=Yellow bg=Reset mod=BOLD
+style 5:0-0 fg=Yellow bg=Reset mod=BOLD
+style 5:2-11 fg=Reset bg=Reset mod=BOLD
+style 5:26-39 fg=DarkGray bg=Reset mod=NONE
+style 7:0-39 fg=DarkGray bg=Reset mod=DIM
+style 8:0-2 fg=Reset bg=Reset mod=BOLD
+style 9:0-39 fg=DarkGray bg=Reset mod=DIM
+style 10:0-4 fg=DarkGray bg=Reset mod=NONE
+style 10:19-39 fg=Yellow bg=Reset mod=BOLD
+cursor 3,8
+
+=== sizes: the chat composer 60x16 color
+Today
+
+ ❯ what changed on main since yesterday?
+
+ ● Three merges: the lint fix, the changelog and the CI
+   cache bump.
+
+21:12  ? asked you a question                   Ctrl+T Steps
+
+? hello asks                                  Expires in 23h
+  Ship the release?
+────────────────────────────────────────────────────────────
+ ❯ zq7
+────────────────────────────────────────────────────────────
+hello                 ? digest needs you · /bots or Option+N
+
+style 0:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 2:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-6 fg=DarkGray bg=Reset mod=NONE
+style 7:7-7 fg=Yellow bg=Reset mod=BOLD
+style 7:54-59 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:46-59 fg=DarkGray bg=Reset mod=NONE
+style 11:0-59 fg=DarkGray bg=Reset mod=DIM
+style 12:0-2 fg=Reset bg=Reset mod=BOLD
+style 13:0-59 fg=DarkGray bg=Reset mod=DIM
+style 14:0-4 fg=DarkGray bg=Reset mod=NONE
+style 14:22-59 fg=Yellow bg=Reset mod=BOLD
+cursor 3,12
+
+=== sizes: the chat composer 80x24 color
+
+Today
+
+ ❯ what changed on main since yesterday?
+
+ ● Three merges: the lint fix, the changelog and the CI cache bump.
+
+21:12  ? asked you a question                                       Ctrl+T Steps
+
+? hello asks                                                      Expires in 23h
+  Ship the release?
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯ zq7
+────────────────────────────────────────────────────────────────────────────────
+hello                                     ? digest needs you · /bots or Option+N
+
+style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 3:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-6 fg=DarkGray bg=Reset mod=NONE
+style 7:7-7 fg=Yellow bg=Reset mod=BOLD
+style 7:74-79 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:66-79 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=DarkGray bg=Reset mod=DIM
+style 20:0-2 fg=Reset bg=Reset mod=BOLD
+style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+style 22:42-79 fg=Yellow bg=Reset mod=BOLD
+cursor 3,20
+
+=== composer: the rules at the six-row threshold 80x24 color
+
+Today
+
+ ❯ what changed on main since yesterday?
+
+ ● Three merges: the lint fix, the changelog and the CI cache bump.
+
+21:12  ? asked you a question                                       Ctrl+T Steps
+
+? hello asks                                                      Expires in 23h
+  Ship the release?
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯ zq7
+────────────────────────────────────────────────────────────────────────────────
+hello                                     ? digest needs you · /bots or Option+N
+
+style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 3:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-6 fg=DarkGray bg=Reset mod=NONE
+style 7:7-7 fg=Yellow bg=Reset mod=BOLD
+style 7:74-79 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:66-79 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=DarkGray bg=Reset mod=DIM
+style 20:0-2 fg=Reset bg=Reset mod=BOLD
+style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+style 22:42-79 fg=Yellow bg=Reset mod=BOLD
+cursor 3,20
+
+=== composer: the rules at the six-row threshold 80x24 ascii
+
+Today
+
+ > what changed on main since yesterday?
+
+ = Three merges: the lint fix, the changelog and the CI cache bump.
+
+21:12  ! asked you a question                                       Ctrl+T Steps
+
+! hello asks                                                      Expires in 23h
+  Ship the release?
+
+
+
+
+
+
+
+
+--------------------------------------------------------------------------------
+ > zq7
+--------------------------------------------------------------------------------
+hello                                     ? digest needs you - /bots or Option+N
+
+style 1:0-4 fg=DarkGray bg=Reset mod=BOLD
+style 3:0-2 fg=DarkGray bg=Reset mod=DIM
+style 7:0-6 fg=DarkGray bg=Reset mod=NONE
+style 7:7-7 fg=Yellow bg=Reset mod=BOLD
+style 7:74-79 fg=DarkGray bg=Reset mod=NONE
+style 9:0-0 fg=Yellow bg=Reset mod=BOLD
+style 9:2-11 fg=Reset bg=Reset mod=BOLD
+style 9:66-79 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=DarkGray bg=Reset mod=DIM
+style 20:0-2 fg=Reset bg=Reset mod=BOLD
+style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+style 22:42-79 fg=Yellow bg=Reset mod=BOLD
+cursor 3,20
+
+=== composer: the rules at the six-row threshold 24x8 color
+
+? hello asks         23h
+  Ship the release?
+────────────────────────
+ ❯ zq7
+────────────────────────
+h… ? 1 needs you · /bots
+
+style 1:0-0 fg=Yellow bg=Reset mod=BOLD
+style 1:2-11 fg=Reset bg=Reset mod=BOLD
+style 1:21-23 fg=DarkGray bg=Reset mod=NONE
+style 3:0-23 fg=DarkGray bg=Reset mod=DIM
+style 4:0-2 fg=Reset bg=Reset mod=BOLD
+style 5:0-23 fg=DarkGray bg=Reset mod=DIM
+style 6:0-1 fg=DarkGray bg=Reset mod=NONE
+style 6:3-23 fg=Yellow bg=Reset mod=BOLD
+cursor 3,4
+
+=== composer: the rules at the six-row threshold 24x8 ascii
+
+! hello asks         23h
+  Ship the release?
+------------------------
+ > zq7
+------------------------
+.. ? 1 needs you - /bots
+
+style 1:0-0 fg=Yellow bg=Reset mod=BOLD
+style 1:2-11 fg=Reset bg=Reset mod=BOLD
+style 1:21-23 fg=DarkGray bg=Reset mod=NONE
+style 3:0-23 fg=DarkGray bg=Reset mod=DIM
+style 4:0-2 fg=Reset bg=Reset mod=BOLD
+style 5:0-23 fg=DarkGray bg=Reset mod=DIM
+style 6:3-23 fg=Yellow bg=Reset mod=BOLD
+cursor 3,4
+
+=== composer: the rules at the six-row threshold 80x12 color
+  ↑ 5 lines above · PgUp · what changed on main since yesterday?
+ ● Three merges: the lint fix, the changelog and the CI cache bump.
+
+21:12  ? asked you a question                                       Ctrl+T Steps
+
+? hello asks                                                      Expires in 23h
+  Ship the release?
+────────────────────────────────────────────────────────────────────────────────
+ ❯ zq7
+────────────────────────────────────────────────────────────────────────────────
+hello                                     ? digest needs you · /bots or Option+N
+
+style 0:27-63 fg=DarkGray bg=Reset mod=NONE
+style 3:0-6 fg=DarkGray bg=Reset mod=NONE
+style 3:7-7 fg=Yellow bg=Reset mod=BOLD
+style 3:74-79 fg=DarkGray bg=Reset mod=NONE
+style 5:0-0 fg=Yellow bg=Reset mod=BOLD
+style 5:2-11 fg=Reset bg=Reset mod=BOLD
+style 5:66-79 fg=DarkGray bg=Reset mod=NONE
+style 7:0-79 fg=DarkGray bg=Reset mod=DIM
+style 8:0-2 fg=Reset bg=Reset mod=BOLD
+style 9:0-79 fg=DarkGray bg=Reset mod=DIM
+style 10:0-4 fg=DarkGray bg=Reset mod=NONE
+style 10:42-79 fg=Yellow bg=Reset mod=BOLD
+cursor 3,8
+
+=== composer: the rules at the six-row threshold 80x12 ascii
+  ^ 5 lines above - PgUp - what changed on main since yesterday?
+ = Three merges: the lint fix, the changelog and the CI cache bump.
+
+21:12  ! asked you a question                                       Ctrl+T Steps
+
+! hello asks                                                      Expires in 23h
+  Ship the release?
+--------------------------------------------------------------------------------
+ > zq7
+--------------------------------------------------------------------------------
+hello                                     ? digest needs you - /bots or Option+N
+
+style 0:27-63 fg=DarkGray bg=Reset mod=NONE
+style 3:0-6 fg=DarkGray bg=Reset mod=NONE
+style 3:7-7 fg=Yellow bg=Reset mod=BOLD
+style 3:74-79 fg=DarkGray bg=Reset mod=NONE
+style 5:0-0 fg=Yellow bg=Reset mod=BOLD
+style 5:2-11 fg=Reset bg=Reset mod=BOLD
+style 5:66-79 fg=DarkGray bg=Reset mod=NONE
+style 7:0-79 fg=DarkGray bg=Reset mod=DIM
+style 8:0-2 fg=Reset bg=Reset mod=BOLD
+style 9:0-79 fg=DarkGray bg=Reset mod=DIM
+style 10:0-4 fg=DarkGray bg=Reset mod=NONE
+style 10:42-79 fg=Yellow bg=Reset mod=BOLD
+cursor 3,8
+
+=== composer: the rules at the six-row threshold 80x13 color
+  ↑ 5 lines above · PgUp · what changed on main since yesterday?
+
+ ● Three merges: the lint fix, the changelog and the CI cache bump.
+
+21:12  ? asked you a question                                       Ctrl+T Steps
+
+? hello asks                                                      Expires in 23h
+  Ship the release?
+────────────────────────────────────────────────────────────────────────────────
+ ❯ zq7
+────────────────────────────────────────────────────────────────────────────────
+hello                                     ? digest needs you · /bots or Option+N
+
+style 0:27-63 fg=DarkGray bg=Reset mod=NONE
+style 4:0-6 fg=DarkGray bg=Reset mod=NONE
+style 4:7-7 fg=Yellow bg=Reset mod=BOLD
+style 4:74-79 fg=DarkGray bg=Reset mod=NONE
+style 6:0-0 fg=Yellow bg=Reset mod=BOLD
+style 6:2-11 fg=Reset bg=Reset mod=BOLD
+style 6:66-79 fg=DarkGray bg=Reset mod=NONE
+style 8:0-79 fg=DarkGray bg=Reset mod=DIM
+style 9:0-2 fg=Reset bg=Reset mod=BOLD
+style 10:0-79 fg=DarkGray bg=Reset mod=DIM
+style 11:0-4 fg=DarkGray bg=Reset mod=NONE
+style 11:42-79 fg=Yellow bg=Reset mod=BOLD
+cursor 3,9
+
+=== composer: the rules at the six-row threshold 80x13 ascii
+  ^ 5 lines above - PgUp - what changed on main since yesterday?
+
+ = Three merges: the lint fix, the changelog and the CI cache bump.
+
+21:12  ! asked you a question                                       Ctrl+T Steps
+
+! hello asks                                                      Expires in 23h
+  Ship the release?
+--------------------------------------------------------------------------------
+ > zq7
+--------------------------------------------------------------------------------
+hello                                     ? digest needs you - /bots or Option+N
+
+style 0:27-63 fg=DarkGray bg=Reset mod=NONE
+style 4:0-6 fg=DarkGray bg=Reset mod=NONE
+style 4:7-7 fg=Yellow bg=Reset mod=BOLD
+style 4:74-79 fg=DarkGray bg=Reset mod=NONE
+style 6:0-0 fg=Yellow bg=Reset mod=BOLD
+style 6:2-11 fg=Reset bg=Reset mod=BOLD
+style 6:66-79 fg=DarkGray bg=Reset mod=NONE
+style 8:0-79 fg=DarkGray bg=Reset mod=DIM
+style 9:0-2 fg=Reset bg=Reset mod=BOLD
+style 10:0-79 fg=DarkGray bg=Reset mod=DIM
+style 11:0-4 fg=DarkGray bg=Reset mod=NONE
+style 11:42-79 fg=Yellow bg=Reset mod=BOLD
+cursor 3,9
+
+=== one row body: the pane title gives way 24x8 color
+
+? hello asks         23h
+  Ship the release?
+────────────────────────
+ ❯ Answer hello
+────────────────────────
+h… ? 1 needs you · /bots
+
+style 1:0-0 fg=Yellow bg=Reset mod=BOLD
+style 1:2-11 fg=Reset bg=Reset mod=BOLD
+style 1:21-23 fg=DarkGray bg=Reset mod=NONE
+style 3:0-23 fg=DarkGray bg=Reset mod=DIM
+style 4:0-14 fg=DarkGray bg=Reset mod=DIM
+style 5:0-23 fg=DarkGray bg=Reset mod=DIM
+style 6:0-1 fg=DarkGray bg=Reset mod=NONE
+style 6:3-23 fg=Yellow bg=Reset mod=BOLD
+
+=== one row body: a stale chat keeps its age 80x8 color
+
+  Messages from the last successful read stay on screen.
+× bots: chat --transcript --json exited 1: index locked · Ctrl+P refresh
+────────────────────────────────────────────────────────────────────────────────
+ ❯ Answer hello
+────────────────────────────────────────────────────────────────────────────────
+Updated 2m ago                            ? digest needs you · /bots or Option+N
+
+style 2:0-54 fg=Red bg=Reset mod=NONE
+style 2:55-57 fg=DarkGray bg=Reset mod=NONE
+style 3:0-79 fg=DarkGray bg=Reset mod=DIM
+style 4:0-14 fg=DarkGray bg=Reset mod=DIM
+style 5:0-79 fg=DarkGray bg=Reset mod=DIM
+style 6:0-13 fg=DarkGray bg=Reset mod=NONE
+style 6:42-79 fg=Yellow bg=Reset mod=BOLD
+
+=== keys: the shell on the page 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: the shell with a bot shown 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: the shell with a bot shown 120x40 color
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                            No bots in this repository yet.
+                                             Create one with /bots:create.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+style 16:44-74 fg=Reset bg=Reset mod=BOLD
+style 17:45-73 fg=DarkGray bg=Reset mod=NONE
+style 19:63-71 fg=DarkGray bg=Reset mod=NONE
+style 20:63-71 fg=DarkGray bg=Reset mod=NONE
+style 21:63-70 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: the chat tab with a bot 80x24 color
+
+
+
+
+
+
+
+
+                              hello · 0 bots ready
+                           Loading the conversation.
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯ Message hello
+────────────────────────────────────────────────────────────────────────────────
+hello
+
+style 8:30-34 fg=Reset bg=Reset mod=BOLD
+style 8:35-49 fg=DarkGray bg=Reset mod=NONE
+style 9:27-51 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=DarkGray bg=Reset mod=DIM
+style 20:0-15 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: the chat footer in typing 80x24 color
+
+
+
+
+
+
+
+
+                              hello · 0 bots ready
+                           Loading the conversation.
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯ Message hello
+────────────────────────────────────────────────────────────────────────────────
+hello
+
+style 8:30-34 fg=Reset bg=Reset mod=BOLD
+style 8:35-49 fg=DarkGray bg=Reset mod=NONE
+style 9:27-51 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=DarkGray bg=Reset mod=DIM
+style 20:0-2 fg=Reset bg=Reset mod=BOLD
+style 20:3-15 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+cursor 3,20
+
+=== keys: the chat footer with a send in flight 80x24 color
+
+
+
+
+
+
+
+                              hello · 0 bots ready
+                           Loading the conversation.
+
+
+
+
+
+
+
+
+ ✻ Working… (0s)
+
+────────────────────────────────────────────────────────────────────────────────
+ ❯ Message hello
+────────────────────────────────────────────────────────────────────────────────
+hello
+
+style 7:30-34 fg=Reset bg=Reset mod=BOLD
+style 7:35-49 fg=DarkGray bg=Reset mod=NONE
+style 8:27-51 fg=DarkGray bg=Reset mod=NONE
+style 17:0-10 fg=Blue bg=Reset mod=NONE
+style 17:11-15 fg=DarkGray bg=Reset mod=NONE
+style 19:0-79 fg=DarkGray bg=Reset mod=DIM
+style 20:0-2 fg=Reset bg=Reset mod=BOLD
+style 20:3-15 fg=DarkGray bg=Reset mod=DIM
+style 21:0-79 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+cursor 3,20
+
+=== keys: the prompt with no choice 80x24 color
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ hello asks
+
+   1. Yes is not possible: the bots command is older than this app
+   2. Asks every time
+   3. No, and tell hello what to do instead
+────────────────────────────────────────────────────────────────────────────────
+ Nothing is chosen yet · 3 or ↑/↓ to choose · Esc for later
+hello
+
+style 14:0-79 fg=Blue bg=Reset mod=BOLD
+style 15:1-10 fg=Blue bg=Reset mod=BOLD
+style 17:1-65 fg=DarkGray bg=Reset mod=NONE
+style 18:1-20 fg=DarkGray bg=Reset mod=NONE
+style 20:0-79 fg=Blue bg=Reset mod=BOLD
+style 21:1-58 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: the prompt with choices 80x24 color
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ hello asks
+
+   1. Yes is not possible: the bots command is older than this app
+   2. Asks every time
+   3. No, and tell hello what to do instead
+────────────────────────────────────────────────────────────────────────────────
+ Nothing is chosen yet · 3 or ↑/↓ to choose · Esc for later
+hello
+
+style 14:0-79 fg=Blue bg=Reset mod=BOLD
+style 15:1-10 fg=Blue bg=Reset mod=BOLD
+style 17:1-65 fg=DarkGray bg=Reset mod=NONE
+style 18:1-20 fg=DarkGray bg=Reset mod=NONE
+style 20:0-79 fg=Blue bg=Reset mod=BOLD
+style 21:1-58 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: the prompt typing an answer 80x24 color
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ hello asks
+
+   1. Yes is not possible: the bots command is older than this app
+   2. Asks every time
+   3. No, and tell hello what to do instead
+────────────────────────────────────────────────────────────────────────────────
+ Nothing is chosen yet · 3 or ↑/↓ to choose · Esc for later
+hello
+
+style 14:0-79 fg=Blue bg=Reset mod=BOLD
+style 15:1-10 fg=Blue bg=Reset mod=BOLD
+style 17:1-65 fg=DarkGray bg=Reset mod=NONE
+style 18:1-20 fg=DarkGray bg=Reset mod=NONE
+style 20:0-79 fg=Blue bg=Reset mod=BOLD
+style 21:1-58 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: the prompt typing over choices 80x24 color
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+────────────────────────────────────────────────────────────────────────────────
+ hello asks
+
+   1. Yes is not possible: the bots command is older than this app
+   2. Asks every time
+   3. No, and tell hello what to do instead
+────────────────────────────────────────────────────────────────────────────────
+ Nothing is chosen yet · 3 or ↑/↓ to choose · Esc for later
+hello
+
+style 14:0-79 fg=Blue bg=Reset mod=BOLD
+style 15:1-10 fg=Blue bg=Reset mod=BOLD
+style 17:1-65 fg=DarkGray bg=Reset mod=NONE
+style 18:1-20 fg=DarkGray bg=Reset mod=NONE
+style 20:0-79 fg=Blue bg=Reset mod=BOLD
+style 21:1-58 fg=DarkGray bg=Reset mod=DIM
+style 22:0-4 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: header bot count 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: header stale age 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+stale 2m
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:0-7 fg=Yellow bg=Reset mod=NONE
+
+=== keys: header listener down 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+listener down: signal, slack, telegram
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:0-37 fg=Red bg=Reset mod=NONE
+
+=== keys: header stale over a listener down 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+stale 2m
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:0-7 fg=Yellow bg=Reset mod=NONE
+
+=== keys: header on a failed status read 80x24 color
+
+
+
+
+
+
+
+
+                               bots: index locked
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+× bots: index locked
+style 8:31-48 fg=DarkGray bg=Reset mod=NONE
+style 10:43-51 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:0-0 fg=Red bg=Reset mod=NONE
+
+=== keys: status row first line 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+× bots: index locked
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:0-0 fg=Red bg=Reset mod=NONE
+
+=== keys: status row control characters 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+× bots: bad?[2Jvalue
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:0-0 fg=Red bg=Reset mod=NONE
+
+=== keys: status row working count 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: status row failure over the working count 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+× bots: activity failed
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:0-0 fg=Red bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 1x1 color
+C
+
+=== keys: every size from 1x1 to 40x10 1x2 color
+C
+
+
+=== keys: every size from 1x1 to 40x10 1x3 color
+C
+
+
+
+=== keys: every size from 1x1 to 40x10 1x4 color
+C
+
+
+
+
+=== keys: every size from 1x1 to 40x10 1x5 color
+C
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 1x6 color
+C
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 1x7 color
+C
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 1x8 color
+C
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 1x9 color
+C
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 1x10 color
+C
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 2x1 color
+Ct
+
+=== keys: every size from 1x1 to 40x10 2x2 color
+Ct
+
+
+=== keys: every size from 1x1 to 40x10 2x3 color
+Ct
+
+
+
+=== keys: every size from 1x1 to 40x10 2x4 color
+Ct
+
+
+
+
+=== keys: every size from 1x1 to 40x10 2x5 color
+Ct
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 2x6 color
+Ct
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 2x7 color
+Ct
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 2x8 color
+Ct
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 2x9 color
+Ct
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 2x10 color
+Ct
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 3x1 color
+Ctr
+
+=== keys: every size from 1x1 to 40x10 3x2 color
+Ctr
+
+
+=== keys: every size from 1x1 to 40x10 3x3 color
+Ctr
+
+
+
+=== keys: every size from 1x1 to 40x10 3x4 color
+Ctr
+
+
+
+
+=== keys: every size from 1x1 to 40x10 3x5 color
+Ctr
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 3x6 color
+Ctr
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 3x7 color
+Ctr
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 3x8 color
+Ctr
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 3x9 color
+Ctr
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 3x10 color
+Ctr
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 4x1 color
+Ctrl
+
+=== keys: every size from 1x1 to 40x10 4x2 color
+Ctrl
+
+
+=== keys: every size from 1x1 to 40x10 4x3 color
+Ctrl
+
+
+
+=== keys: every size from 1x1 to 40x10 4x4 color
+Ctrl
+
+
+
+
+=== keys: every size from 1x1 to 40x10 4x5 color
+Ctrl
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 4x6 color
+Ctrl
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 4x7 color
+Ctrl
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 4x8 color
+Ctrl
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 4x9 color
+Ctrl
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 4x10 color
+Ctrl
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 5x1 color
+Ctrl+
+
+=== keys: every size from 1x1 to 40x10 5x2 color
+Ctrl+
+
+
+=== keys: every size from 1x1 to 40x10 5x3 color
+Ctrl+
+
+
+
+=== keys: every size from 1x1 to 40x10 5x4 color
+Ctrl+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 5x5 color
+Ctrl+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 5x6 color
+Ctrl+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 5x7 color
+Ctrl+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 5x8 color
+Ctrl+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 5x9 color
+Ctrl+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 5x10 color
+Ctrl+
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 6x1 color
+Ctrl+D
+
+=== keys: every size from 1x1 to 40x10 6x2 color
+Ctrl+D
+
+
+=== keys: every size from 1x1 to 40x10 6x3 color
+Ctrl+D
+
+
+
+=== keys: every size from 1x1 to 40x10 6x4 color
+Ctrl+D
+
+
+
+
+=== keys: every size from 1x1 to 40x10 6x5 color
+Ctrl+D
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 6x6 color
+Ctrl+D
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 6x7 color
+Ctrl+D
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 6x8 color
+Ctrl+D
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 6x9 color
+Ctrl+D
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 6x10 color
+Ctrl+D
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 7x1 color
+Ctrl+D
+
+=== keys: every size from 1x1 to 40x10 7x2 color
+Ctrl+D
+
+
+=== keys: every size from 1x1 to 40x10 7x3 color
+Ctrl+D
+
+
+
+=== keys: every size from 1x1 to 40x10 7x4 color
+Ctrl+D
+
+
+
+
+=== keys: every size from 1x1 to 40x10 7x5 color
+Ctrl+D
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 7x6 color
+Ctrl+D
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 7x7 color
+Ctrl+D
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 7x8 color
+Ctrl+D
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 7x9 color
+Ctrl+D
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 7x10 color
+Ctrl+D
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 8x1 color
+Ctrl+D E
+
+=== keys: every size from 1x1 to 40x10 8x2 color
+Ctrl+D E
+
+
+=== keys: every size from 1x1 to 40x10 8x3 color
+Ctrl+D E
+
+
+
+=== keys: every size from 1x1 to 40x10 8x4 color
+Ctrl+D E
+
+
+
+
+=== keys: every size from 1x1 to 40x10 8x5 color
+Ctrl+D E
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 8x6 color
+Ctrl+D E
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 8x7 color
+Ctrl+D E
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 8x8 color
+Ctrl+D E
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 8x9 color
+Ctrl+D E
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 8x10 color
+Ctrl+D E
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 9x1 color
+Ctrl+D Ex
+
+=== keys: every size from 1x1 to 40x10 9x2 color
+Ctrl+D Ex
+
+
+=== keys: every size from 1x1 to 40x10 9x3 color
+Ctrl+D Ex
+
+
+
+=== keys: every size from 1x1 to 40x10 9x4 color
+Ctrl+D Ex
+
+
+
+
+=== keys: every size from 1x1 to 40x10 9x5 color
+Ctrl+D Ex
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 9x6 color
+Ctrl+D Ex
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 9x7 color
+Ctrl+D Ex
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 9x8 color
+Ctrl+D Ex
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 9x9 color
+Ctrl+D Ex
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 9x10 color
+Ctrl+D Ex
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 10x1 color
+Ctrl+D Exi
+
+=== keys: every size from 1x1 to 40x10 10x2 color
+Ctrl+D Exi
+
+
+=== keys: every size from 1x1 to 40x10 10x3 color
+Ctrl+D Exi
+
+
+
+=== keys: every size from 1x1 to 40x10 10x4 color
+Ctrl+D Exi
+
+
+
+
+=== keys: every size from 1x1 to 40x10 10x5 color
+Ctrl+D Exi
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 10x6 color
+Ctrl+D Exi
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 10x7 color
+Ctrl+D Exi
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 10x8 color
+Ctrl+D Exi
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 10x9 color
+Ctrl+D Exi
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 10x10 color
+Ctrl+D Exi
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 11x1 color
+Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 11x2 color
+Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 11x3 color
+Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 11x4 color
+Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 11x5 color
+Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 11x6 color
+Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 11x7 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 11x8 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 11x9 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 11x10 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 12x1 color
+Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 12x2 color
+Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 12x3 color
+Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 12x4 color
+Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 12x5 color
+Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 12x6 color
+Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 12x7 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 12x8 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 12x9 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 12x10 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 13x1 color
+Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 13x2 color
+Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 13x3 color
+Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 13x4 color
+Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 13x5 color
+Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 13x6 color
+Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 13x7 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 13x8 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 13x9 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 13x10 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 14x1 color
+Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 14x2 color
+Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 14x3 color
+Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 14x4 color
+Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 14x5 color
+Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 14x6 color
+Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 14x7 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 14x8 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 14x9 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 14x10 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 15x1 color
+Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 15x2 color
+Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 15x3 color
+Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 15x4 color
+Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 15x5 color
+Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 15x6 color
+Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 15x7 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 15x8 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 15x9 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 15x10 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 16x1 color
+Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 16x2 color
+Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 16x3 color
+Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 16x4 color
+Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 16x5 color
+Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 16x6 color
+Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 16x7 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 16x8 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 16x9 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 16x10 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 17x1 color
+Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 17x2 color
+Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 17x3 color
+Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 17x4 color
+Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 17x5 color
+Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 17x6 color
+Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 17x7 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 17x8 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 17x9 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 17x10 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 18x1 color
+Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 18x2 color
+Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 18x3 color
+Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 18x4 color
+Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 18x5 color
+Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 18x6 color
+Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 18x7 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 18x8 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 18x9 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 18x10 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 19x1 color
+Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 19x2 color
+Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 19x3 color
+Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 19x4 color
+Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 19x5 color
+Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 19x6 color
+Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 19x7 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 19x8 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 19x9 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 19x10 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 20x1 color
+Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 20x2 color
+Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 20x3 color
+Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 20x4 color
+Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 20x5 color
+Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 20x6 color
+Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 20x7 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 20x8 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 20x9 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 20x10 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 21x1 color
+Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 21x2 color
+Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 21x3 color
+Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 21x4 color
+Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 21x5 color
+Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 21x6 color
+Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 21x7 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 21x8 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 21x9 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 21x10 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 22x1 color
+Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 22x2 color
+Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 22x3 color
+Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 22x4 color
+Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 22x5 color
+Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 22x6 color
+Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 22x7 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 22x8 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 22x9 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 22x10 color
+Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 23x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 23x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 23x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 23x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 23x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 23x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 23x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 23x8 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 23x9 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 23x10 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 24x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 24x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 24x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 24x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 24x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 24x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 24x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 24x8 color
+No bots in this reposit…
+Create one with /bots:c…
+
+Tab            bots list
+?              every key
+/ Ctrl+P       commands
+
+
+style 0:0-23 fg=Reset bg=Reset mod=BOLD
+style 1:0-23 fg=DarkGray bg=Reset mod=NONE
+style 3:15-23 fg=DarkGray bg=Reset mod=NONE
+style 4:15-23 fg=DarkGray bg=Reset mod=NONE
+style 5:15-22 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 24x9 color
+No bots in this reposit…
+Create one with /bots:c…
+
+Tab            bots list
+?              every key
+/ Ctrl+P       commands
+
+
+
+style 0:0-23 fg=Reset bg=Reset mod=BOLD
+style 1:0-23 fg=DarkGray bg=Reset mod=NONE
+style 3:15-23 fg=DarkGray bg=Reset mod=NONE
+style 4:15-23 fg=DarkGray bg=Reset mod=NONE
+style 5:15-22 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 24x10 color
+
+No bots in this reposit…
+Create one with /bots:c…
+
+Tab            bots list
+?              every key
+/ Ctrl+P       commands
+
+
+
+style 1:0-23 fg=Reset bg=Reset mod=BOLD
+style 2:0-23 fg=DarkGray bg=Reset mod=NONE
+style 4:15-23 fg=DarkGray bg=Reset mod=NONE
+style 5:15-23 fg=DarkGray bg=Reset mod=NONE
+style 6:15-22 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 25x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 25x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 25x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 25x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 25x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 25x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 25x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 25x8 color
+No bots in this reposito…
+Create one with /bots:cr…
+
+Tab            bots list
+?              every key
+/ Ctrl+P       commands
+
+
+style 0:0-24 fg=Reset bg=Reset mod=BOLD
+style 1:0-24 fg=DarkGray bg=Reset mod=NONE
+style 3:15-23 fg=DarkGray bg=Reset mod=NONE
+style 4:15-23 fg=DarkGray bg=Reset mod=NONE
+style 5:15-22 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 25x9 color
+No bots in this reposito…
+Create one with /bots:cr…
+
+Tab            bots list
+?              every key
+/ Ctrl+P       commands
+
+
+
+style 0:0-24 fg=Reset bg=Reset mod=BOLD
+style 1:0-24 fg=DarkGray bg=Reset mod=NONE
+style 3:15-23 fg=DarkGray bg=Reset mod=NONE
+style 4:15-23 fg=DarkGray bg=Reset mod=NONE
+style 5:15-22 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 25x10 color
+
+No bots in this reposito…
+Create one with /bots:cr…
+
+Tab            bots list
+?              every key
+/ Ctrl+P       commands
+
+
+
+style 1:0-24 fg=Reset bg=Reset mod=BOLD
+style 2:0-24 fg=DarkGray bg=Reset mod=NONE
+style 4:15-23 fg=DarkGray bg=Reset mod=NONE
+style 5:15-23 fg=DarkGray bg=Reset mod=NONE
+style 6:15-22 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 26x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 26x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 26x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 26x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 26x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 26x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 26x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 26x8 color
+No bots in this repositor…
+Create one with /bots:cre…
+
+ Tab            bots list
+ ?              every key
+ / Ctrl+P       commands
+
+
+style 0:0-25 fg=Reset bg=Reset mod=BOLD
+style 1:0-25 fg=DarkGray bg=Reset mod=NONE
+style 3:16-24 fg=DarkGray bg=Reset mod=NONE
+style 4:16-24 fg=DarkGray bg=Reset mod=NONE
+style 5:16-23 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 26x9 color
+No bots in this repositor…
+Create one with /bots:cre…
+
+ Tab            bots list
+ ?              every key
+ / Ctrl+P       commands
+
+
+
+style 0:0-25 fg=Reset bg=Reset mod=BOLD
+style 1:0-25 fg=DarkGray bg=Reset mod=NONE
+style 3:16-24 fg=DarkGray bg=Reset mod=NONE
+style 4:16-24 fg=DarkGray bg=Reset mod=NONE
+style 5:16-23 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 26x10 color
+
+No bots in this repositor…
+Create one with /bots:cre…
+
+ Tab            bots list
+ ?              every key
+ / Ctrl+P       commands
+
+
+
+style 1:0-25 fg=Reset bg=Reset mod=BOLD
+style 2:0-25 fg=DarkGray bg=Reset mod=NONE
+style 4:16-24 fg=DarkGray bg=Reset mod=NONE
+style 5:16-24 fg=DarkGray bg=Reset mod=NONE
+style 6:16-23 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 27x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 27x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 27x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 27x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 27x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 27x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 27x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 27x8 color
+No bots in this repository…
+Create one with /bots:crea…
+
+ Tab            bots list
+ ?              every key
+ / Ctrl+P       commands
+
+
+style 0:0-26 fg=Reset bg=Reset mod=BOLD
+style 1:0-26 fg=DarkGray bg=Reset mod=NONE
+style 3:16-24 fg=DarkGray bg=Reset mod=NONE
+style 4:16-24 fg=DarkGray bg=Reset mod=NONE
+style 5:16-23 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 27x9 color
+No bots in this repository…
+Create one with /bots:crea…
+
+ Tab            bots list
+ ?              every key
+ / Ctrl+P       commands
+
+
+
+style 0:0-26 fg=Reset bg=Reset mod=BOLD
+style 1:0-26 fg=DarkGray bg=Reset mod=NONE
+style 3:16-24 fg=DarkGray bg=Reset mod=NONE
+style 4:16-24 fg=DarkGray bg=Reset mod=NONE
+style 5:16-23 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 27x10 color
+
+No bots in this repository…
+Create one with /bots:crea…
+
+ Tab            bots list
+ ?              every key
+ / Ctrl+P       commands
+
+
+
+style 1:0-26 fg=Reset bg=Reset mod=BOLD
+style 2:0-26 fg=DarkGray bg=Reset mod=NONE
+style 4:16-24 fg=DarkGray bg=Reset mod=NONE
+style 5:16-24 fg=DarkGray bg=Reset mod=NONE
+style 6:16-23 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 28x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 28x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 28x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 28x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 28x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 28x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 28x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 28x8 color
+No bots in this repository …
+Create one with /bots:creat…
+
+  Tab            bots list
+  ?              every key
+  / Ctrl+P       commands
+
+
+style 0:0-27 fg=Reset bg=Reset mod=BOLD
+style 1:0-27 fg=DarkGray bg=Reset mod=NONE
+style 3:17-25 fg=DarkGray bg=Reset mod=NONE
+style 4:17-25 fg=DarkGray bg=Reset mod=NONE
+style 5:17-24 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 28x9 color
+No bots in this repository …
+Create one with /bots:creat…
+
+  Tab            bots list
+  ?              every key
+  / Ctrl+P       commands
+
+
+
+style 0:0-27 fg=Reset bg=Reset mod=BOLD
+style 1:0-27 fg=DarkGray bg=Reset mod=NONE
+style 3:17-25 fg=DarkGray bg=Reset mod=NONE
+style 4:17-25 fg=DarkGray bg=Reset mod=NONE
+style 5:17-24 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 28x10 color
+
+No bots in this repository …
+Create one with /bots:creat…
+
+  Tab            bots list
+  ?              every key
+  / Ctrl+P       commands
+
+
+
+style 1:0-27 fg=Reset bg=Reset mod=BOLD
+style 2:0-27 fg=DarkGray bg=Reset mod=NONE
+style 4:17-25 fg=DarkGray bg=Reset mod=NONE
+style 5:17-25 fg=DarkGray bg=Reset mod=NONE
+style 6:17-24 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 29x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 29x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 29x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 29x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 29x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 29x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 29x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 29x8 color
+No bots in this repository y…
+Create one with /bots:create.
+
+  Tab            bots list
+  ?              every key
+  / Ctrl+P       commands
+
+
+style 0:0-28 fg=Reset bg=Reset mod=BOLD
+style 1:0-28 fg=DarkGray bg=Reset mod=NONE
+style 3:17-25 fg=DarkGray bg=Reset mod=NONE
+style 4:17-25 fg=DarkGray bg=Reset mod=NONE
+style 5:17-24 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 29x9 color
+No bots in this repository y…
+Create one with /bots:create.
+
+  Tab            bots list
+  ?              every key
+  / Ctrl+P       commands
+
+
+
+style 0:0-28 fg=Reset bg=Reset mod=BOLD
+style 1:0-28 fg=DarkGray bg=Reset mod=NONE
+style 3:17-25 fg=DarkGray bg=Reset mod=NONE
+style 4:17-25 fg=DarkGray bg=Reset mod=NONE
+style 5:17-24 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 29x10 color
+
+No bots in this repository y…
+Create one with /bots:create.
+
+  Tab            bots list
+  ?              every key
+  / Ctrl+P       commands
+
+
+
+style 1:0-28 fg=Reset bg=Reset mod=BOLD
+style 2:0-28 fg=DarkGray bg=Reset mod=NONE
+style 4:17-25 fg=DarkGray bg=Reset mod=NONE
+style 5:17-25 fg=DarkGray bg=Reset mod=NONE
+style 6:17-24 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 30x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 30x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 30x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 30x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 30x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 30x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 30x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 30x8 color
+No bots in this repository ye…
+Create one with /bots:create.
+
+   Tab            bots list
+   ?              every key
+   / Ctrl+P       commands
+
+
+style 0:0-29 fg=Reset bg=Reset mod=BOLD
+style 1:0-28 fg=DarkGray bg=Reset mod=NONE
+style 3:18-26 fg=DarkGray bg=Reset mod=NONE
+style 4:18-26 fg=DarkGray bg=Reset mod=NONE
+style 5:18-25 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 30x9 color
+No bots in this repository ye…
+Create one with /bots:create.
+
+   Tab            bots list
+   ?              every key
+   / Ctrl+P       commands
+
+
+
+style 0:0-29 fg=Reset bg=Reset mod=BOLD
+style 1:0-28 fg=DarkGray bg=Reset mod=NONE
+style 3:18-26 fg=DarkGray bg=Reset mod=NONE
+style 4:18-26 fg=DarkGray bg=Reset mod=NONE
+style 5:18-25 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 30x10 color
+
+No bots in this repository ye…
+Create one with /bots:create.
+
+   Tab            bots list
+   ?              every key
+   / Ctrl+P       commands
+
+
+
+style 1:0-29 fg=Reset bg=Reset mod=BOLD
+style 2:0-28 fg=DarkGray bg=Reset mod=NONE
+style 4:18-26 fg=DarkGray bg=Reset mod=NONE
+style 5:18-26 fg=DarkGray bg=Reset mod=NONE
+style 6:18-25 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 31x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 31x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 31x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 31x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 31x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 31x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 31x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 31x8 color
+No bots in this repository yet.
+ Create one with /bots:create.
+
+   Tab            bots list
+   ?              every key
+   / Ctrl+P       commands
+
+
+style 0:0-30 fg=Reset bg=Reset mod=BOLD
+style 1:1-29 fg=DarkGray bg=Reset mod=NONE
+style 3:18-26 fg=DarkGray bg=Reset mod=NONE
+style 4:18-26 fg=DarkGray bg=Reset mod=NONE
+style 5:18-25 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 31x9 color
+No bots in this repository yet.
+ Create one with /bots:create.
+
+   Tab            bots list
+   ?              every key
+   / Ctrl+P       commands
+
+
+
+style 0:0-30 fg=Reset bg=Reset mod=BOLD
+style 1:1-29 fg=DarkGray bg=Reset mod=NONE
+style 3:18-26 fg=DarkGray bg=Reset mod=NONE
+style 4:18-26 fg=DarkGray bg=Reset mod=NONE
+style 5:18-25 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 31x10 color
+
+No bots in this repository yet.
+ Create one with /bots:create.
+
+   Tab            bots list
+   ?              every key
+   / Ctrl+P       commands
+
+
+
+style 1:0-30 fg=Reset bg=Reset mod=BOLD
+style 2:1-29 fg=DarkGray bg=Reset mod=NONE
+style 4:18-26 fg=DarkGray bg=Reset mod=NONE
+style 5:18-26 fg=DarkGray bg=Reset mod=NONE
+style 6:18-25 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 32x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 32x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 32x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 32x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 32x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 32x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 32x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 32x8 color
+No bots in this repository yet.
+ Create one with /bots:create.
+
+    Tab            bots list
+    ?              every key
+    / Ctrl+P       commands
+
+
+style 0:0-30 fg=Reset bg=Reset mod=BOLD
+style 1:1-29 fg=DarkGray bg=Reset mod=NONE
+style 3:19-27 fg=DarkGray bg=Reset mod=NONE
+style 4:19-27 fg=DarkGray bg=Reset mod=NONE
+style 5:19-26 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 32x9 color
+No bots in this repository yet.
+ Create one with /bots:create.
+
+    Tab            bots list
+    ?              every key
+    / Ctrl+P       commands
+
+
+
+style 0:0-30 fg=Reset bg=Reset mod=BOLD
+style 1:1-29 fg=DarkGray bg=Reset mod=NONE
+style 3:19-27 fg=DarkGray bg=Reset mod=NONE
+style 4:19-27 fg=DarkGray bg=Reset mod=NONE
+style 5:19-26 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 32x10 color
+
+No bots in this repository yet.
+ Create one with /bots:create.
+
+    Tab            bots list
+    ?              every key
+    / Ctrl+P       commands
+
+
+
+style 1:0-30 fg=Reset bg=Reset mod=BOLD
+style 2:1-29 fg=DarkGray bg=Reset mod=NONE
+style 4:19-27 fg=DarkGray bg=Reset mod=NONE
+style 5:19-27 fg=DarkGray bg=Reset mod=NONE
+style 6:19-26 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 33x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 33x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 33x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 33x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 33x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 33x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 33x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 33x8 color
+ No bots in this repository yet.
+  Create one with /bots:create.
+
+    Tab            bots list
+    ?              every key
+    / Ctrl+P       commands
+
+
+style 0:1-31 fg=Reset bg=Reset mod=BOLD
+style 1:2-30 fg=DarkGray bg=Reset mod=NONE
+style 3:19-27 fg=DarkGray bg=Reset mod=NONE
+style 4:19-27 fg=DarkGray bg=Reset mod=NONE
+style 5:19-26 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 33x9 color
+ No bots in this repository yet.
+  Create one with /bots:create.
+
+    Tab            bots list
+    ?              every key
+    / Ctrl+P       commands
+
+
+
+style 0:1-31 fg=Reset bg=Reset mod=BOLD
+style 1:2-30 fg=DarkGray bg=Reset mod=NONE
+style 3:19-27 fg=DarkGray bg=Reset mod=NONE
+style 4:19-27 fg=DarkGray bg=Reset mod=NONE
+style 5:19-26 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 33x10 color
+
+ No bots in this repository yet.
+  Create one with /bots:create.
+
+    Tab            bots list
+    ?              every key
+    / Ctrl+P       commands
+
+
+
+style 1:1-31 fg=Reset bg=Reset mod=BOLD
+style 2:2-30 fg=DarkGray bg=Reset mod=NONE
+style 4:19-27 fg=DarkGray bg=Reset mod=NONE
+style 5:19-27 fg=DarkGray bg=Reset mod=NONE
+style 6:19-26 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 34x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 34x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 34x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 34x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 34x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 34x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 34x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 34x8 color
+ No bots in this repository yet.
+  Create one with /bots:create.
+
+     Tab            bots list
+     ?              every key
+     / Ctrl+P       commands
+
+
+style 0:1-31 fg=Reset bg=Reset mod=BOLD
+style 1:2-30 fg=DarkGray bg=Reset mod=NONE
+style 3:20-28 fg=DarkGray bg=Reset mod=NONE
+style 4:20-28 fg=DarkGray bg=Reset mod=NONE
+style 5:20-27 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 34x9 color
+ No bots in this repository yet.
+  Create one with /bots:create.
+
+     Tab            bots list
+     ?              every key
+     / Ctrl+P       commands
+
+
+
+style 0:1-31 fg=Reset bg=Reset mod=BOLD
+style 1:2-30 fg=DarkGray bg=Reset mod=NONE
+style 3:20-28 fg=DarkGray bg=Reset mod=NONE
+style 4:20-28 fg=DarkGray bg=Reset mod=NONE
+style 5:20-27 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 34x10 color
+
+ No bots in this repository yet.
+  Create one with /bots:create.
+
+     Tab            bots list
+     ?              every key
+     / Ctrl+P       commands
+
+
+
+style 1:1-31 fg=Reset bg=Reset mod=BOLD
+style 2:2-30 fg=DarkGray bg=Reset mod=NONE
+style 4:20-28 fg=DarkGray bg=Reset mod=NONE
+style 5:20-28 fg=DarkGray bg=Reset mod=NONE
+style 6:20-27 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 35x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 35x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 35x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 35x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 35x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 35x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 35x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 35x8 color
+  No bots in this repository yet.
+   Create one with /bots:create.
+
+     Tab            bots list
+     ?              every key
+     / Ctrl+P       commands
+
+
+style 0:2-32 fg=Reset bg=Reset mod=BOLD
+style 1:3-31 fg=DarkGray bg=Reset mod=NONE
+style 3:20-28 fg=DarkGray bg=Reset mod=NONE
+style 4:20-28 fg=DarkGray bg=Reset mod=NONE
+style 5:20-27 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 35x9 color
+  No bots in this repository yet.
+   Create one with /bots:create.
+
+     Tab            bots list
+     ?              every key
+     / Ctrl+P       commands
+
+
+
+style 0:2-32 fg=Reset bg=Reset mod=BOLD
+style 1:3-31 fg=DarkGray bg=Reset mod=NONE
+style 3:20-28 fg=DarkGray bg=Reset mod=NONE
+style 4:20-28 fg=DarkGray bg=Reset mod=NONE
+style 5:20-27 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 35x10 color
+
+  No bots in this repository yet.
+   Create one with /bots:create.
+
+     Tab            bots list
+     ?              every key
+     / Ctrl+P       commands
+
+
+
+style 1:2-32 fg=Reset bg=Reset mod=BOLD
+style 2:3-31 fg=DarkGray bg=Reset mod=NONE
+style 4:20-28 fg=DarkGray bg=Reset mod=NONE
+style 5:20-28 fg=DarkGray bg=Reset mod=NONE
+style 6:20-27 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 36x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 36x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 36x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 36x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 36x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 36x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 36x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 36x8 color
+  No bots in this repository yet.
+   Create one with /bots:create.
+
+      Tab            bots list
+      ?              every key
+      / Ctrl+P       commands
+
+
+style 0:2-32 fg=Reset bg=Reset mod=BOLD
+style 1:3-31 fg=DarkGray bg=Reset mod=NONE
+style 3:21-29 fg=DarkGray bg=Reset mod=NONE
+style 4:21-29 fg=DarkGray bg=Reset mod=NONE
+style 5:21-28 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 36x9 color
+  No bots in this repository yet.
+   Create one with /bots:create.
+
+      Tab            bots list
+      ?              every key
+      / Ctrl+P       commands
+
+
+
+style 0:2-32 fg=Reset bg=Reset mod=BOLD
+style 1:3-31 fg=DarkGray bg=Reset mod=NONE
+style 3:21-29 fg=DarkGray bg=Reset mod=NONE
+style 4:21-29 fg=DarkGray bg=Reset mod=NONE
+style 5:21-28 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 36x10 color
+
+  No bots in this repository yet.
+   Create one with /bots:create.
+
+      Tab            bots list
+      ?              every key
+      / Ctrl+P       commands
+
+
+
+style 1:2-32 fg=Reset bg=Reset mod=BOLD
+style 2:3-31 fg=DarkGray bg=Reset mod=NONE
+style 4:21-29 fg=DarkGray bg=Reset mod=NONE
+style 5:21-29 fg=DarkGray bg=Reset mod=NONE
+style 6:21-28 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 37x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 37x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 37x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 37x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 37x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 37x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 37x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 37x8 color
+   No bots in this repository yet.
+    Create one with /bots:create.
+
+      Tab            bots list
+      ?              every key
+      / Ctrl+P       commands
+
+
+style 0:3-33 fg=Reset bg=Reset mod=BOLD
+style 1:4-32 fg=DarkGray bg=Reset mod=NONE
+style 3:21-29 fg=DarkGray bg=Reset mod=NONE
+style 4:21-29 fg=DarkGray bg=Reset mod=NONE
+style 5:21-28 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 37x9 color
+   No bots in this repository yet.
+    Create one with /bots:create.
+
+      Tab            bots list
+      ?              every key
+      / Ctrl+P       commands
+
+
+
+style 0:3-33 fg=Reset bg=Reset mod=BOLD
+style 1:4-32 fg=DarkGray bg=Reset mod=NONE
+style 3:21-29 fg=DarkGray bg=Reset mod=NONE
+style 4:21-29 fg=DarkGray bg=Reset mod=NONE
+style 5:21-28 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 37x10 color
+
+   No bots in this repository yet.
+    Create one with /bots:create.
+
+      Tab            bots list
+      ?              every key
+      / Ctrl+P       commands
+
+
+
+style 1:3-33 fg=Reset bg=Reset mod=BOLD
+style 2:4-32 fg=DarkGray bg=Reset mod=NONE
+style 4:21-29 fg=DarkGray bg=Reset mod=NONE
+style 5:21-29 fg=DarkGray bg=Reset mod=NONE
+style 6:21-28 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 38x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 38x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 38x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 38x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 38x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 38x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 38x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 38x8 color
+   No bots in this repository yet.
+    Create one with /bots:create.
+
+       Tab            bots list
+       ?              every key
+       / Ctrl+P       commands
+
+
+style 0:3-33 fg=Reset bg=Reset mod=BOLD
+style 1:4-32 fg=DarkGray bg=Reset mod=NONE
+style 3:22-30 fg=DarkGray bg=Reset mod=NONE
+style 4:22-30 fg=DarkGray bg=Reset mod=NONE
+style 5:22-29 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 38x9 color
+   No bots in this repository yet.
+    Create one with /bots:create.
+
+       Tab            bots list
+       ?              every key
+       / Ctrl+P       commands
+
+
+
+style 0:3-33 fg=Reset bg=Reset mod=BOLD
+style 1:4-32 fg=DarkGray bg=Reset mod=NONE
+style 3:22-30 fg=DarkGray bg=Reset mod=NONE
+style 4:22-30 fg=DarkGray bg=Reset mod=NONE
+style 5:22-29 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 38x10 color
+
+   No bots in this repository yet.
+    Create one with /bots:create.
+
+       Tab            bots list
+       ?              every key
+       / Ctrl+P       commands
+
+
+
+style 1:3-33 fg=Reset bg=Reset mod=BOLD
+style 2:4-32 fg=DarkGray bg=Reset mod=NONE
+style 4:22-30 fg=DarkGray bg=Reset mod=NONE
+style 5:22-30 fg=DarkGray bg=Reset mod=NONE
+style 6:22-29 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 39x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 39x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 39x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 39x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 39x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 39x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 39x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 39x8 color
+    No bots in this repository yet.
+     Create one with /bots:create.
+
+       Tab            bots list
+       ?              every key
+       / Ctrl+P       commands
+
+
+style 0:4-34 fg=Reset bg=Reset mod=BOLD
+style 1:5-33 fg=DarkGray bg=Reset mod=NONE
+style 3:22-30 fg=DarkGray bg=Reset mod=NONE
+style 4:22-30 fg=DarkGray bg=Reset mod=NONE
+style 5:22-29 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 39x9 color
+    No bots in this repository yet.
+     Create one with /bots:create.
+
+       Tab            bots list
+       ?              every key
+       / Ctrl+P       commands
+
+
+
+style 0:4-34 fg=Reset bg=Reset mod=BOLD
+style 1:5-33 fg=DarkGray bg=Reset mod=NONE
+style 3:22-30 fg=DarkGray bg=Reset mod=NONE
+style 4:22-30 fg=DarkGray bg=Reset mod=NONE
+style 5:22-29 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 39x10 color
+
+    No bots in this repository yet.
+     Create one with /bots:create.
+
+       Tab            bots list
+       ?              every key
+       / Ctrl+P       commands
+
+
+
+style 1:4-34 fg=Reset bg=Reset mod=BOLD
+style 2:5-33 fg=DarkGray bg=Reset mod=NONE
+style 4:22-30 fg=DarkGray bg=Reset mod=NONE
+style 5:22-30 fg=DarkGray bg=Reset mod=NONE
+style 6:22-29 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 40x1 color
+Too small · Ctrl+D Exit
+
+=== keys: every size from 1x1 to 40x10 40x2 color
+Too small · Ctrl+D Exit
+
+
+=== keys: every size from 1x1 to 40x10 40x3 color
+Too small · Ctrl+D Exit
+
+
+
+=== keys: every size from 1x1 to 40x10 40x4 color
+Too small · Ctrl+D Exit
+
+
+
+
+=== keys: every size from 1x1 to 40x10 40x5 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 40x6 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 40x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== keys: every size from 1x1 to 40x10 40x8 color
+    No bots in this repository yet.
+     Create one with /bots:create.
+
+        Tab            bots list
+        ?              every key
+        / Ctrl+P       commands
+
+
+style 0:4-34 fg=Reset bg=Reset mod=BOLD
+style 1:5-33 fg=DarkGray bg=Reset mod=NONE
+style 3:23-31 fg=DarkGray bg=Reset mod=NONE
+style 4:23-31 fg=DarkGray bg=Reset mod=NONE
+style 5:23-30 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 40x9 color
+    No bots in this repository yet.
+     Create one with /bots:create.
+
+        Tab            bots list
+        ?              every key
+        / Ctrl+P       commands
+
+
+
+style 0:4-34 fg=Reset bg=Reset mod=BOLD
+style 1:5-33 fg=DarkGray bg=Reset mod=NONE
+style 3:23-31 fg=DarkGray bg=Reset mod=NONE
+style 4:23-31 fg=DarkGray bg=Reset mod=NONE
+style 5:23-30 fg=DarkGray bg=Reset mod=NONE
+
+=== keys: every size from 1x1 to 40x10 40x10 color
+
+    No bots in this repository yet.
+     Create one with /bots:create.
+
+        Tab            bots list
+        ?              every key
+        / Ctrl+P       commands
+
+
+
+style 1:4-34 fg=Reset bg=Reset mod=BOLD
+style 2:5-33 fg=DarkGray bg=Reset mod=NONE
+style 4:23-31 fg=DarkGray bg=Reset mod=NONE
+style 5:23-31 fg=DarkGray bg=Reset mod=NONE
+style 6:23-30 fg=DarkGray bg=Reset mod=NONE
+
+=== banner: one pending approval 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+                                                ?  needs you · /bots or Option+N
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:48-79 fg=Yellow bg=Reset mod=BOLD
+
+=== banner: two pending approvals 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+                                                ?  needs you · /bots or Option+N
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:48-79 fg=Yellow bg=Reset mod=BOLD
+
+=== banner: the answered item left out 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+                                                ?  needs you · /bots or Option+N
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:48-79 fg=Yellow bg=Reset mod=BOLD
+
+=== bands: every size with no read landed 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+
+=== bands: every size with no read landed 80x24 ascii
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+
+=== bands: every size with no read landed 120x40 color
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                            No bots in this repository yet.
+                                             Create one with /bots:create.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+style 16:44-74 fg=Reset bg=Reset mod=BOLD
+style 17:45-73 fg=DarkGray bg=Reset mod=NONE
+style 19:63-71 fg=DarkGray bg=Reset mod=NONE
+style 20:63-71 fg=DarkGray bg=Reset mod=NONE
+style 21:63-70 fg=DarkGray bg=Reset mod=NONE
+
+=== bands: every size with no read landed 120x40 ascii
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                            No bots in this repository yet.
+                                             Create one with /bots:create.
+
+                                                Tab            bots list
+                                                ?              every key
+                                                / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+style 16:44-74 fg=Reset bg=Reset mod=BOLD
+style 17:45-73 fg=DarkGray bg=Reset mod=NONE
+style 19:63-71 fg=DarkGray bg=Reset mod=NONE
+style 20:63-71 fg=DarkGray bg=Reset mod=NONE
+style 21:63-70 fg=DarkGray bg=Reset mod=NONE
+
+=== bands: every size with no read landed 23x8 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== bands: every size with no read landed 23x8 ascii
+Too small - Ctrl+D Exit
+
+
+
+
+
+
+
+
+=== bands: every size with no read landed 24x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== bands: every size with no read landed 24x7 ascii
+Too small - Ctrl+D Exit
+
+
+
+
+
+
+
+=== bands: every size with no read landed 30x7 color
+Too small · Ctrl+D Exit
+
+
+
+
+
+
+
+=== bands: every size with no read landed 30x7 ascii
+Too small - Ctrl+D Exit
+
+
+
+
+
+
+
+=== bands: every size with no read landed 5x3 color
+Ctrl+
+
+
+
+=== bands: every size with no read landed 5x3 ascii
+Ctrl+
+
+
+
+=== bands: every size with no read landed 1x1 color
+C
+
+=== bands: every size with no read landed 1x1 ascii
+C
+
+=== theme: the mono frame draws the same symbols 80x24 color
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+× bots: index locked
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+style 9:25-53 fg=DarkGray bg=Reset mod=NONE
+style 11:43-51 fg=DarkGray bg=Reset mod=NONE
+style 12:43-51 fg=DarkGray bg=Reset mod=NONE
+style 13:43-50 fg=DarkGray bg=Reset mod=NONE
+style 23:0-0 fg=Red bg=Reset mod=NONE
+
+=== theme: the mono frame draws the same symbols 80x24 mono
+
+
+
+
+
+
+
+
+                        No bots in this repository yet.
+                         Create one with /bots:create.
+
+                            Tab            bots list
+                            ?              every key
+                            / Ctrl+P       commands
+
+
+
+
+
+
+
+
+
+× bots: index locked
+style 8:24-54 fg=Reset bg=Reset mod=BOLD
+
+=== app: no resize draws an empty frame 80x24 color
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

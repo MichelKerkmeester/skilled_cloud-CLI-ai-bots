@@ -1,0 +1,206 @@
+[
+  {
+    "command": "/bots:create",
+    "ownerMode": "skilled-bot-creation",
+    "description": "Write or edit a bot's BOT.md from the template or a recipe. /doctor:bots checks it. :auto/:confirm.",
+    "argumentHint": "<bot-id> [--repo <path>] [--recipe <name>] [--recipes-dir <path>] [:auto|:confirm]",
+    "mutating": "mutates",
+    "gate3_location": "bots/<bot-id>/BOT.md in the consumer repository named by --repo",
+    "userIntent": {
+      "job": "I want to write or change a bot definition, or start one from a recipe, and know it passes the checker before anything runs it.",
+      "ownedSignals": [
+        "author a bot",
+        "write a bot",
+        "new bot.md",
+        "make a workflow",
+        "bot recipe",
+        "post to slack",
+        "bot on every commit",
+        "when a commit lands"
+      ]
+    },
+    "choreography": [
+      {
+        "order": 1,
+        "skill": "system-skilled-bots",
+        "resource": ".skilled/skills/system-skilled-bots/SKILL.md",
+        "action": "load the system-skilled-bots parent hub routing table"
+      },
+      {
+        "order": 2,
+        "skill": "skilled-bot-creation",
+        "resource": ".skilled/skills/system-skilled-bots/skilled-bot-creation/SKILL.md",
+        "action": "load the create mode contract, then apply its workflow to $ARGUMENTS"
+      },
+      {
+        "order": 3,
+        "skill": "skilled-bot-creation",
+        "resource": ".skilled/commands/bots/assets/bots-create-presentation.txt",
+        "action": "load the presentation contract before showing any setup question or result"
+      }
+    ],
+    "discriminator": {
+      "whenToUse": "The request names the create mode of a file-defined bot.",
+      "preferSiblingWhen": [
+        {
+          "sibling": "/bots:run",
+          "when": "The BOT.md already passes the checker and the request is to run it."
+        }
+      ]
+    }
+  },
+  {
+    "command": "/bots:run",
+    "ownerMode": "skilled-bot-execution",
+    "description": "Run, queue or drain runs, answer an item, chat, manage channels, remember or propose a skill. :auto/:confirm.",
+    "argumentHint": "<bot-id|drain|enqueue|answer|chat|channel|setup|remember|skill|grants|workflow|stop> [arguments] [flags] [:auto|:confirm]",
+    "mutating": "mutates",
+    "gate3_location": "the run record under the user-level state root, and the consumer checkout when a shared-isolation run edits files",
+    "ask_first": [
+      "spend",
+      "outside-repo"
+    ],
+    "userIntent": {
+      "job": "I want a bot to run now, from the queue, or after I answer its question.",
+      "ownedSignals": [
+        "run the bot",
+        "drain the bot queue",
+        "answer the bot",
+        "chat with the bot",
+        "manage bot channels",
+        "remember for the bot",
+        "propose a bot skill",
+        "start the bot",
+        "launch the bot",
+        "standing approval"
+      ]
+    },
+    "choreography": [
+      {
+        "order": 1,
+        "skill": "system-skilled-bots",
+        "resource": ".skilled/skills/system-skilled-bots/SKILL.md",
+        "action": "load the system-skilled-bots parent hub routing table"
+      },
+      {
+        "order": 2,
+        "skill": "skilled-bot-execution",
+        "resource": ".skilled/skills/system-skilled-bots/skilled-bot-execution/SKILL.md",
+        "action": "load the run mode contract, then apply its workflow to $ARGUMENTS"
+      },
+      {
+        "order": 3,
+        "skill": "skilled-bot-execution",
+        "resource": ".skilled/commands/bots/assets/bots-run-presentation.txt",
+        "action": "load the presentation contract before showing any setup question or result"
+      }
+    ],
+    "discriminator": {
+      "whenToUse": "The request names the run mode of a file-defined bot.",
+      "preferSiblingWhen": [
+        {
+          "sibling": "/bots:status",
+          "when": "The request only reads which items are open."
+        }
+      ]
+    }
+  },
+  {
+    "command": "/bots:schedule",
+    "ownerMode": "skilled-bot-scheduling",
+    "description": "Preview, install or remove a bot's schedule or job, or enable, disable, pause or resume it. :auto/:confirm.",
+    "argumentHint": "<preview|install|uninstall|enable|disable|pause|resume> <bot-id|job-id> [flags] [:auto|:confirm]",
+    "mutating": "mutates",
+    "gate3_location": "a launchd agent under ~/Library/LaunchAgents and control state under the user-level state root",
+    "ask_first": [
+      "settings",
+      "outside-repo"
+    ],
+    "userIntent": {
+      "job": "I want to preview a cron bot's fire times, or put it on its launchd schedule, held or released, or take it off.",
+      "ownedSignals": [
+        "schedule a bot",
+        "bot schedule",
+        "preview a bot schedule",
+        "pause the bot",
+        "schedule a nightly bot"
+      ]
+    },
+    "choreography": [
+      {
+        "order": 1,
+        "skill": "system-skilled-bots",
+        "resource": ".skilled/skills/system-skilled-bots/SKILL.md",
+        "action": "load the system-skilled-bots parent hub routing table"
+      },
+      {
+        "order": 2,
+        "skill": "skilled-bot-scheduling",
+        "resource": ".skilled/skills/system-skilled-bots/skilled-bot-scheduling/SKILL.md",
+        "action": "load the schedule mode contract, then apply its workflow to $ARGUMENTS"
+      },
+      {
+        "order": 3,
+        "skill": "skilled-bot-scheduling",
+        "resource": ".skilled/commands/bots/assets/bots-schedule-presentation.txt",
+        "action": "load the presentation contract before showing any setup question or result"
+      }
+    ],
+    "discriminator": {
+      "whenToUse": "The request names the schedule mode of a file-defined bot.",
+      "preferSiblingWhen": [
+        {
+          "sibling": "/bots:run",
+          "when": "The request is one run now rather than a schedule."
+        }
+      ]
+    }
+  },
+  {
+    "command": "/bots:status",
+    "ownerMode": "skilled-bot-status",
+    "description": "Read every bot once with bots list, or one bot's timeline with bots show. Read-only. :auto/:confirm.",
+    "argumentHint": "[list|show <bot-id>|runs|grants|channels|memory|workflows|help] [flags] [--repo <path>] [:auto|:confirm]",
+    "mutating": "read-only",
+    "gate3_location": "n/a: reads only; --rebuild rewrites the status index under the user-level state root",
+    "userIntent": {
+      "job": "I want to see what my bots did and what they need from me, without changing anything.",
+      "ownedSignals": [
+        "bot status",
+        "bot inbox",
+        "which bots are installed",
+        "bot activity",
+        "bot routines"
+      ]
+    },
+    "choreography": [
+      {
+        "order": 1,
+        "skill": "system-skilled-bots",
+        "resource": ".skilled/skills/system-skilled-bots/SKILL.md",
+        "action": "load the system-skilled-bots parent hub routing table"
+      },
+      {
+        "order": 2,
+        "skill": "skilled-bot-status",
+        "resource": ".skilled/skills/system-skilled-bots/skilled-bot-status/SKILL.md",
+        "action": "load the status mode contract, then apply its workflow to $ARGUMENTS"
+      },
+      {
+        "order": 3,
+        "skill": "skilled-bot-status",
+        "resource": ".skilled/commands/bots/assets/bots-status-presentation.txt",
+        "action": "load the presentation contract before showing any setup question or result"
+      }
+    ],
+    "discriminator": {
+      "whenToUse": "The request names the status mode of a file-defined bot.",
+      "preferSiblingWhen": [
+        {
+          "sibling": "/bots:run",
+          "when": "The request answers a needs-you item rather than reading it."
+        }
+      ]
+    }
+  }
+]

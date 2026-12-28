@@ -1,0 +1,16 @@
+{
+  "action": "opened",
+  "number": 7,
+  "pull_request": {
+    "title": "Fix the parser",
+    "head": {
+      "ref": "fix-parser",
+      "repo": {
+        "full_name": "acme/tool"
+      }
+    }
+  },
+  "repository": {
+    "full_name": "acme/tool"
+  }
+}
