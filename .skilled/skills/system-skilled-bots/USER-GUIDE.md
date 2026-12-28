@@ -3268,7 +3268,7 @@ The report prints the Wilson interval of `b / (b + c)` from the shared deep-loop
 
 A software factory is one repository whose tickets become pull requests. A program called the feeder takes one piece of work at a time, runs one bot on it in a clone of its own, checks what the bot changed and pushes it through a GitHub App of yours. A person decides on every merge. The bots ask no one for network access and hold no key.
 
-The code is in [backend/factory/](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/74f4561aca411ab7f72b6b76d6736e398ccdfeff/.skilled/skills/system-skilled-bots/backend/factory/README.md). Its front door is `scripts/factory.cjs`. Factory bots are approved, answered and read with that program, never with `bots enable`, `bots answer` or `/bots:schedule`.
+The code is in [backend/factory/](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0579f71e7c92c9ae0ab6edafec5c58d5c9aa0519/.skilled/skills/system-skilled-bots/backend/factory/README.md). Its front door is `scripts/factory.cjs`. Factory bots are approved, answered and read with that program, never with `bots enable`, `bots answer` or `/bots:schedule`.
 
 No live run of the factory with a real model and a real GitHub repository is recorded here. The tests use stand-ins for both.
 
@@ -3307,7 +3307,7 @@ The steps run in this order: `profile`, `bots`, `secrets`, `merge`, `clone`, `ol
 
 A run without `--check` needs a terminal. Without one it prints the commands that wait and ends with exit 4, `setup-needs-tty`. A run inside a bot run ends with exit 2. `--remove` is refused, because `bots schedule uninstall factory` removes the job. Exit 0 means done, 5 means a step waits for you, 1 means something that may go well later and 4 means a refusal you have to look at.
 
-The App key is asked for as one line. This prints it from the key file, and the paragraph of [the factory README, section 7](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/74f4561aca411ab7f72b6b76d6736e398ccdfeff/.skilled/skills/system-skilled-bots/backend/factory/README.md#7-storing-the-app-key-and-tracker-tokens) holds the full command that stores it by hand.
+The App key is asked for as one line. This prints it from the key file, and the paragraph of [the factory README, section 7](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0579f71e7c92c9ae0ab6edafec5c58d5c9aa0519/.skilled/skills/system-skilled-bots/backend/factory/README.md#7-storing-the-app-key-and-tracker-tokens) holds the full command that stores it by hand.
 
 ```bash
 openssl rsa -in <key file> -outform DER | base64 | tr -d '\n'
@@ -3327,7 +3327,7 @@ The recipe answer is a shipped recipe name or the absolute path of a recipe fold
 
 ### 15.4 What the settings file holds
 
-`bots/factory.json` is the settings file. Setup proposes it from your manifests and shows the whole file before it writes it. The bots backend ignores it. The factory reads it from the HEAD commit of its clone, never from a working file. [The factory README, section 5](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/74f4561aca411ab7f72b6b76d6736e398ccdfeff/.skilled/skills/system-skilled-bots/backend/factory/README.md#5-profile) lists every field and its default.
+`bots/factory.json` is the settings file. Setup proposes it from your manifests and shows the whole file before it writes it. The bots backend ignores it. The factory reads it from the HEAD commit of its clone, never from a working file. [The factory README, section 5](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0579f71e7c92c9ae0ab6edafec5c58d5c9aa0519/.skilled/skills/system-skilled-bots/backend/factory/README.md#5-profile) lists every field and its default.
 
 Two things matter when you confirm it:
 
@@ -3410,7 +3410,7 @@ Some words need a step from you:
 | `arrivals-failed` | Taking up new design checks broke while a bot ran. The run goes on and the next cycle lists the tasks again. When ClickUp itself does not answer, `status` shows `tracker-unknown` instead, so check ClickUp and its token |
 | `task-gone` | A task you asked a check for no longer exists. The request is dropped |
 
-[The factory README](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/74f4561aca411ab7f72b6b76d6736e398ccdfeff/.skilled/skills/system-skilled-bots/backend/factory/README.md) says more on the older words in sections 3, 8, 9 and 11.
+[The factory README](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0579f71e7c92c9ae0ab6edafec5c58d5c9aa0519/.skilled/skills/system-skilled-bots/backend/factory/README.md) says more on the older words in sections 3, 8, 9 and 11.
 
 ### 15.8 Design checks
 

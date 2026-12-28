@@ -139,4 +139,4 @@ The first command runs the test body in `mod.rs` with the rest of the crate's un
 - [`../README.md`](../README.md) the modules of the bots-ui binary
 - [`../../README.md`](../../README.md) the crate: build, run, keys and exit codes
 - [`../../tests/README.md`](../../tests/README.md) the integration tests and the fake bots CLI they run
-- [the module layout design](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/74f4561aca411ab7f72b6b76d6736e398ccdfeff/specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/010-ui-architecture/design/ui-architecture.md) the design document for the module layout
+- [the module layout design](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0579f71e7c92c9ae0ab6edafec5c58d5c9aa0519/specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/010-ui-architecture/design/ui-architecture.md) the design document for the module layout

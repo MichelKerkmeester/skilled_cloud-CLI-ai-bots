@@ -275,4 +275,4 @@ Expected result: each command exits 0, and the gallery's `-- --nocapture` run pr
 - [`../screens/README.md`](../screens/README.md) the screens that build a look and hand it to the components
 - [`../../design-system/DESIGN.md`](../../design-system/DESIGN.md) the dark sheet written down as a style reference, held to the sheet by the `design_md` test
 - [`../../design/README.md`](../../design/README.md) the frame fixtures the frame tests read, with `write-frames.sh` beside them
-- [`ui-architecture.md`](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/74f4561aca411ab7f72b6b76d6736e398ccdfeff/specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/010-ui-architecture/design/ui-architecture.md) the style model this folder builds
+- [`ui-architecture.md`](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0579f71e7c92c9ae0ab6edafec5c58d5c9aa0519/specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/010-ui-architecture/design/ui-architecture.md) the style model this folder builds
