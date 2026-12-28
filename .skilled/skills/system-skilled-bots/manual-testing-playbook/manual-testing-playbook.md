@@ -2551,7 +2551,7 @@ Prompt: `Set the software factory up for this Python project, but do not write a
 Expected signals: `bots: setup-waiting: profile: setup-waiting` with `exit=5` and `settings absent exit=0`.
 
 #### Test Execution
-> **Feature File:** [BOT-204](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/6a525f415d138f6d8d6b2027d552f3400722a721/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/declined-proposal-python.md)
+> **Feature File:** [BOT-204](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/declined-proposal-python.md)
 
 ### BOT-205 | A wrong field in the factory settings is named and left alone
 
@@ -2564,7 +2564,7 @@ Prompt: `Why does the factory setup not accept my settings file?`
 Expected signals: `profile failed: unknown-key: clone`, `exit=1` and `unchanged exit=0`.
 
 #### Test Execution
-> **Feature File:** [BOT-205](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/6a525f415d138f6d8d6b2027d552f3400722a721/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/wrong-settings-field.md)
+> **Feature File:** [BOT-205](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/wrong-settings-field.md)
 
 ### BOT-206 | A bot is made from a recipe in a private folder
 
@@ -2577,7 +2577,7 @@ Prompt: `Make the upkeep bot from my own copy of the recipe.`
 Expected signals: a `WROTE:` line, `exit=0` and the added line at the end of the new `BOT.md`.
 
 #### Test Execution
-> **Feature File:** [BOT-206](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/6a525f415d138f6d8d6b2027d552f3400722a721/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/private-recipe-folder.md)
+> **Feature File:** [BOT-206](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/private-recipe-folder.md)
 
 ### BOT-207 | Every factory recipe passes the recipe gate
 
@@ -2590,7 +2590,7 @@ Prompt: `Are the factory recipes still valid?`
 Expected signals: one `PASS:` line for each of the six and `exit=0`.
 
 #### Test Execution
-> **Feature File:** [BOT-207](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/6a525f415d138f6d8d6b2027d552f3400722a721/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/factory-recipes-pass-the-gate.md)
+> **Feature File:** [BOT-207](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/factory-recipes-pass-the-gate.md)
 
 ---
 
@@ -2824,8 +2824,8 @@ The hub's feature inventory lives in [`../feature-catalog/feature-catalog.md`](.
 | BOT-201 | A declined first-run setup step returns one waiting result | Foundations | [BOT-201](foundations/first-run-setup-declined-step-waits.md) | [first-run-setup](../feature-catalog/foundations/first-run-setup.md) |
 | BOT-202 | The short help names the daily verbs and help all names every verb | Foundations | [BOT-202](foundations/short-help-and-help-all.md) | [cli-short-help-and-aliases](../feature-catalog/foundations/cli-short-help-and-aliases.md) |
 | BOT-203 | An old read name prints one notice and the same rows | Foundations | [BOT-203](foundations/old-verb-names-notice.md) | [cli-short-help-and-aliases](../feature-catalog/foundations/cli-short-help-and-aliases.md) |
-| BOT-204 | A declined factory proposal in a Python checkout writes nothing | Software Factory | [BOT-204](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/6a525f415d138f6d8d6b2027d552f3400722a721/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/declined-proposal-python.md) | [software-factory](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/6a525f415d138f6d8d6b2027d552f3400722a721/.skilled/skills/system-skilled-bots/feature-catalog/factory/software-factory.md) |
-| BOT-205 | A wrong field in the factory settings is named and left alone | Software Factory | [BOT-205](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/6a525f415d138f6d8d6b2027d552f3400722a721/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/wrong-settings-field.md) | [software-factory](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/6a525f415d138f6d8d6b2027d552f3400722a721/.skilled/skills/system-skilled-bots/feature-catalog/factory/software-factory.md) |
-| BOT-206 | A bot is made from a recipe in a private folder | Software Factory | [BOT-206](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/6a525f415d138f6d8d6b2027d552f3400722a721/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/private-recipe-folder.md) | [software-factory](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/6a525f415d138f6d8d6b2027d552f3400722a721/.skilled/skills/system-skilled-bots/feature-catalog/factory/software-factory.md) |
-| BOT-207 | Every factory recipe passes the recipe gate | Software Factory | [BOT-207](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/6a525f415d138f6d8d6b2027d552f3400722a721/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/factory-recipes-pass-the-gate.md) | [software-factory](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/6a525f415d138f6d8d6b2027d552f3400722a721/.skilled/skills/system-skilled-bots/feature-catalog/factory/software-factory.md) |
+| BOT-204 | A declined factory proposal in a Python checkout writes nothing | Software Factory | [BOT-204](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/declined-proposal-python.md) | [software-factory](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/system-skilled-bots/feature-catalog/factory/software-factory.md) |
+| BOT-205 | A wrong field in the factory settings is named and left alone | Software Factory | [BOT-205](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/wrong-settings-field.md) | [software-factory](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/system-skilled-bots/feature-catalog/factory/software-factory.md) |
+| BOT-206 | A bot is made from a recipe in a private folder | Software Factory | [BOT-206](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/private-recipe-folder.md) | [software-factory](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/system-skilled-bots/feature-catalog/factory/software-factory.md) |
+| BOT-207 | Every factory recipe passes the recipe gate | Software Factory | [BOT-207](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/system-skilled-bots/manual-testing-playbook/factory/factory-recipes-pass-the-gate.md) | [software-factory](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/system-skilled-bots/feature-catalog/factory/software-factory.md) |
 | BOT-208 | Lose a host and come back on another one | Schedule Lifecycle | [BOT-208](schedule-lifecycle/host-backup-restore.md) | [launchd-installer](../feature-catalog/scheduling/launchd-installer.md) |
