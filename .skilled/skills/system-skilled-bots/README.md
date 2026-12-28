@@ -5,7 +5,7 @@ trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.49.0
+version: 1.0.50.0
 ---
 
 # Skilled Bots
@@ -19,9 +19,9 @@ You wake up to a report of last night's commits, a review of each one and a sing
 A bot is one `BOT.md` file in your repository. It says when to start, which AI tool to use, what it may touch and what to do. The bot then works on a schedule, on an event, from a chat message or when you ask.
 
 <p align="center">
-  <img src="app/design-system/pages/bots-list/screenshots/bots-list.png" alt="The bots list over a conversation: two bots need an answer, one failed and one is idle" width="820" />
+  <img src="app/design-system/pages/conversation/screenshots/conversation-full-screen.png" alt="A bot at work on a full screen: your request, what it read and thought, its change to a file, and a box with three questions, a tab for each and numbered answers" width="820" />
 </p>
-<p align="center"><sub>Every bot on one screen: who needs you, what failed and what is idle. All pictures here show invented bots.</sub></p>
+<p align="center"><sub>One bot at work: your request, its steps, its change and the questions only you can answer. All pictures here show invented bots.</sub></p>
 
 > ⚠️ **Work in progress.** Commands, file formats and the terminal app can change between releases, and some features are unfinished. Do not rely on it for anything critical yet.
 
@@ -328,7 +328,7 @@ The `bots` command refuses a bot that tries to start, schedule or answer another
 
 ## 6. SPEC KIT AND DEEP LOOPS
 
-[Spec Kit](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/60b0297fed2119af17f504754656802be6aa8229/.skilled/skills/system-spec-kit/README.md) keeps the plan, the tasks and the proof of a piece of work in one folder. A bot can work inside such a folder, so its work leaves the same record as yours.
+[Spec Kit](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0e7d7d32bc7a88b30383f174953d8b0af1b9f6f0/.skilled/skills/system-spec-kit/README.md) keeps the plan, the tasks and the proof of a piece of work in one folder. A bot can work inside such a folder, so its work leaves the same record as yours.
 
 Two lines in `BOT.md` connect them:
 
@@ -345,7 +345,7 @@ spec_validate: true
 
 ### Deep Research And Deep Review On A Schedule
 
-[Deep loops](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/60b0297fed2119af17f504754656802be6aa8229/.skilled/skills/system-deep-loop/README.md) look at one subject in several rounds and stop when a round finds little that is new. Two recipes run them for you:
+[Deep loops](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0e7d7d32bc7a88b30383f174953d8b0af1b9f6f0/.skilled/skills/system-deep-loop/README.md) look at one subject in several rounds and stop when a round finds little that is new. Two recipes run them for you:
 
 - **`deep-loop-sweep`** starts a fresh `/deep:research` or `/deep:review` run in the folder you name, each night by default
 - **`scheduled-deep-review`** reviews a folder and keeps its findings and report under `review/` in the spec folder
@@ -522,7 +522,7 @@ It passes when it ends with `OK: parent-skill-check`. That proves the files are 
 | [`ROUTER.md`](./ROUTER.md), [`hub-router.json`](./hub-router.json) and [`mode-registry.json`](./mode-registry.json) | How a request finds its mode and its reference files |
 | [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) | Code and rules taken from other projects, with their licences |
 
-The Rust code in `app/` follows the [Rust rules](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/tree/60b0297fed2119af17f504754656802be6aa8229/.skilled/skills/sk-code/sk-code-skilled/references/rust) of `sk-code`. How the screen draws and holds its state stands in [`terminal-screen.md`](./skilled-bot-status/references/terminal-screen.md).
+The Rust code in `app/` follows the [Rust rules](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/tree/0e7d7d32bc7a88b30383f174953d8b0af1b9f6f0/.skilled/skills/sk-code/sk-code-skilled/references/rust) of `sk-code`. How the screen draws and holds its state stands in [`terminal-screen.md`](./skilled-bot-status/references/terminal-screen.md).
 
 <!-- readme-check
 allow-ref bots/digest/BOT.md | the reader creates this bot in the steps above

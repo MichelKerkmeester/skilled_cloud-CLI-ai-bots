@@ -6,7 +6,7 @@ trigger_phrases:
   - "how do i use skilled bots"
   - "bots terminal app and messaging clients"
   - "bots loops and workflows"
-version: 1.2.167.0
+version: 1.2.168.0
 ---
 
 # Skilled Bots User Guide
@@ -3268,7 +3268,7 @@ The report prints the Wilson interval of `b / (b + c)` from the shared deep-loop
 
 A software factory is one repository whose tickets become pull requests. A program called the feeder takes one piece of work at a time, runs one bot on it in a clone of its own, checks what the bot changed and pushes it through a GitHub App of yours. A person decides on every merge. The bots ask no one for network access and hold no key.
 
-The code is in [backend/factory/](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/60b0297fed2119af17f504754656802be6aa8229/.skilled/skills/system-skilled-bots/backend/factory/README.md). Its front door is `scripts/factory.cjs`. Factory bots are approved, answered and read with that program, never with `bots enable`, `bots answer` or `/bots:schedule`.
+The code is in [backend/factory/](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0e7d7d32bc7a88b30383f174953d8b0af1b9f6f0/.skilled/skills/system-skilled-bots/backend/factory/README.md). Its front door is `scripts/factory.cjs`. Factory bots are approved, answered and read with that program, never with `bots enable`, `bots answer` or `/bots:schedule`.
 
 No live run of the factory with a real model and a real GitHub repository is recorded here. The tests use stand-ins for both.
 
@@ -3307,7 +3307,7 @@ The steps run in this order: `profile`, `bots`, `secrets`, `merge`, `clone`, `ol
 
 A run without `--check` needs a terminal. Without one it prints the commands that wait and ends with exit 4, `setup-needs-tty`. A run inside a bot run ends with exit 2. `--remove` is refused, because `bots schedule uninstall factory` removes the job. Exit 0 means done, 5 means a step waits for you, 1 means something that may go well later and 4 means a refusal you have to look at.
 
-The App key is asked for as one line. This prints it from the key file, and the paragraph of [the factory README, section 7](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/60b0297fed2119af17f504754656802be6aa8229/.skilled/skills/system-skilled-bots/backend/factory/README.md#7-storing-the-app-key-and-tracker-tokens) holds the full command that stores it by hand.
+The App key is asked for as one line. This prints it from the key file, and the paragraph of [the factory README, section 7](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0e7d7d32bc7a88b30383f174953d8b0af1b9f6f0/.skilled/skills/system-skilled-bots/backend/factory/README.md#7-storing-the-app-key-and-tracker-tokens) holds the full command that stores it by hand.
 
 ```bash
 openssl rsa -in <key file> -outform DER | base64 | tr -d '\n'
@@ -3327,7 +3327,7 @@ The recipe answer is a shipped recipe name or the absolute path of a recipe fold
 
 ### 15.4 What the settings file holds
 
-`bots/factory.json` is the settings file. Setup proposes it from your manifests and shows the whole file before it writes it. The bots backend ignores it. The factory reads it from the HEAD commit of its clone, never from a working file. [The factory README, section 5](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/60b0297fed2119af17f504754656802be6aa8229/.skilled/skills/system-skilled-bots/backend/factory/README.md#5-profile) lists every field and its default.
+`bots/factory.json` is the settings file. Setup proposes it from your manifests and shows the whole file before it writes it. The bots backend ignores it. The factory reads it from the HEAD commit of its clone, never from a working file. [The factory README, section 5](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0e7d7d32bc7a88b30383f174953d8b0af1b9f6f0/.skilled/skills/system-skilled-bots/backend/factory/README.md#5-profile) lists every field and its default.
 
 Two things matter when you confirm it:
 
@@ -3410,7 +3410,7 @@ Some words need a step from you:
 | `arrivals-failed` | Taking up new design checks broke while a bot ran. The run goes on and the next cycle lists the tasks again. When ClickUp itself does not answer, `status` shows `tracker-unknown` instead, so check ClickUp and its token |
 | `task-gone` | A task you asked a check for no longer exists. The request is dropped |
 
-[The factory README](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/60b0297fed2119af17f504754656802be6aa8229/.skilled/skills/system-skilled-bots/backend/factory/README.md) says more on the older words in sections 3, 8, 9 and 11.
+[The factory README](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0e7d7d32bc7a88b30383f174953d8b0af1b9f6f0/.skilled/skills/system-skilled-bots/backend/factory/README.md) says more on the older words in sections 3, 8, 9 and 11.
 
 ### 15.8 Design checks
 
@@ -3418,7 +3418,23 @@ The bot `factory-parity` compares running code with its Figma design. A program 
 
 **On Linux.** Install `bubblewrap`, a browser and fonts. On Debian that is `apt install bubblewrap chromium fonts-liberation fonts-dejavu-core`. On Ubuntu install Google Chrome from its own package, because the `chromium` package there is a snap wrapper that cannot run inside the lock. The factory's host check refuses a host that lacks a piece with `capture-unavailable` and names the package. Ubuntu 24.04 forbids the lock to normal users through AppArmor, and then the refusal carries the words of `bubblewrap`. Ubuntu 26.04 lets the lock start and takes the rights from the browser inside it, so a design check there ends with `capture-failed` and names the profile `bwrap-userns-restrict`. The bots container is no way around either limit, as the next paragraph says.
 
-**In the bots container.** The shipped settings of the Docker image do not allow the lock, so a design check refuses its pictures there and names the cause. Run design checks on a Mac or on a Linux host that lets normal users open user namespaces, without a container.
+**Allow the lock on Ubuntu 24.04.** Give this right to `bubblewrap` alone. The limit then stays on for every other program:
+
+```bash
+sudo tee /etc/apparmor.d/bwrap >/dev/null <<'PROFILE'
+abi <abi/4.0>,
+include <tunables/global>
+
+profile bwrap /usr/bin/bwrap flags=(unconfined) {
+  userns,
+}
+PROFILE
+sudo apparmor_parser -r /etc/apparmor.d/bwrap
+```
+
+The host loads it again at every boot. Any user of the host can then start `bubblewrap`, so use a host that only your bots use. To undo it, run `sudo apparmor_parser -R /etc/apparmor.d/bwrap` and delete the file.
+
+**In the bots container.** The shipped settings of the Docker image do not allow the lock, so a design check refuses its pictures there and names the cause. Run design checks on a Mac or on a Linux host that lets `bubblewrap` open user namespaces, without a container.
 
 **Compare pictures of one system only.** macOS and Linux draw fonts differently. On Linux the Liberation fonts stand in for Arial, Helvetica, Times New Roman and Courier New. A font that no installed font covers is refused, so ship the fonts of your project with the page.
 
