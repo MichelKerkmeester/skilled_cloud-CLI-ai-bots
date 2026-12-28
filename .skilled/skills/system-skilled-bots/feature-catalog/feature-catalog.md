@@ -682,4 +682,4 @@ Takes tickets and pull requests of one GitHub repository, runs one bot at a time
 
 #### Source Files
 
-See [`factory/software-factory.md`](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/system-skilled-bots/feature-catalog/factory/software-factory.md) for the steps, the verbs and the limits, with implementation and test file listings.
+See [`factory/software-factory.md`](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/05279e47abd7533bfaaebec8704a41a0222213e3/.skilled/skills/system-skilled-bots/feature-catalog/factory/software-factory.md) for the steps, the verbs and the limits, with implementation and test file listings.

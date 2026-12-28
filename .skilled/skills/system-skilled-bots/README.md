@@ -328,7 +328,7 @@ The `bots` command refuses a bot that tries to start, schedule or answer another
 
 ## 6. SPEC KIT AND DEEP LOOPS
 
-[Spec Kit](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/system-spec-kit/README.md) keeps the plan, the tasks and the proof of a piece of work in one folder. A bot can work inside such a folder, so its work leaves the same record as yours.
+[Spec Kit](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/05279e47abd7533bfaaebec8704a41a0222213e3/.skilled/skills/system-spec-kit/README.md) keeps the plan, the tasks and the proof of a piece of work in one folder. A bot can work inside such a folder, so its work leaves the same record as yours.
 
 Two lines in `BOT.md` connect them:
 
@@ -345,7 +345,7 @@ spec_validate: true
 
 ### Deep Research And Deep Review On A Schedule
 
-[Deep loops](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/system-deep-loop/README.md) look at one subject in several rounds and stop when a round finds little that is new. Two recipes run them for you:
+[Deep loops](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/05279e47abd7533bfaaebec8704a41a0222213e3/.skilled/skills/system-deep-loop/README.md) look at one subject in several rounds and stop when a round finds little that is new. Two recipes run them for you:
 
 - **`deep-loop-sweep`** starts a fresh `/deep:research` or `/deep:review` run in the folder you name, each night by default
 - **`scheduled-deep-review`** reviews a folder and keeps its findings and report under `review/` in the spec folder
@@ -522,7 +522,7 @@ It passes when it ends with `OK: parent-skill-check`. That proves the files are 
 | [`ROUTER.md`](./ROUTER.md), [`hub-router.json`](./hub-router.json) and [`mode-registry.json`](./mode-registry.json) | How a request finds its mode and its reference files |
 | [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) | Code and rules taken from other projects, with their licences |
 
-The Rust code in `app/` follows the [Rust rules](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/tree/a203f3f015d2547b44644c4233e358540afd544f/.skilled/skills/sk-code/sk-code-skilled/references/rust) of `sk-code`. How the screen draws and holds its state stands in [`terminal-screen.md`](./skilled-bot-status/references/terminal-screen.md).
+The Rust code in `app/` follows the [Rust rules](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/tree/05279e47abd7533bfaaebec8704a41a0222213e3/.skilled/skills/sk-code/sk-code-skilled/references/rust) of `sk-code`. How the screen draws and holds its state stands in [`terminal-screen.md`](./skilled-bot-status/references/terminal-screen.md).
 
 <!-- readme-check
 allow-ref bots/digest/BOT.md | the reader creates this bot in the steps above

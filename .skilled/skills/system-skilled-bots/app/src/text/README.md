@@ -98,4 +98,4 @@ The first command runs the `mod tests` blocks of `mod.rs` and `age.rs` with the 
 - [`../README.md`](../README.md) the modules of the bots-ui binary
 - [`../../README.md`](../../README.md) the crate: build, run, keys and exit codes
 - [`../../tests/README.md`](../../tests/README.md) the integration tests
-- [the module layout design](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/a203f3f015d2547b44644c4233e358540afd544f/specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/010-ui-architecture/design/ui-architecture.md) the design document for the module layout
+- [the module layout design](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/05279e47abd7533bfaaebec8704a41a0222213e3/specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/010-ui-architecture/design/ui-architecture.md) the design document for the module layout
