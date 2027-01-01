@@ -31,6 +31,8 @@ const { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync
 const { tmpdir } = require('node:os');
 const { dirname, isAbsolute, join, relative, resolve } = require('node:path');
 
+const { botsFolder } = require('../backend/lib/bots-folder.cjs');
+
 // ───────────────────────────────────────────────────────────────────
 // 1. CONSTANTS
 // ───────────────────────────────────────────────────────────────────
@@ -108,6 +110,10 @@ function loadRecipe(recipesDir, name) {
   const folder = join(recipesDir, name);
   const missing = [RECIPE_DEFINITION_FILE, RECIPE_FILE].filter((file) => !existsSync(join(folder, file)));
   if (missing.length > 0) return refuse('recipe-files-missing', missing.join(', '));
+  // A link would let a recipe reach text outside the folder the operator named.
+  for (const step of [folder, join(folder, RECIPE_DEFINITION_FILE), join(folder, RECIPE_FILE)]) {
+    if (lstatSync(step).isSymbolicLink()) return refuse('recipe-is-link', step);
+  }
 
   let text;
   try {
@@ -288,9 +294,9 @@ function fillRecipe(recipe, values, skillsDir = SKILLS_DIR) {
  * Fill every shipped recipe into a fresh temp checkout and run the checker.
  *
  * @param {{recipesDir?: string}} [options]
- * @returns {{lines: string[], exitCode: 0|1|2}}
+ * @returns {Promise<{lines: string[], exitCode: 0|1|2}>}
  */
-function checkRecipes(options = {}) {
+async function checkRecipes(options = {}) {
   const recipesDir = options.recipesDir ?? RECIPES_DIR;
   if (!existsSync(recipesDir) || !statSync(recipesDir).isDirectory()) {
     return { lines: [`FAIL: recipes-missing: ${recipesDir}`], exitCode: 2 };
@@ -307,6 +313,8 @@ function checkRecipes(options = {}) {
   }
   if (names.length === 0) return { lines: [`FAIL: recipes-missing: ${recipesDir}`], exitCode: 2 };
 
+  // One process checks every recipe, because loading the runtime costs far more than a check.
+  const { runCheck } = require(CHECKER);
   const lines = [];
   let failed = false;
 
@@ -340,23 +348,18 @@ function checkRecipes(options = {}) {
         writeFileSync(join(checkout, specFolder, 'spec.md'), '# Sample spec folder for the recipe gate\n');
       }
 
-      const result = spawnSync(process.execPath, [CHECKER, checkout], { env: process.env, encoding: 'utf8' });
-      if (result.status === 0) {
+      const result = await runCheck(checkout);
+      if (result.exitCode === 0) {
         lines.push(`PASS: ${name}`);
         continue;
       }
-
       failed = true;
-      const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.split(/\r?\n/);
-      const failures = output.filter((line) => line.startsWith('FAIL: ')).map((line) => line.slice('FAIL: '.length));
-      if (failures.length === 0) {
-        const code = result.status === null
-          ? (result.error && result.error.code ? result.error.code : 'null')
-          : result.status;
-        lines.push(`FAIL: ${name}: checker-exit: ${code}`);
-      } else {
-        for (const failure of failures) lines.push(`FAIL: ${name}: ${failure}`);
+      for (const { status, id, message } of result.findings) {
+        if (status === 'FAIL') lines.push(`FAIL: ${name}: ${id}: ${message}`);
       }
+    } catch (error) {
+      failed = true;
+      lines.push(`FAIL: ${name}: checker-error: ${error instanceof Error ? error.message : String(error)}`);
     } finally {
       rmSync(checkout, { recursive: true, force: true });
     }
@@ -413,13 +416,13 @@ function refuseLine(recipeName, refusal) {
   return 2;
 }
 
-function main(argv) {
+async function main(argv) {
   const options = parseArgs(argv);
   if (options === null) return usage();
 
   if (options.check) {
     if (options.positional.length > 0 || options.samples || Object.keys(options.params).length > 0) return usage();
-    const result = checkRecipes({ recipesDir: options.recipesDir ?? RECIPES_DIR });
+    const result = await checkRecipes({ recipesDir: options.recipesDir ?? RECIPES_DIR });
     for (const line of result.lines) console.log(line);
     return result.exitCode;
   }
@@ -436,7 +439,7 @@ function main(argv) {
   const filled = fillRecipe(loaded.value, values);
   if (!filled.ok) return refuseLine(recipeName, filled);
 
-  const botsDir = resolve(checkoutRoot, 'bots');
+  const botsDir = resolve(checkoutRoot, botsFolder(checkoutRoot));
   const target = resolve(botsDir, filled.value.botId, DEFINITION_FILE);
   const fromBots = relative(botsDir, target);
   if (fromBots.startsWith('..') || isAbsolute(fromBots)) {
@@ -476,7 +479,7 @@ function main(argv) {
 /** What to do with a bot file a fill left behind: fix and recheck it, or remove its folder to fill again. */
 function keptAdvice(checkoutRoot, botId) {
   const root = resolve(checkoutRoot);
-  return `fix it and rerun node ${shellQuote(CHECKER)} ${shellQuote(root)} --bot ${botId}, or remove ${shellQuote(join(root, 'bots', botId))} to fill the recipe again`;
+  return `fix it and rerun node ${shellQuote(CHECKER)} ${shellQuote(root)} --bot ${botId}, or remove ${shellQuote(join(root, botsFolder(root), botId))} to fill the recipe again`;
 }
 
 /** One path as a POSIX shell word, so advice holding a space or a quote still works when pasted. */
@@ -498,7 +501,11 @@ function checkWritten(checkoutRoot, botId) {
 }
 
 if (require.main === module) {
-  process.exitCode = main(process.argv.slice(2));
+  // A process that ends before the verdict must not read as a pass.
+  process.exitCode = 2;
+  main(process.argv.slice(2)).then((code) => {
+    process.exitCode = code;
+  });
 }
 
 module.exports = { RECIPES_DIR, BOT_ID_PATTERN, VALUE_PATTERN, loadRecipe, fillRecipe, leftOutLine, checkRecipes, shellQuote };

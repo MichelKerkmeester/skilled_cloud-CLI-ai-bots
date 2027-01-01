@@ -18,6 +18,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'n
 import { userInfo } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { validateExecutorDispatchAllowed } from '../engine/executor-audit.js';
 import { checkApproval, digestOf } from './approval.js';
 import { readChannelConfig } from './channel.js';
@@ -547,6 +548,24 @@ function sessionNotes(context: ReportContext, definition: BotDefinition): string
   return notes;
 }
 
+/**
+ * The note an opted-in bot gets when its stored secret is older than its
+ * limit. It is built from the vault index row the report already read, so it
+ * names the secret and its age and never reads the value, and like every
+ * note it never changes readiness.
+ */
+function secretAgeNotes(context: ReportContext, definition: BotDefinition): string[] {
+  const limit = definition.secretMaxAgeDays;
+  const name = definition.posture.secrets;
+  if (limit === null || name === null || !context.secrets.ok) return [];
+  const row = context.secrets.value.find((listing) => listing.name === name);
+  if (row === undefined) return [];
+  // A date in the future reads as a negative age, which no limit reaches, so it earns no note.
+  const ageDays = Math.floor((Date.now() - Date.parse(row.updatedAt)) / 86_400_000);
+  if (ageDays <= limit) return [];
+  return [`secret-old: ${name} is ${ageDays} days old, over the limit of ${limit} days, run bots secret set ${name}`];
+}
+
 // ───────────────────────────────────────────────────────────────────
 // 4. REPORT AND LINES
 // ───────────────────────────────────────────────────────────────────
@@ -570,7 +589,7 @@ interface BotFolderScan {
  * failure is a gap, because a permission error must never hide defined bots.
  */
 function scanBotFolders(checkoutRoot: string): BotFolderScan {
-  const botsDir = join(checkoutRoot, 'bots');
+  const botsDir = join(checkoutRoot, botsFolder(checkoutRoot));
   let names: string[];
   try {
     names = readdirSync(botsDir);
@@ -588,7 +607,7 @@ function scanBotFolders(checkoutRoot: string): BotFolderScan {
       const code = (error as NodeJS.ErrnoException | null)?.code;
       if (code === 'ENOENT' || code === 'ENOTDIR') continue;
       ids.push(name);
-      unreadable.push({ botId: name, detail: `bots/${name} could not be read (${errorCode(error)})` });
+      unreadable.push({ botId: name, detail: `${botsFolder(checkoutRoot)}/${name} could not be read (${errorCode(error)})` });
     }
   }
   return { ids: ids.sort(), unreadable, rootError: null };
@@ -618,7 +637,7 @@ export async function botReadiness(input: ReadinessInput): Promise<ReadinessRepo
     bots.push({
       botId: input.botId ?? 'bots',
       ready: false,
-      gaps: [definitionGap({ reason: 'bots-unreadable', detail: `the bots/ folder could not be read (${scan.rootError})` })],
+      gaps: [definitionGap({ reason: 'bots-unreadable', detail: `the ${botsFolder(input.checkoutRoot)}/ folder could not be read (${scan.rootError})` })],
     });
   }
   for (const botId of botIds) {
@@ -649,7 +668,7 @@ export async function botReadiness(input: ReadinessInput): Promise<ReadinessRepo
       bots.push({
         botId,
         ready: false,
-        gaps: [definitionGap({ reason: 'id-mismatch', detail: `bots/${botId}/BOT.md` })],
+        gaps: [definitionGap({ reason: 'id-mismatch', detail: `${botsFolder(input.checkoutRoot)}/${botId}/BOT.md` })],
       });
       continue;
     }
@@ -660,7 +679,7 @@ export async function botReadiness(input: ReadinessInput): Promise<ReadinessRepo
       ...channelGaps(context, botId, definition),
       ...scheduleGaps(context, botId, definition),
     ];
-    const notes = sessionNotes(context, definition);
+    const notes = [...sessionNotes(context, definition), ...secretAgeNotes(context, definition)];
     bots.push({ botId, ready: gaps.length === 0 && host.length === 0, gaps, ...(notes.length === 0 ? {} : { notes }) });
   }
   return { version: 1, host, bots };

@@ -64,7 +64,7 @@ The foot rows that name the keys and the place on screen.
 | `conversation` | Two quiet rows name folder and branch and bot then run values and model |
 | `warning` | A failed read stands in place of the folder and bot words |
 | `waiting cue` | A yellow cue at the right edge names a bot that waits |
-| `health` | `HEALTH` chip with scroll and ids and close hints |
+| `health` | The health list draws its own hint row. The two quiet rows stand under it |
 | `live` | `LIVE` chip with open and move and back and stop hints |
 | `stop asking` | `READ` chip with Enter Stop and Esc Keep and Ctrl+C Leave hints |
 | `no chip` | At 24 columns no chip stands and Enter Type and Esc Bots remain |
@@ -228,22 +228,26 @@ The foot rows that name the keys and the place on screen.
 |---|---|---|---|
 | `labels` | `state: &State, line: FooterLine` | `Vec<&'static str>` | The labels one footer line draws, in table order so the shell's keys lead the list keys. |
 | `key_line` | `state: &State, line: FooterLine, width: usize` | `String` | One footer line, holding the whole labels that fit, kept by priority and drawn in the line's order. |
+| `run_hint` | `state: &State, look: &Look, width: usize` | `Line<'static>` | The hint row of a run's page: each key with its words, clickable as the status bar's are. |
 | `bar_line` | `state: &State, width: usize` | `String` | Plain footer text inside the margins: `width` is the row without its left margin. |
 | `footer_buttons` | `state: &State` | `Vec<(Button, Rect)>` | The hints a click can press, with their cells. |
 | `key_at` | `state: &State, column: u16, row: u16` | `Option<crate::keys::Key>` | The key a click on the status bar names, when the cell holds a key whose words act the same way in every row that draws them. |
 | `draw` | `frame: &mut Frame, area: Rect, state: &State, look: &Look, status: &[(String, Style)]` | - | Draws the status bar: the mode chip, then the mode's keys, then the status line at the right end while it still fits beside them. |
 | `page_footer` | `state: &State, look: &Look, width: usize` | `Vec<Line<'static>>` | The two quiet lines at the foot of a conversation page, drawn as the last rows of the composer's lines so the page has no other bottom part. |
+| `run_footer` | `state: &State, look: &Look, width: usize` | `Vec<Line<'static>>` | The same two rows under a run's page, for the bot that ran and the run itself: its own tokens and cost, and the model where the steps held are this run's, from the live store while it names the run and else from the run's kept store. |
+| `compact_tokens` | `tokens: u64` | `String` | A token count in the quiet short form: plain under a thousand, then thousands and millions. |
 <!-- component-pages:properties:end -->
 
 ## Tokens
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 14 tokens</b></summary>
+<summary><b>All 15 tokens</b></summary>
 
 | Name | Value | Meaning |
 |---|---|---|
 | `glyphs.separator` | `· / -` | The dot between two pieces of one line. |
+| `roles.hint` | `dim, dim at 16 colours and in mono` | A hint under a list or a prompt. |
 | `glyphs.ellipsis` | `… / ...` | The mark that stands for text cut short, which `clip` measures. |
 | `roles.footer_mode_review` | `text, bold` | The mode chip while a question card holds the keys, on the question band. |
 | `roles.footer_mode` | `text, bold` | The mode chip the footer opens with, on the band the operator's own turns stand on. |
@@ -251,12 +255,12 @@ The foot rows that name the keys and the place on screen.
 | `roles.footer_key_primary` | `text, bold` | The footer's primary key, the first key the mode draws, in bold primary ink. |
 | `roles.footer_key_plain` | `text` | Regular weight keeps the other keys distinct from the first action. |
 | `roles.footer_key_secondary` | `dim` | Secondary ink keeps labels quieter than their keys. |
+| `glyphs.arrow_up` | `↑ / ^` | An arrow pointing up. |
+| `glyphs.arrow_down` | `↓ / v` | An arrow pointing down. |
 | `roles.flag_failed` | `error` | The header's flag for a failed run. |
 | `roles.flag_stale` | `stale` | The header's warning that the readings are stale. |
 | `roles.footer` | - | The footer key line. |
 | `roles.mark_needs_you` | `needs_you, bold at 16 colours and in mono` | The mark for a run waiting for an answer. |
-| `glyphs.arrow_up` | `↑ / ^` | An arrow pointing up. |
-| `glyphs.arrow_down` | `↓ / v` | An arrow pointing down. |
 
 </details>
 <!-- component-pages:tokens:end -->
@@ -269,21 +273,20 @@ The foot rows that name the keys and the place on screen.
 - [Command menu](../../../pages/command-menu/README.md)
 - [Conversation](../../../pages/conversation/README.md)
 - [Elsewhere](../../../pages/elsewhere/README.md)
-- [Health](../../../pages/health/README.md)
 - [Help](../../../pages/help/README.md)
 - [Live view](../../../pages/live-view/README.md)
 - [Permissions](../../../pages/permissions/README.md)
 - [Question](../../../pages/question/README.md)
 - [Run detail](../../../pages/run-detail/README.md)
-- [Settings](../../../pages/settings/README.md)
 
 ### Parts
 
 - [Composer](../composer/README.md)
+- [Health page](../health-page/README.md)
+- [Working line](../../molecules/working-line/README.md)
 
 ### Other files
 
-- Attention tests file: `src/update/attention_tests.rs`
 - Buttons screen: `src/screens/buttons.rs`
 - Shared screens file: `src/screens/mod.rs`
 - Shared update file: `src/update/mod.rs`

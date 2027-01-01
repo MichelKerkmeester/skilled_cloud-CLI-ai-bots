@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Tests for the HTML catalogue the design-system script writes."""
 
 from __future__ import annotations
@@ -152,7 +153,7 @@ class RealCatalogueTest(unittest.TestCase):
         self.assertEqual(html_text, (REAL_ROOT / "design-system.html").read_text(encoding="utf-8"))
         components = json.loads((REAL_ROOT / "components.json").read_text(encoding="utf-8"))["components"]
         pages = json.loads((REAL_ROOT / "pages/pages.json").read_text(encoding="utf-8"))["pages"]
-        self.assertEqual(len(components), 35)
+        self.assertEqual(len(components), 34)
         self.assertEqual(len(pages), 13)
         for comp in components:
             self.assertIn(comp["name"], html_text)

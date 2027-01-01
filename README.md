@@ -2,8 +2,8 @@
 
 # Skilled Bots - AI Bots That Work on Your Repository
 
-[![GitHub Stars](https://img.shields.io/github/stars/MichelKerkmeester/skilled_cloud-CLI-ai-bots?style=for-the-badge&logo=github&color=fce566&labelColor=222222)](https://github.com/MichelKerkmeester/skilled_cloud-CLI-ai-bots/stargazers)
-[![License](https://img.shields.io/github/license/MichelKerkmeester/skilled_cloud-CLI-ai-bots?style=for-the-badge&color=7bd88f&labelColor=222222)](LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/MichelKerkmeester/skilled_app_autonomous-cloud-bots?style=for-the-badge&logo=github&color=fce566&labelColor=222222)](https://github.com/MichelKerkmeester/skilled_app_autonomous-cloud-bots/stargazers)
+[![License](https://img.shields.io/github/license/MichelKerkmeester/skilled_app_autonomous-cloud-bots?style=for-the-badge&color=7bd88f&labelColor=222222)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-5ad4e6?style=for-the-badge&labelColor=222222)](#2--quick-start)
 [![AI tools](https://img.shields.io/badge/AI%20tools-5-fd9353?style=for-the-badge&labelColor=222222)](#1--overview)
 
@@ -17,13 +17,19 @@
 
 ## 1. 📝 OVERVIEW
 
+### Purpose
+
 You wake up to a report of last night's commits, a review of each one and a single question that only you can answer. You answer it from your phone and the bot goes on.
 
 Skilled Bots do the recurring work in your repository while you do something else. A bot is one `BOT.md` file that says when to start, which AI tool to use, what it may touch and what to do.
 
 It runs with Codex, Claude Code, OpenCode, Pi and Mistral Vibe, so you keep the tools and subscriptions you already pay for.
 
-**What's inside**
+### Usage
+
+Install the bots and give one its first task with section 2. Sections 3 to 7 show what a bot can do, and section 9 answers common questions.
+
+### What's inside
 
 - **One file per bot** - its start, AI tool, limits and instructions, readable in one minute and reviewed like code
 - **Terminal app** - see every bot, chat with it, answer it and follow each step it takes
@@ -44,7 +50,7 @@ It runs with Codex, Claude Code, OpenCode, Pi and Mistral Vibe, so you keep the 
 
 > **Work in progress.** Commands, file formats and the terminal app can change between releases, and some features are unfinished. Do not rely on it for anything critical yet.
 
-&nbsp;
+---
 
 ## 2. 🚀 QUICK START
 
@@ -53,7 +59,7 @@ It runs with Codex, Claude Code, OpenCode, Pi and Mistral Vibe, so you keep the 
 You need git, npm, Node.js `^22.23.4 || ^24.22.1 || >=26.12.1` and one AI tool that you are logged in to. It works on macOS and Linux. On Windows, use WSL with a Linux distribution.
 
 ```bash
-git clone https://github.com/MichelKerkmeester/skilled_cloud-CLI-ai-bots.git skilled-bots
+git clone https://github.com/MichelKerkmeester/skilled_app_autonomous-cloud-bots.git skilled-bots
 cd skilled-bots
 alias bots='node .skilled/bin/bots.cjs'
 ```
@@ -165,11 +171,11 @@ The setup skips the packages, because the clone has them already. The bots of a 
 
 To update, run `git pull` in the clone. `bots setup --check` then tells you when the packages need an install.
 
-&nbsp;
+---
 
 ## 3. ✨ FEATURES
 
-Every picture shows invented bots. The [feature catalog](.skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md) describes every feature in detail, and the [design system](.skilled/skills/system-skilled-bots/app/design-system/README.md) shows each page and part of the app.
+Every picture shows invented bots. The [feature catalog](.skilled/skills/system-skilled-bots/references/feature-catalog/feature-catalog.md) describes every feature in detail, and the [design system](.skilled/skills/system-skilled-bots/app/design-system/README.md) shows each page and part of the app.
 
 &nbsp;
 
@@ -239,7 +245,7 @@ See what a run did and what it left behind, also when it failed.
 
 - **How it ended and why** - with its duration, tokens and cost
 - **Nothing gets lost** - the record names where unfinished changes are kept
-- **Ask why** - press `a` on a failed run
+- **Ask why** - type `/ask why` on a failed run
 
 &nbsp;
 
@@ -313,10 +319,13 @@ The setup offers these recipes and asks what each one needs to know. The [recipe
 | `clickup-code-review` | A task moves to review | A review of that ClickUp task |
 | `review-then-fix` | When you ask | A review first, then fixes after your yes |
 | `artifact-hand-off` | An earlier step | A short update made from the file that step wrote |
+| `watch-check` | A number stays past your line | A short report that the watch fired |
+| `forgotten-promises` | Each morning | One row for each open promise or buried request in your exported threads |
+| `meeting-tickets` | Every 15 minutes | One proposed ClickUp ticket for each action your meeting notes assign, posted only after your confirm |
 
 Two more recipes, `scheduled-deep-review` and `deep-loop-sweep`, need the whole of [Skilled](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops).
 
-&nbsp;
+---
 
 ## 4. 🔁 LOOPS AND CHAINS
 
@@ -350,11 +359,11 @@ A loop also ends when it reaches a limit, fails too often, has a question for yo
 
 A workflow file chains up to eight bots, and each step waits for the steps it needs. The `bots` command refuses a bot that tries to start, schedule or answer another bot, so a loop does not grow by accident. The [user guide](.skilled/skills/system-skilled-bots/USER-GUIDE.md#8-loops-and-workflows) builds seven examples step by step.
 
-&nbsp;
+---
 
 ## 5. 🔌 SKILL AND COMMANDS
 
-Your AI tool can make and run bots for you. The `.skilled` folder holds a [skill](.skilled/skills/system-skilled-bots/SKILL.md) and four commands, so you can ask for a bot in plain words. Claude Code finds the commands in `.claude/commands/bots/`:
+Your AI tool can make and run bots for you. The `.skilled` folder holds a [skill](.skilled/skills/system-skilled-bots/SKILL.md) and five commands, so you can ask for a bot in plain words. Claude Code finds the commands in `.claude/commands/bots/`:
 
 | Command | Use it for |
 |---|---|
@@ -362,8 +371,9 @@ Your AI tool can make and run bots for you. The `.skilled` folder holds a [skill
 | `/bots:run` | Run a bot, answer it, chat with it, store memory or link a chat app |
 | `/bots:schedule` | Preview, install or remove a schedule. Pause or enable a bot |
 | `/bots:status` | See what every bot is doing, its last runs and its open questions |
+| `/bots:cloud` | Run a normal task on the server, follow the job and fetch its commits |
 
-&nbsp;
+---
 
 ## 6. 🌐 SERVER AND CLOUD
 
@@ -371,17 +381,18 @@ Close your laptop and the bots go on. They run the same on a small Linux server,
 
 | Way | Best for |
 |---|---|
-| [Docker image](.skilled/skills/system-skilled-bots/docker/README.md) | A server in ten steps. You build the image yourself, with the five AI tools and Node at fixed versions, and a browser |
+| [Docker image](.skilled/skills/system-skilled-bots/docker/README.md) | A server in ten steps. You build the image yourself, with the five AI tools, Node and a browser. Four of the tools update each day |
 | [Plain Linux](.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md#312-hosting-on-one-linux-vm-optional) | A machine you manage yourself, with systemd timers |
 
 - **No open port for bots** - reach the server over Tailscale. Mosh keeps the app open on a bad connection
 - **Encrypted backup** - `bots host backup` packs the bot data for a key that the server does not have
 - **Safe move** - a restored server waits in standby, so two servers never do the same work
 - **Locked data** - logins and bot data can sit in an encrypted folder that your Mac opens after a restart
+- **Agent work on the server** - `bots cloud` runs a normal task in its own container and fetches its commits to `refs/cloud/<job>` for review on the Mac
 - **Site list** - on Linux, let a bot reach only the sites you name. It needs the network rule of the [install guide](.skilled/skills/system-skilled-bots/INSTALL-GUIDE.md), because a tool can ignore the list alone
 - **Cloud sandboxes** - E2B, Daytona, Claude Code cloud and Codex cloud are early, stay off until you switch them on and can cost money
 
-&nbsp;
+---
 
 ## 7. 🔒 SAFETY AND PRIVACY
 
@@ -393,7 +404,7 @@ Close your laptop and the bots go on. They run the same on a small Linux server,
 
 The [security policy](SECURITY.md) says what can still go wrong and how to report a flaw.
 
-&nbsp;
+---
 
 ## 8. 🧭 HOW IT WORKS
 
@@ -406,7 +417,7 @@ The [security policy](SECURITY.md) says what can still go wrong and how to repor
 
 The [architecture](.skilled/skills/system-skilled-bots/ARCHITECTURE.md) explains the parts in detail.
 
-&nbsp;
+---
 
 ## 9. ❓ FAQ
 
@@ -445,7 +456,7 @@ No. These bots come from [Skilled](https://github.com/MichelKerkmeester/skilled_
 
 Some guides here link to Skilled for more detail. Those links open the exact version this copy was made from.
 
-&nbsp;
+---
 
 ## 10. 🙏 CREDITS
 
@@ -453,7 +464,7 @@ Skilled Bots come from [Skilled](https://github.com/MichelKerkmeester/skilled_ha
 
 Some code, rules and looks are adapted from other open-source projects. They include OpenBot by CopilotKit, Rakazo, OpenAI Codex, Orca, Pi, Pi-Bolt, pi-claude-code-ui, rpiv-ask-user-question and the container profiles of Docker. The [third-party notices](.skilled/skills/system-skilled-bots/THIRD-PARTY-NOTICES.md) name each source with its license.
 
-&nbsp;
+---
 
 ## 11. ⚖️ LICENSE
 
@@ -461,9 +472,9 @@ Our own code and documentation are released under the [MIT license](LICENSE). Co
 
 Adapted parts stay under their own MIT or Apache-2.0 license, as the notices above say. The AI tools a bot starts follow their own terms.
 
-&nbsp;
+---
 
-## 12. 📚 RELATED DOCUMENTS
+## 12. 📚 RELATED RESOURCES
 
 **Start here**
 
@@ -475,7 +486,7 @@ Adapted parts stay under their own MIT or Apache-2.0 license, as the notices abo
 **Reference**
 
 - [Architecture](.skilled/skills/system-skilled-bots/ARCHITECTURE.md) - how every part connects
-- [Feature Catalog](.skilled/skills/system-skilled-bots/feature-catalog/feature-catalog.md) - each feature with its source file and test
+- [Feature Catalog](.skilled/skills/system-skilled-bots/references/feature-catalog/feature-catalog.md) - each feature with its source file and test
 - [Design System](.skilled/skills/system-skilled-bots/app/design-system/README.md) - every page and part of the terminal app
 - [Work in Progress](.skilled/skills/system-skilled-bots/WORK-IN-PROGRESS.md) - what is unfinished
 - [Changelog](.skilled/skills/system-skilled-bots/changelog/) - what changed in each release

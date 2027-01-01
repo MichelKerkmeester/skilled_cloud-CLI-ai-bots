@@ -72,10 +72,14 @@ export interface IdentityStatePaths {
   receipts: string;
   /** Per-bot routine state files, made by their writer on first write. */
   routines: string;
+  /** One state file per watch rule, made owner-only by its writer on first write. */
+  watches: string;
   /** Per-bot spend-window state files, made owner-only by their writer on first write and never by a read. */
   spendWindows: string;
   /** Per-bot memory files, made owner-only by the first append and never by a read. */
   memory: string;
+  /** One ticket state file per bot, made owner-only by its writer on first write and never by a read. */
+  tickets: string;
   /** The vault's index, lock and value files, owner-only so no other OS user reads a stored value. */
   secrets: string;
   /** Skill drafts awaiting review, one folder per run id, made owner-only by their writer and never by a read. */
@@ -148,8 +152,10 @@ export function identityStatePaths(stateRoot: string, identity: string): Identit
     installs: join(base, 'installs'),
     receipts: join(base, 'receipts'),
     routines: join(base, 'routines'),
+    watches: join(base, 'watches'),
     spendWindows: join(base, 'spend-windows'),
     memory: join(base, 'memory'),
+    tickets: join(base, 'tickets'),
     secrets: join(base, 'secrets'),
     proposals: join(base, 'proposals'),
     conversations: join(base, 'conversations'),
@@ -311,7 +317,34 @@ export function writeHost(stateRoot: string, host: HostRecord, checkoutRoot?: st
   return record;
 }
 
-/** Set this host's role and keep the name and state mode the host file already carries. An invalid file is rewritten, except a malformed state section, which would silently drop shared mode. */
+/** The file name of a mark that a running backup leaves in the state root. The `.lock` end keeps it out of every backup. */
+export const HOST_HOLD_NAME_PATTERN = /^host-backup\.([0-9a-f]{12})\.lock$/;
+
+/** The standby host file a backup keeps beside its mark until it lowers the role with it. The `.lock` end keeps it out of every backup too. */
+export function hostHoldLowerFile(markFile: string): string {
+  return markFile.replace(/\.lock$/, '.lower.lock');
+}
+
+/** Remove the marks of running backups, so none of them changes the role that is set after this. */
+function dropHostHolds(stateRoot: string): void {
+  let names: string[];
+  try {
+    names = readdirSync(stateRoot);
+  } catch {
+    return;
+  }
+  for (const name of names) {
+    if (!HOST_HOLD_NAME_PATTERN.test(name)) continue;
+    // The file that lowers the role goes first. While the mark still stands, a death in between leaves the backup able to end itself.
+    rmSync(hostHoldLowerFile(join(stateRoot, name)), { force: true });
+    rmSync(join(stateRoot, name), { force: true });
+  }
+}
+
+/**
+ * Set this host's role and keep the name and state mode the host file already carries. An invalid file is rewritten, except a malformed state section, which would silently drop shared mode.
+ * A role set here outranks a running backup, so its mark goes first and the backup finds nothing to give back.
+ */
 export function setHostRole(stateRoot: string, role: HostRole, checkoutRoot?: string): HostRecord {
   if (!(HOST_ROLES as readonly string[]).includes(role)) throw new Error('host-role-invalid');
   if (checkoutRoot !== undefined && hostFileInsideCheckout(stateRoot, checkoutRoot)) throw new Error('host-file-in-checkout');
@@ -320,6 +353,7 @@ export function setHostRole(stateRoot: string, role: HostRole, checkoutRoot?: st
     throw new Error(`host-state-invalid: ${current.detail}`);
   }
   const state = current.ok ? current.value.state : undefined;
+  dropHostHolds(stateRoot);
   return writeHost(
     stateRoot,
     { name: current.ok ? current.value.name : hostname(), role, ...(state !== undefined ? { state } : {}) },
@@ -341,7 +375,7 @@ export function sharedStatePaths(stateRoot: string): SharedStatePaths {
  * An identity folder always holds the `%2F` of its owner and repository, so it can never read as one.
  */
 export function isRestoreStagingName(name: string): boolean {
-  return /^\..+\.restore-[A-Za-z0-9]{6}$/.test(name) && !name.includes('%');
+  return /^\..+\.restore-[A-Za-z0-9]{6}$/.test(name) && !/%2f/i.test(name);
 }
 
 /**
@@ -538,6 +572,16 @@ export function receiptFolder(stateRoot: string, identity: string, runId: string
  */
 export function deliveryClaimFolder(stateRoot: string, identity: string): string {
   return join(identityStatePaths(stateRoot, identity).base, 'deliveries');
+}
+
+/** The folder that keeps completed-run notices until their quiet window ends. Creates nothing. */
+export function deliveryHoldFolder(stateRoot: string, identity: string): string {
+  return join(deliveryClaimFolder(stateRoot, identity), 'held');
+}
+
+/** The recent-notice file of one bot. Throws `bot-id-invalid` on an unsafe id. Creates nothing. */
+export function deliveryRecentFile(stateRoot: string, identity: string, botId: string): string {
+  return join(deliveryClaimFolder(stateRoot, identity), 'recent', `${segmentOrThrow('bot-id', botId)}.json`);
 }
 
 /**

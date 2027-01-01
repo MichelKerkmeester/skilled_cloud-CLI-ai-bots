@@ -55,7 +55,7 @@ import { approvalKeyOf, approveDefinition, checkApproval, digestOf, driftedFiles
 import { resolveApps, restoreTreeUtcpConfig, UTCP_CONFIG_NAME, writeRunUtcpConfig } from './apps.js';
 import { CHAT_SOURCE } from './conversation.js';
 import { checkBrowser, definitionPath, delegateOf, parseDefinition, readAgentsFile } from './definition.js';
-import { deliverRecord, resolveDeliveryEntries } from './delivery.js';
+import { deliverRecord, releaseHeldNotices, resolveDeliveryEntries } from './delivery.js';
 import { prepareWorktreeDisk } from './disk-space.js';
 import { BROWSER_TOOL_UNSUPPORTED, browserProfileDir, browserToolRefusalForPosture, mintBrowserEgressToken, startRunBrowserForRun } from './browser-run.js';
 import { buildEgressAllowlist, EGRESS_UNAVAILABLE, egressPaths, egressRefusalsFile, mintEgressToken, readEgressRefusalsChecked, revokeEgressToken, sweepEgressTokens, withEgressCredentials } from './egress.js';
@@ -74,11 +74,13 @@ import {
   findSecretLiteral,
   MIN_SECRET_LENGTH,
   parseDecisionMarkers,
+  PRECHECK_SILENT_MARKER,
   harnessSessionArgs,
   harnessSessionHeld,
   METERED_KEY_IN_RUN,
   parseNoUpdateMarker,
   parseRememberMarker,
+  PROMPT_BUDGET_CHARS,
   READ_ONLY_UNCONFINED,
   readGoalSlice,
   RUN_END_PREFIX,
@@ -101,8 +103,8 @@ import { resolveIdentity } from './identity.js';
 import { scanInboundText } from './injection-scan.js';
 import { addGitConfig, checkoutBranch, clearSkipWorktreeForPresentFiles, createBotWorktree, finishBotWorktree, inspectWorktree, reopenBotWorktree } from './isolation.js';
 import { MEMORY_PROPOSALS_BOT_ID } from './label.js';
-import { botMemoryFile, checkMemoryAppend, collapseText, findHiddenCharacter, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile } from './memory.js';
-import { ANSWER_TEXT_MAX, OPTION_LABEL_MAX, QUESTION_TEXT_MAX, QUESTIONS_MAX, answerByGrant, answersOf, approvalKindOf, batchSecretTexts, buildResumedPrompt, earlierOf, holdForBot, isDeclined, isSettledQuestion, itemAction, itemAsks, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, questionsOf, readNeedsYouItem, recordProposalSighting, releaseApproval, useApproval, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
+import { botMemoryFile, checkMemoryAppend, collapseText, findHiddenCharacter, MEMORY_LIMITS, MEMORY_TYPES, readMemoryFile, renderMemoryBlock, sharedMemoryFile, swapMemoryBlocks } from './memory.js';
+import { ANSWER_TEXT_MAX, OPTION_LABEL_MAX, QUESTION_TEXT_MAX, QUESTIONS_MAX, answerByGrant, answersOf, approvalKindOf, batchSecretTexts, buildParkedAnswerBlock, buildResumedPrompt, earlierOf, holdForBot, isDeclined, isSettledQuestion, itemAction, itemAsks, itemAwaitingResume, listNeedsYouItems, needsYouExpiry, needsYouState, prepareApprovalItem, questionsOf, readNeedsYouItem, recordProposalSighting, releaseApproval, useApproval, withdrawnCause, writeNeedsYouItem } from './needs-you.js';
 import { SCHEDULED_FIRE_ENV } from './plist-render.js';
 import { asksOf } from './question-kind.js';
 import { validatePosture } from './posture.js';
@@ -148,6 +150,7 @@ import {
   writeGenerationStamp,
 } from './state-root.js';
 import { readSwitch, setSwitch } from './switches.js';
+import { CLICKUP_SECRET_NAME, namesTicketsCommands, ticketProposalQuestion, withTicketState, type TicketState } from './ticket-proposals.js';
 import { contentScanSkipReason, scanToolResults } from './tool-result-scan.js';
 
 import type { ExecutorKind } from '../engine/executor-config.js';
@@ -222,9 +225,6 @@ export const REFUSAL_CAUSES = Object.freeze({
   'browser-socket-path-too-long': { reason: 'browser-socket-path-too-long', class: 'environment' as FailureClass },
   'browser-initial-url-invalid': { reason: 'browser-initial-url-invalid', class: 'environment' as FailureClass },
 });
-
-/** The text a precheck prints to signal a silent refusal. */
-export const PRECHECK_SILENT_MARKER = '[SILENT]';
 
 const PRECHECK_TIMEOUT_MS = 60_000;
 /** How long a timed-out precheck's group has to exit on SIGTERM before SIGKILL. */
@@ -1131,9 +1131,26 @@ function activeTreeEvidence(tree: BotWorktree, postureSource: WorktreeEvidence['
 /**
  * Send a terminal record's queued notices. A delivery failure is the
  * delivery's own outcome, recorded on its entry, and never the run's.
+ * The delivery object carries quietHours and repeatWindow with its targets,
+ * and the escalation time is read from it here.
  */
-function deliverTerminal(input: RunBotInput, stateRoot: string, identity: string, runId: string | null, escalateAfterMs: number | null = null): void {
+function deliverTerminal(
+  input: RunBotInput,
+  stateRoot: string,
+  identity: string,
+  runId: string | null,
+  delivery: Delivery | null = null,
+  replyTarget: string | null = null,
+): void {
   if (runId === null || !existsSync(recordFile(stateRoot, identity, runId))) return;
+  releaseHeldNotices({
+    stateRoot,
+    identity,
+    checkoutRoot: input.checkoutRoot,
+    env: input.env ?? process.env,
+    ...(input.senders !== undefined ? { senders: input.senders } : {}),
+    ...(input.deliveryPlatform !== undefined ? { platform: input.deliveryPlatform } : {}),
+  });
   try {
     deliverRecord({
       stateRoot,
@@ -1141,7 +1158,9 @@ function deliverTerminal(input: RunBotInput, stateRoot: string, identity: string
       runId,
       env: input.env ?? process.env,
       checkoutRoot: input.checkoutRoot,
-      escalateAfterMs,
+      escalateAfterMs: delivery?.mode === 'targets' ? delivery.escalateAfterMs ?? null : null,
+      delivery,
+      replyTarget,
       ...(input.senders !== undefined ? { senders: input.senders } : {}),
       ...(input.deliveryPlatform !== undefined ? { platform: input.deliveryPlatform } : {}),
     });
@@ -1155,6 +1174,19 @@ function deliverTerminal(input: RunBotInput, stateRoot: string, identity: string
 // ───────────────────────────────────────────────────────────────────
 
 type PrecheckSkip = { cause: 'precheck-failed' | 'precheck-silent'; detail: string };
+
+/** The close facts a watch reading needs, without its stderr or any error text. */
+export interface PrecheckObservation {
+  code: number | null;
+  stdout: string;
+  timedOut: boolean;
+}
+
+/** The two resolved state pins and the close observation a caller may add. */
+export interface PrecheckRunOptions {
+  pins?: { stateRoot: string; identity: string };
+  onObservation?: (observation: PrecheckObservation) => void;
+}
 
 /** Signal a whole process group; one already gone is not an error. */
 function signalGroup(pid: number, signal: NodeJS.Signals): void {
@@ -1203,18 +1235,23 @@ function endRunLeftovers(runId: string, groups: Array<RunChild | null>): void {
  * a short grace, and the check ends only once its output closes. `onGroup` is told
  * the group while the check runs and null once it ends, so a signal to the run ends it too.
  */
-function runPrecheck(
+export function runPrecheck(
   command: string,
   cwd: string,
   env: NodeJS.ProcessEnv,
   timeoutMs: number,
   onGroup: (group: RunChild | null) => void = () => {},
   args: readonly string[] = [],
+  options: PrecheckRunOptions = {},
 ): Promise<PrecheckSkip | null> {
   return new Promise((settle) => {
     // Values reach the script as positional parameters, so a path is never spliced into shell text.
     // A precheck reads the tree with git too, so it sees a changed left-out file.
     const precheckEnv = commonEnv(env);
+    if (options.pins !== undefined) {
+      precheckEnv.SKILLED_BOTS_STATE_ROOT = options.pins.stateRoot;
+      precheckEnv.SKILLED_BOTS_IDENTITY = options.pins.identity;
+    }
     addGitConfig(precheckEnv, 'core.sparseCheckout', 'true');
     const child = spawn('/bin/sh', ['-c', command, 'sh', ...args], { cwd, env: precheckEnv, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
     if (child.pid !== undefined) {
@@ -1246,6 +1283,7 @@ function runPrecheck(
     };
     child.on('error', (error: Error) => finish({ cause: 'precheck-failed', detail: error.message }));
     child.on('close', (code: number | null, signal: NodeJS.Signals | null) => {
+      options.onObservation?.({ code, stdout, timedOut });
       if (timedOut) {
         finish({ cause: 'precheck-failed', detail: `timed out after ${timeoutMs} ms; its process group was ended` });
       } else if (code !== 0) {
@@ -2263,9 +2301,19 @@ export async function runBot(input: RunBotInput): Promise<RunOutcome> {
   // record's notices later, so a signalled run's notices are dropped; the record itself says why the run ended.
   if (watch.caught() !== null) return outcome;
   // The terminal record is on disk before the first send starts.
-  deliverTerminal(input, context.stateRoot, context.identity, outcome.runId, definition?.delivery.mode === 'targets' ? definition.delivery.escalateAfterMs ?? null : null);
+  deliverTerminal(
+    input,
+    context.stateRoot,
+    context.identity,
+    outcome.runId,
+    definition?.delivery ?? null,
+    seed.replyTarget ?? null,
+  );
   return outcome;
 }
+
+/** What the working-place line may add to a resumed prompt when the folder or branch changed. */
+const PLACEMENT_ROOM_CHARS = 1000;
 
 /**
  * The part of a run that follows its seed: the checks before the lease, the
@@ -2739,7 +2787,15 @@ async function runSeeded(
     }
 
     if (definition.precheck !== null) {
-      const skipped = await runPrecheck(definition.precheck, context.checkoutRoot, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, watch.child);
+      const skipped = await runPrecheck(
+        definition.precheck,
+        context.checkoutRoot,
+        env,
+        input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS,
+        watch.child,
+        [],
+        { pins: { stateRoot: context.stateRoot, identity: context.identity } },
+      );
       // A signal ends the precheck's group, so the check's failure is the signal's, not the bot's.
       const signalled = watch.caught();
       if (signalled !== null) return await closeSignalledRun(context.stateRoot, seed, signalled, nonce);
@@ -2823,8 +2879,8 @@ async function runSeeded(
       if (stored.value !== null) cursorEnv[CURSOR_ENV] = stored.value;
     }
 
-    // A resumed run re-sends its parked prompt, which already holds the skill blocks its first
-    // attempt loaded, so no body is read again and the record carries the parked run's skills.
+    // A resumed run keeps the skill blocks its parked prompt holds, so no body is read again
+    // and the record carries the parked run's skills.
     let loadedSkills: LoadedSkill[] = [];
     if (resumeItem === null && definition.skills.length > 0) {
       const pins = resolveSkillPins({ stateRoot: context.stateRoot, identity: context.identity, botId: input.botId, manual: request.kind === 'manual' });
@@ -2868,24 +2924,26 @@ async function runSeeded(
     }
 
     // A bound packet goal reaches a fresh prompt only through its hook, so a goal file with no hook
-    // refuses here instead of silently dropping the goal. A resumed run re-sends its parked prompt
-    // and reads no goal, so it needs no hook.
+    // refuses here instead of silently dropping the goal. A resumed run reads no goal, so it needs no hook.
     if (resumeItem === null && specFolder !== null) {
       const goalHook = checkGoalHook({ skilledTree: context.skilledTree, checkoutRoot: context.checkoutRoot, specFolder });
       if (!goalHook.ok) return await refusalRecord(context.stateRoot, seed, 'goal-hook-missing', goalHook.detail ?? null, null, nonce);
     }
 
-    // Memory reaches only a freshly composed prompt: a resumed run re-sends its parked prompt as it was.
+    // Memory reaches a freshly composed prompt and a resumed one: a resumed run swaps the
+    // blocks its parked prompt holds for the blocks the two files give now.
     const memory: Array<{ path: string; block: string }> = [];
-    if (resumeItem === null && definition.memory) {
+    const memoryFiles: Array<{ path: string; block: string | null }> = [];
+    if (definition.memory) {
       const own = botMemoryFile(context.stateRoot, context.identity, input.botId);
       if (!own.ok) throw new Error(own.reason);
       for (const path of [sharedMemoryFile(context.stateRoot), own.value]) {
         const block = renderMemoryBlock(path, readMemoryFile(path).entries);
+        memoryFiles.push({ path, block });
         if (block !== null) memory.push({ path, block });
       }
     }
-    // The bot's AGENTS.md reaches only a freshly composed prompt, as memory does: a resumed run re-sends its parked prompt.
+    // The bot's AGENTS.md reaches only a freshly composed prompt: a resumed run keeps the text its parked prompt holds.
     let agents: AgentsFile | null = null;
     if (resumeItem === null) {
       const read = readAgentsFile(context.checkoutRoot, input.botId);
@@ -3058,6 +3116,39 @@ async function runSeeded(
     const endsAt = new Date(Date.now() + boundSeconds * 1000).toISOString();
     const boundMinutes = Math.round(boundSeconds / 60);
 
+    // A kind that can name its harness session runs in one of its own, and a resumed run reopens the
+    // session its parked run left, in the same folder, while the harness still holds it. The choice
+    // stands before the prompt is settled, because only a cold resume carries the parked answer.
+    let session: { id: string; phase: SessionPhase } | undefined;
+    if (harnessSessionArgs(kind, runId, 'start') !== null) {
+      const recovering = request.kind === 'queued' ? request.recoveryOf ?? null : null;
+      // A recovery reopens the session of the run it recovers, so the child sees what that run had done.
+      const parkedSession = resumeItem !== null
+        ? parkedHarnessSession(context, resumeItem.runId)
+        : recovering !== null ? recoveredHarnessSession(context, recovering, kind, workDir) : null;
+      const reopen = parkedSession !== null
+        && parkedSession.kind === kind
+        && parkedSession.folder === workDir
+        && harnessSessionHeld(kind, parkedSession.id, env);
+      session = reopen ? { id: parkedSession.id, phase: 'resume' } : { id: sessionIdFor(runId), phase: 'start' };
+    }
+
+    // A resumed run that starts cold carries the last answer of the run that parked, so it does not
+    // redo that run's work, and a run that reopens its session sees that work in the session itself.
+    // The block is dropped whole when the prompt with it would come close to the budget, because the
+    // working-place line placed below can grow, and an answered run is never refused for the block.
+    // An answer that does not read gives no block and no failure.
+    if (resumeItem !== null && prompt !== null && (session === undefined || session.phase === 'start')) {
+      const parked = readRunRecord(context.stateRoot, context.identity, resumeItem.runId);
+      const answer = parked.ok ? readRunAnswer(context.stateRoot, parked.value.record, env) : null;
+      const block = answer === null ? null : buildParkedAnswerBlock(answer);
+      if (block !== null) {
+        const rebuilt = buildResumedPrompt(resumeItem, block);
+        // The same item was built once above, so this fails only where that build already refused.
+        if (rebuilt.ok && rebuilt.value.length <= PROMPT_BUDGET_CHARS - PLACEMENT_ROOM_CHARS) prompt = rebuilt.value;
+      }
+    }
+
     if (prompt !== null) {
       // Only a resumed run has a prompt here, and it is the parked one, so it is checked rather than recomposed.
       const placed = placeWorkingLine(prompt, workingPlace);
@@ -3074,6 +3165,22 @@ async function runSeeded(
 
     // A request that carries a conversation id is the only one whose prompt holds a conversation block, so only it may be cut.
     const conversationRequest = (request.kind === 'queued' || request.kind === 'resume') && (request.conversationId ?? '') !== '';
+
+    // A resumed run swaps the memory blocks of its parked prompt for the blocks the files give
+    // now, after the working-place and run-end lines are placed, which the swap never touches.
+    // When the newer blocks would push the prompt past its budget, the run goes on with the
+    // stored facts and its record says so.
+    let memoryNote: string | null = null;
+    if (prompt !== null && memoryFiles.length > 0) {
+      const swapped = swapMemoryBlocks(prompt, memoryFiles);
+      if (swapped.kept !== null) {
+        memoryNote = swapped.kept;
+      } else if (swapped.prompt !== prompt) {
+        const fitted = checkPromptBudget(swapped.prompt, 'resume', conversationRequest);
+        if (fitted.ok) prompt = fitted.value;
+        else memoryNote = `kept the stored memory facts: the newer facts would push the prompt past ${PROMPT_BUDGET_CHARS} characters`;
+      }
+    }
 
     if (prompt === null) {
       // The goal hook is the one reader of a packet goal, and a folder without one adds nothing.
@@ -3123,23 +3230,8 @@ async function runSeeded(
       treeOriginal = treeCopy.value.treeOriginal;
     }
 
-    // A kind that can name its harness session runs in one of its own, and a resumed run reopens the
-    // session its parked run left, in the same folder, while the harness still holds it. Anything
-    // else starts cold, which is the resumed prompt alone.
-    let session: { id: string; phase: SessionPhase } | undefined;
-    if (harnessSessionArgs(kind, runId, 'start') !== null) {
-      const recovering = request.kind === 'queued' ? request.recoveryOf ?? null : null;
-      // A recovery reopens the session of the run it recovers, so the child sees what that run had done.
-      const parkedSession = resumeItem !== null
-        ? parkedHarnessSession(context, resumeItem.runId)
-        : recovering !== null ? recoveredHarnessSession(context, recovering, kind, workDir) : null;
-      const reopen = parkedSession !== null
-        && parkedSession.kind === kind
-        && parkedSession.folder === workDir
-        && harnessSessionHeld(kind, parkedSession.id, env);
-      session = reopen ? { id: parkedSession.id, phase: 'resume' } : { id: sessionIdFor(runId), phase: 'start' };
-      seed.harnessSession = { kind, id: session.id, resumed: reopen };
-    }
+    // Left after the refusal exits above, so a run refused before this point records no session.
+    if (session !== undefined) seed.harnessSession = { kind, id: session.id, resumed: session.phase === 'resume' };
 
     // The bound folder is fingerprinted before the child starts, so the spec postcheck runs only after a run that changed it.
     const specValidateFolder = definition.specValidate && specFolder !== null ? join(workDir, specFolder) : null;
@@ -3844,10 +3936,13 @@ async function runSeeded(
       if (definition.postcheck !== null && handedOff) {
         observe(seed, 'postcheck', 'skipped', { reason: HANDED_OFF });
       } else if (definition.postcheck !== null) {
+        // A postcheck that runs a bots verb of its own resolves the state root through the same
+        // pins the precheck gets, so the collect reads the state file this run is bound to.
+        const ticketsPostcheck = namesTicketsCommands(null, definition.postcheck);
         const checked = await runPrecheck(definition.postcheck, workDir, env, input.precheckTimeoutMs ?? PRECHECK_TIMEOUT_MS, (group) => {
           watch.child(group);
           if (group !== null) postcheckChild = { ...group, startToken: processStartToken(group.pid) };
-        });
+        }, [], ticketsPostcheck ? { pins: { stateRoot: context.stateRoot, identity: context.identity } } : {});
         const passed = checked === null || checked.cause === 'precheck-silent';
         if (!passed) {
           exit = { reason: POSTCHECK_FAILED, class: 'author', needsYouItemId: null, refusal: null, detail: checked.detail };
@@ -4029,6 +4124,75 @@ async function runSeeded(
       if (skippedProposal !== null) observe(seed, 'remember', 'skipped', { reason: skippedProposal });
       else observe(seed, 'remember', postRunCauses.length > 0 ? 'refused' : 'proposed', postRunCauses.length > 0 ? { cause: postRunCauses[0]?.cause } : {});
     }
+    // A completed run of a bot that collects ticket proposals raises one review item per new
+    // proposal, through the same write path the memory proposal uses, and only when the list id
+    // and the clickup-api secret both exist. Without either the proposals wait in the state file
+    // and the Markdown list carries them. The item writes and the proposal item ids take the
+    // state lock together, so a confirm that lands meanwhile is never overwritten. Each item
+    // gets an id of its own beside the run id, so a proposal raised again after a resolve never
+    // collides with the item that already holds an answer.
+    if (result.kind === 'completed' && !stoppingAfterEvent && namesTicketsCommands(definition.precheck, definition.postcheck)) {
+      const raised = withTicketState(context.stateRoot, context.identity, input.botId, (state): Result<{ next: TicketState | null; value: number }> => {
+        if (state === null || state.listId === null || !known.has(`${VAULT_KEY_PREFIX}${CLICKUP_SECRET_NAME}`)) {
+          return { ok: true, value: { next: null, value: 0 } };
+        }
+        const listId = state.listId;
+        let count = 0;
+        for (const proposal of state.proposals) {
+          if (proposal.status !== 'pending' || proposal.itemId !== null) continue;
+          const question = ticketProposalQuestion(proposal, listId, input.botId);
+          if (question.length > QUESTION_TEXT_MAX) {
+            observe(seed, 'ticket-proposal', 'refused', { reason: 'question-too-long', detail: proposal.id });
+            continue;
+          }
+          const classified = classifyAction(question);
+          if (!classified.ok) {
+            observe(seed, 'ticket-proposal', 'refused', { reason: classified.reason, detail: proposal.id });
+            continue;
+          }
+          const created = new Date();
+          // An item's id is its run id, so a second item of one run needs an id of its own. The
+          // suffix makes every raise distinct, so a proposal raised again after a resolve never
+          // overwrites the item that already holds an answer.
+          const itemId = `${proposal.id}-${randomBytes(3).toString('hex')}`;
+          const item: NeedsYouItem = {
+            id: itemId,
+            runId: itemId,
+            botId: input.botId,
+            identity: context.identity,
+            question,
+            options: ['confirm', 'reject'],
+            createdAt: created.toISOString(),
+            expiresAt: needsYouExpiry(created, context.config.needsYou.expiryDays),
+            evidence: [evidence.runFolder].filter((entry): entry is string => entry !== null),
+            prompt,
+            specFolder,
+            answer: null,
+            resumeRequestId: null,
+            grants: {
+              kind: classified.value,
+              action: clipAction(question),
+              rung: decideApproval({ kind: classified.value }).rung,
+              scope: null,
+              grantedBy: null,
+              grantedAt: null,
+            },
+            kind: 'ticket-proposal',
+            ticketProposalId: proposal.id,
+          };
+          const written = writeNeedsYouItem(context.stateRoot, item);
+          if (written.ok) {
+            proposal.itemId = itemId;
+            count += 1;
+          } else {
+            observe(seed, 'ticket-proposal', 'refused', { reason: written.reason, detail: proposal.id });
+          }
+        }
+        return { ok: true, value: { next: count > 0 ? state : null, value: count } };
+      });
+      if (!raised.ok) observe(seed, 'ticket-proposal', 'refused', { reason: raised.reason });
+      else if (raised.value > 0) writeGenerationStamp(context.stateRoot, context.identity);
+    }
     // The operator's own repository config is shared with the tree, so a key the run changed there
     // is told to the operator, never reverted. The upstream keys of the run's own branch steer
     // nothing the operator pushes or pulls, so they are not told. Only a baseline an opted-in bot
@@ -4185,6 +4349,8 @@ async function runSeeded(
       const told = failureCount > 1 && failureCount < context.config.fatigueThreshold && streakWasTold(context.stateRoot, context.identity, input.botId, context.config.fatigueThreshold);
       seed.failureStreak = told ? failureCount : 1;
     }
+    // A run that kept its stored memory facts says so on its record, in the exit detail no other reason fills.
+    if (memoryNote !== null && (exit.detail === undefined || exit.detail === null)) exit = { ...exit, detail: memoryNote };
     observe(seed, 'terminal', 'stopped', {
       reason: exit.reason,
       duration_ms: outcome.elapsedMs,

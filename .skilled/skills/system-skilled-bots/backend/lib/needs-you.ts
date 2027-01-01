@@ -12,6 +12,7 @@ import { randomBytes } from 'node:crypto';
 import { chmodSync, closeSync, existsSync, linkSync, openSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { writeStateAtomic } from '../engine/atomic-state.js';
 import { ACTION_KIND_FALLBACK, ACTION_MAX, ALL_ACTION_KINDS, classifyAction, clipAction, isUngatedActionKind } from './action-kind.js';
 import { ACTOR_PATTERN } from './actor.js';
@@ -28,6 +29,7 @@ import {
 } from './approval-ladder.js';
 import { CHANNEL_NAMES } from './channel.js';
 import { commandKinds } from './command-kinds.js';
+import { escapeReservedTags } from './memory.js';
 import { asksOf, isMaskedAction, QUESTION_ASKS } from './question-kind.js';
 import { DEFAULT_NEEDS_YOU, IDENTITY_PATTERN } from './repo-config.js';
 import { ANSWER_SOURCE, buildRequest } from './request-record.js';
@@ -75,7 +77,7 @@ export function isAnswerOrigin(value: unknown): value is AnswerOrigin {
  * The review kinds an item may carry. An absent or null kind reads as decision.
  * A failure notice tells the operator a bot's run failed, holds no bot and is answered only by dismissing it.
  */
-export const ITEM_KINDS = ['decision', 'memory-proposal', 'skill-proposal', 'failure-notice', 'fixture-candidate'] as const;
+export const ITEM_KINDS = ['decision', 'memory-proposal', 'skill-proposal', 'failure-notice', 'fixture-candidate', 'ticket-proposal'] as const;
 /** One of the review kinds an item may carry. */
 export type ItemKind = (typeof ITEM_KINDS)[number];
 /** The four types a memory proposal may name, the same four a memory entry carries. */
@@ -215,6 +217,8 @@ export interface NeedsYouItem {
   proposalFact?: string | null;
   /** The bot whose memory file a confirmed proposal appends to. Null or absent on every other kind. */
   proposalBotId?: string | null;
+  /** The ticket proposal a ticket-proposal item reviews. Null or absent on every other kind. */
+  ticketProposalId?: string | null;
   /** How many runs have named this fact, the run that raised the item included. Absent until the first repeat, then 2 or more, so an absent count reads as one. */
   sightings?: number | null;
   /** The last run whose repeat raised the count. Null or absent while no repeat has counted. */
@@ -288,6 +292,7 @@ const ITEM_KEYS = [
   'proposalType',
   'proposalFact',
   'proposalBotId',
+  'ticketProposalId',
   'sightings',
   'lastSightingRunId',
   'lastSightingSource',
@@ -576,12 +581,20 @@ export function validateNeedsYouItem(raw: unknown): Result<NeedsYouItem> {
       return { ok: false, reason: 'item-field-invalid', detail: 'proposalBotId' };
     }
   }
+  if (raw.ticketProposalId !== undefined && raw.ticketProposalId !== null) {
+    if (typeof raw.ticketProposalId !== 'string' || !isSafeSegment(raw.ticketProposalId)) {
+      return { ok: false, reason: 'item-field-invalid', detail: 'ticketProposalId' };
+    }
+  }
   if (raw.kind === 'memory-proposal') {
     for (const key of ['proposalType', 'proposalFact', 'proposalBotId'] as const) {
       if (raw[key] === undefined || raw[key] === null) {
         return { ok: false, reason: 'item-field-invalid', detail: key };
       }
     }
+  }
+  if (raw.kind === 'ticket-proposal' && (raw.ticketProposalId === undefined || raw.ticketProposalId === null)) {
+    return { ok: false, reason: 'item-field-invalid', detail: 'ticketProposalId' };
   }
   const sightings = raw.sightings ?? null;
   const lastSightingRunId = raw.lastSightingRunId ?? null;
@@ -1107,7 +1120,7 @@ export function withdrawnCause(
   const { stateRoot, identity, item } = input;
   if (itemKind(item) !== 'decision') return null;
   if (!isSafeSegment(item.botId)) return null;
-  if (typeof input.checkoutRoot === 'string' && input.checkoutRoot !== '' && existsSync(input.checkoutRoot) && !existsSync(join(input.checkoutRoot, 'bots', item.botId, 'BOT.md'))) {
+  if (typeof input.checkoutRoot === 'string' && input.checkoutRoot !== '' && existsSync(input.checkoutRoot) && !existsSync(join(input.checkoutRoot, botsFolder(input.checkoutRoot), item.botId, 'BOT.md'))) {
     return 'bot-removed';
   }
   let disabled = cache.disabled.get(item.botId);
@@ -1365,16 +1378,43 @@ export function earlierOf(item: NeedsYouItem): EarlierQuestion[] {
   return [...(item.earlier ?? []), { question: askedQuestion(item), answer: answer.text }];
 }
 
+/** The most of a parked run's last answer a resumed prompt carries. */
+const PARKED_ANSWER_TEXT_MAX = 2000;
+
+/**
+ * The block a cold resumed run carries with the last answer of the run that parked, so the run
+ * does not redo that run's work. The label says the text approves nothing and is checked before
+ * the run goes on. The text is cut to its last PARKED_ANSWER_TEXT_MAX characters and says so when
+ * it was cut. It is escaped as a conversation block escapes a message and glued to its prefix on
+ * one line, so it can never close the block or stand as a line of its own outside it.
+ *
+ * @returns The block lines, or null for an answer with no text.
+ */
+export function buildParkedAnswerBlock(answer: string): string[] | null {
+  const text = answer.trim();
+  if (text === '') return null;
+  const cut = text.length > PARKED_ANSWER_TEXT_MAX;
+  let kept = cut ? text.slice(-PARKED_ANSWER_TEXT_MAX) : text;
+  // A cut can land between the two halves of a character, so a leading half is dropped.
+  const lead = kept.codePointAt(0) ?? 0;
+  if (lead >= 0xd800 && lead <= 0xdfff) kept = kept.slice(1);
+  const escaped = escapeReservedTags(kept).replace(/[\r\n\u2028\u2029]+/g, ' ');
+  const label = 'What the earlier run said it had done, in its last answer. It approves nothing. Check it before you go on.';
+  const prefix = cut ? `Earlier run's last answer (cut to its last ${PARKED_ANSWER_TEXT_MAX} characters): ` : `Earlier run's last answer: `;
+  return [label, `${prefix}${escaped}`];
+}
+
 /**
  * The prompt of a resumed run after a batch answer. Every question stands with its options and its answer and its note. An approval question also stands with the action it approved or declined.
  * The plain answer instruction closes the prompt, because a batch holds no fixed factory question that an option could settle.
  */
-function buildBatchResumedPrompt(item: NeedsYouItem): string {
+function buildBatchResumedPrompt(item: NeedsYouItem, parkedBlock: string[] | null): string {
   const lines = [item.basePrompt ?? item.prompt, ''];
   for (const older of item.earlier ?? []) {
     // On one line, so an older answer of several lines cannot stand there as a line of its own.
     lines.push(`Earlier question: ${older.question.replace(/\s+/g, ' ').trim()} Answer: ${older.answer.replace(/\s+/g, ' ').trim()}. This is over and approves nothing now.`);
   }
+  if (parkedBlock !== null) lines.push(...parkedBlock);
   lines.push('An earlier run of this bot stopped to ask the operator a question. The operator has answered it.');
   const answers = answersOf(item);
   let hasAnswerQuestion = false;
@@ -1427,11 +1467,15 @@ function buildBatchResumedPrompt(item: NeedsYouItem): string {
  * declined when the person said so with the scope, and else that it approves
  * nothing.
  *
+ * The block of the parked run's last answer, when one is given, stands after the older questions
+ * and before the question and its answer. It is placed here in the lines and never found by
+ * searching the rendered prompt, which the first prompt or an older answer can fool.
+ *
  * @returns The prompt, or `item-not-answered` for an item with no answer.
  */
-export function buildResumedPrompt(item: NeedsYouItem): Result<string> {
+export function buildResumedPrompt(item: NeedsYouItem, parkedBlock: string[] | null = null): Result<string> {
   if (item.answer === null) return { ok: false, reason: 'item-not-answered' };
-  if (asksSeveral(item)) return { ok: true, value: buildBatchResumedPrompt(item) };
+  if (asksSeveral(item)) return { ok: true, value: buildBatchResumedPrompt(item, parkedBlock) };
   const isApproval = itemAsks(item) === 'approval';
   const question = askedQuestion(item);
   const lines = [item.basePrompt ?? item.prompt, ''];
@@ -1439,6 +1483,7 @@ export function buildResumedPrompt(item: NeedsYouItem): Result<string> {
     // On one line, so an older answer of several lines cannot stand there as a line of its own.
     lines.push(`Earlier question: ${older.question} Answer: ${older.answer.replace(/\s+/g, ' ').trim()}. This is over and approves nothing now.`);
   }
+  if (parkedBlock !== null) lines.push(...parkedBlock);
   lines.push('An earlier run of this bot stopped to ask the operator a question. The operator has answered it.', `Question: ${question}`);
   if (!isApproval && item.options !== null && item.options.length > 0) lines.push(`Options offered: ${item.options.join(' | ')}`);
   lines.push(`Answer: ${item.answer.text}`);

@@ -44,7 +44,7 @@ One rendered line of a reply with each run styled by its meaning.
 
 | State | What changes |
 |---|---|
-| `inline` | Bold underlined heading in Text. Italic words in Text. Code in Code Text on Hover. List mark in Secondary |
+| `inline` | Bold underlined heading in Text. Italic words in Text. Code in Frame Blue. List mark in Frame Blue |
 | `block` | Fenced rust lines in one plain Text look in this frame |
 | `quote, tasks, table and rule` | Quote bar in Secondary. Done task in Done Green. Open task in Faint |
 | `highlighted block` | Fenced rust runs take per-kind colours when reply colouring stands on |
@@ -83,8 +83,8 @@ One rendered line of a reply with each run styled by its meaning.
 
 ### Inline runs
 
-- Inline code stands in Code Text on Hover.
-- A list item opens with `◦` in Secondary and one blank cell.
+- Inline code stands in Frame Blue, with no fill.
+- A list item opens with `◉` in Frame Blue and one blank cell.
 - The marker the reply typed never shows.
 - A quote line opens with `▎` in Secondary and one blank cell.
 - A done task opens with `✓` in Done Green.
@@ -106,7 +106,7 @@ One rendered line of a reply with each run styled by its meaning.
 - Every thought run takes the Thought ink.
 - Every thought run takes the italic weight.
 - Bold thought runs keep the bold weight.
-- The thought list mark is `•` in place of `◦`.
+- The thought list mark is `•` in place of `◉`.
 
 ### Tables and links
 
@@ -120,17 +120,17 @@ One rendered line of a reply with each run styled by its meaning.
 
 ### Looks in colour
 
-- Truecolour and 256 colours: runs take the named inks with Hover behind inline code.
-- 16 colours: runs take the nearest palette colour with no Hover fill.
-- 16 colours: the bullet mark and quote bar take the dim weight.
+- Truecolour and 256 colours: runs take the named inks, and inline code takes Frame Blue with no fill.
+- 16 colours: runs take the nearest palette colour, inline code in blue.
+- 16 colours: the quote bar takes the dim weight.
 
 ### Looks in mono and ASCII
 
 - Mono: no colour draws and bold and italic stay.
 - Mono: keyword runs stay bold while colouring stands on.
 - Mono: comment runs stay italic while colouring stands on.
-- Mono: the bullet mark and quote bar take dim weight.
-- `--ascii`: the bullet mark is `-` and the quote bar is `|`.
+- Mono: the quote bar takes dim weight.
+- `--ascii`: the bullet mark is `o` and the quote bar is `|`.
 - `--ascii`: a done task is `+` and an open task is `.`.
 
 ## Keyboard and mouse
@@ -157,19 +157,20 @@ One rendered line of a reply with each run styled by its meaning.
 
 <!-- component-pages:tokens:start -->
 <details>
-<summary><b>All 16 tokens</b></summary>
+<summary><b>All 17 tokens</b></summary>
 
 | Name | Value | Meaning |
 |---|---|---|
 | `roles.turn_text` | `text` | The words of a turn of the transcript. |
 | `roles.md_bold` | `text, bold` | A reply's bold run. |
 | `roles.md_italic` | `text, italic` | A reply's italic run. |
-| `roles.md_code` | `code` | A reply's inline code run. |
+| `roles.md_code` | `accent` | A reply's inline code run. |
 | `roles.md_heading` | `text, bold, underlined` | A reply's heading line. |
-| `glyphs.list_bullet` | `◦ / -` | The mark that opens an item of a reply's list. |
-| `roles.md_bullet` | `dim, dim at 16 colours and in mono` | The mark that opens an item of a reply's list. |
+| `glyphs.accent_bullet` | `◉ / o` | The mark that opens an item of a reply's list, drawn in the accent. |
+| `roles.md_bullet` | `accent` | The mark that opens an item of a reply's list. |
 | `roles.md_block` | `text` | A line of a fenced block in a reply. |
 | `glyphs.quote_bar` | `▎ / \|` | The bar a block quote's lines start with in a reply. |
+| `roles.hint` | `dim, dim at 16 colours and in mono` | A hint under a list or a prompt. |
 | `glyphs.rule` | `─ / -` | A horizontal rule. |
 | `roles.divider` | `rule, dim at 16 colours and in mono` | The column between two panes. |
 | `glyphs.done` | `✓ / +` | A run that finished. |

@@ -14,7 +14,7 @@
 // uses the real cryptsetup and runs only when BOTS_VAULT_REAL is 1
 // as root on Linux.
 
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import {
   chmodSync,
@@ -25,6 +25,7 @@ import {
   readdirSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -141,7 +142,7 @@ function writeStubs(binDir: string): void {
       `  tail -n +2 "$CTL/docker-not-ready" > "$CTL/docker-not-ready.new"; mv "$CTL/docker-not-ready.new" "$CTL/docker-not-ready"; exit 1`,
       `fi`,
       `mode=""`,
-      `for _a in "$@"; do case "$_a" in up|down|config|inspect) mode="$_a" ;; esac; done`,
+      `for _a in "$@"; do case "$_a" in up|down|config|inspect|exec) mode="$_a" ;; esac; done`,
       `case "$mode" in`,
       `  up)`,
       `    _delay=0; [ -f "$CTL/docker-up-delay" ] && _delay=$(cat "$CTL/docker-up-delay")`,
@@ -149,7 +150,8 @@ function writeStubs(binDir: string): void {
       `    _rc=0; [ -f "$CTL/docker-up-exit" ] && _rc=$(cat "$CTL/docker-up-exit")`,
       `    exit "$_rc" ;;`,
       `  down) exit 0 ;;`,
-      `  config) echo skilled-bots:1.0.0 ;;`,
+      `  exec) cat "$CTL/backup-stdout"; cat "$CTL/backup-stderr" >&2; exit "$(cat "$CTL/backup-exit")" ;;`,
+      `  config) if [ -f "$CTL/compose-config-exit" ]; then exit "$(cat "$CTL/compose-config-exit")"; fi; if [ -f "$CTL/compose-images" ]; then cat "$CTL/compose-images"; else echo skilled-bots:1.1.0; fi ;;`,
       `  inspect) [ ! -f "$CTL/no-image" ]; exit $? ;;`,
       `esac`,
       `exit 0`,
@@ -215,7 +217,13 @@ function writeStubs(binDir: string): void {
     [
       recorder('mount'),
       `for _a in "$@"; do :; done`,
-      `[ -f "$CTL/formatted" ] && [ ! -f "$CTL/mount-fault" ] && chmod 755 "$_a" && : > "$CTL/mounted"`,
+      `if [ -f "$CTL/formatted" ] && [ ! -f "$CTL/mount-fault" ]; then`,
+      `  chmod 755 "$_a"`,
+      `  if [ -d "$CTL/vault-contents" ]; then cp -R "$CTL/vault-contents/." "$_a"/; fi`,
+      `  : > "$CTL/mounted"`,
+      `else`,
+      `  exit 32`,
+      `fi`,
     ].join('\n'),
   );
   stub(binDir, 'umount', [recorder('umount'), `rm -rf "$1"/* && chmod 0 "$1" && rm "$CTL/mounted"`].join('\n'));
@@ -244,6 +252,9 @@ function writeStubs(binDir: string): void {
     ].join('\n'),
   );
 }
+
+/** A made-up age public key of the right shape. */
+const BACKUP_PUBLIC_KEY = `age1${'q'.repeat(58)}`;
 
 interface World {
   root: string;
@@ -325,6 +336,18 @@ function runVault(world: World, args: string[], input: string): RunResult {
     stderr: result.stderr ?? '',
     durationMs: Date.now() - started,
   };
+}
+
+/** Runs the installed door once with one SSH_ORIGINAL_COMMAND value. */
+function runDoorCommand(world: World, command: string): RunResult {
+  const door = join(world.root, 'usr', 'local', 'sbin', 'server-vault-door');
+  const result = spawnSync('/bin/sh', [door], {
+    env: { ...world.env, SERVER_SPACE_TEST_ROOT: world.root, SSH_ORIGINAL_COMMAND: command },
+    encoding: 'utf8',
+    input: '',
+    timeout: 30_000,
+  });
+  return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '', durationMs: 0 };
 }
 
 /** Reads one recorded log file of a stand-in. An absent file reads as empty. */
@@ -720,6 +743,57 @@ describe('server-vault.sh', () => {
     expect(countIn(world, 'docker', 'argv', '<up>')).toBe(0);
   });
 
+  it('checks one image once when two services share it', async () => {
+    const { world, macKey } = await pairedWorld();
+    worlds.push(world);
+    ctl(world, 'compose-images', 'skilled-bots:1.1.0\nskilled-bots:1.1.0\n');
+    const inspectsBefore = countIn(world, 'docker', 'argv', '<inspect>');
+    const run = runVault(world, ['unlock'], macKey);
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout.trim()).toBe('unlocked');
+    expect(countIn(world, 'docker', 'argv', '<inspect>')).toBe(inspectsBefore + 1);
+    expect(countIn(world, 'docker', 'argv', '<skilled-bots:1.1.0>')).toBe(1);
+    expect(logOf(world, 'docker', 'argv')).toContain('<image> <inspect> <skilled-bots:1.1.0>');
+    expect(countIn(world, 'docker', 'argv', '<up>')).toBe(1);
+  });
+
+  it('checks each of two different images once', async () => {
+    const { world, macKey } = await pairedWorld();
+    worlds.push(world);
+    ctl(world, 'compose-images', 'skilled-bots:1.1.0\nskilled-bots-agents:2.0.0\n');
+    const inspectsBefore = countIn(world, 'docker', 'argv', '<inspect>');
+    const run = runVault(world, ['unlock'], macKey);
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout.trim()).toBe('unlocked');
+    expect(countIn(world, 'docker', 'argv', '<inspect>')).toBe(inspectsBefore + 2);
+    expect(countIn(world, 'docker', 'argv', '<skilled-bots:1.1.0>')).toBe(1);
+    expect(countIn(world, 'docker', 'argv', '<skilled-bots-agents:2.0.0>')).toBe(1);
+    expect(countIn(world, 'docker', 'argv', '<up>')).toBe(1);
+  });
+
+  it('refuses to start when the compose image list is empty', async () => {
+    const { world, macKey } = await pairedWorld();
+    worlds.push(world);
+    ctl(world, 'compose-images', '');
+    const upsBefore = countIn(world, 'docker', 'argv', '<up>');
+    const run = runVault(world, ['unlock'], macKey);
+    expect(run.status).toBe(3);
+    expect(run.stderr).toContain('cannot be read');
+    expect(countIn(world, 'docker', 'argv', '<up>')).toBe(upsBefore);
+    expect(run.stdout.trim()).not.toContain('unlocked');
+  });
+
+  it('refuses to start when the compose config fails', async () => {
+    const { world, macKey } = await pairedWorld();
+    worlds.push(world);
+    ctl(world, 'compose-config-exit', '7');
+    const upsBefore = countIn(world, 'docker', 'argv', '<up>');
+    const run = runVault(world, ['unlock'], macKey);
+    expect(run.status).toBe(3);
+    expect(run.stderr).toContain('cannot be read');
+    expect(countIn(world, 'docker', 'argv', '<up>')).toBe(upsBefore);
+  });
+
   it('locks the vault and seals the mount folder', async () => {
     const { world, macKey } = await pairedWorld();
     worlds.push(world);
@@ -847,9 +921,89 @@ describe('server-vault.sh', () => {
     const { world } = await pairedWorld(false);
     worlds.push(world);
     expect(runVault(world, ['status'], '').stdout.trim()).toBe('unlocked');
-    expect(readdirSync(world.mountPoint).sort()).toEqual(['checkout', 'home', 'logs', 'state', 'tmp', 'var-tmp']);
+    expect(readdirSync(world.mountPoint).sort()).toEqual([
+      'agents-home',
+      'agents-logs',
+      'agents-tmp',
+      'agents-var-tmp',
+      'agents-work',
+      'checkout',
+      'home',
+      'logs',
+      'state',
+      'tmp',
+      'var-tmp',
+    ]);
     expect(logOf(world, 'chattr', 'argv').trim().split('\n').pop()).toContain('<+i>');
     expect(logOf(world, 'usermod', 'argv')).toContain('<--shell> </bin/sh>');
+  });
+
+  it('adds the agents folders to a vault that was made before they existed', async () => {
+    const { world, macKey } = await pairedWorld();
+    worlds.push(world);
+    const oldContents = join(world.ctlDir, 'vault-contents');
+    for (const folder of ['checkout', 'state', 'home', 'tmp', 'var-tmp', 'logs']) {
+      mkdirSync(join(oldContents, folder), { recursive: true });
+    }
+    writeFileSync(join(oldContents, 'home', 'old-marker.txt'), 'kept\n');
+    const run = runVault(world, ['unlock'], macKey);
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout.trim()).toBe('unlocked');
+    expect(readdirSync(world.mountPoint).sort()).toEqual([
+      'agents-home',
+      'agents-logs',
+      'agents-tmp',
+      'agents-var-tmp',
+      'agents-work',
+      'checkout',
+      'home',
+      'logs',
+      'state',
+      'tmp',
+      'var-tmp',
+    ]);
+    expect(readFileSync(join(world.mountPoint, 'home', 'old-marker.txt'), 'utf8')).toBe('kept\n');
+  });
+
+  it('repairs the owner and mode of a folder that already stands in the vault', async () => {
+    const { world, macKey } = await pairedWorld();
+    worlds.push(world);
+    const oldContents = join(world.ctlDir, 'vault-contents');
+    for (const folder of ['checkout', 'state', 'home', 'tmp', 'var-tmp', 'logs', 'agents-work']) {
+      mkdirSync(join(oldContents, folder), { recursive: true });
+    }
+    const existing = join(oldContents, 'agents-home');
+    mkdirSync(existing, { recursive: true });
+    chmodSync(existing, 0o500);
+    const target = join(world.mountPoint, 'agents-home');
+    const chownsBefore = countIn(world, 'chown', 'argv', `<${target}>`);
+    const run = runVault(world, ['unlock'], macKey);
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout.trim()).toBe('unlocked');
+    expect(statSync(target).mode & 0o777).toBe(0o700);
+    expect(countIn(world, 'chown', 'argv', `<${target}>`)).toBe(chownsBefore + 1);
+    expect(logOf(world, 'chown', 'argv')).toContain('<10001:10001>');
+  });
+
+  it('refuses a symlink at a vault folder without changing its target', async () => {
+    const { world, macKey } = await pairedWorld();
+    worlds.push(world);
+    const outside = join(world.root, 'outside');
+    mkdirSync(outside, { recursive: true });
+    chmodSync(outside, 0o755);
+    const contents = join(world.ctlDir, 'vault-contents');
+    for (const folder of ['checkout', 'state', 'home', 'tmp', 'var-tmp', 'logs', 'agents-work', 'agents-tmp', 'agents-var-tmp', 'agents-logs']) {
+      mkdirSync(join(contents, folder), { recursive: true });
+    }
+    symlinkSync(outside, join(contents, 'agents-home'));
+    const target = join(world.mountPoint, 'agents-home');
+    const chownsBefore = countIn(world, 'chown', 'argv', `<${target}>`);
+    const run = runVault(world, ['unlock'], macKey);
+    expect(run.status).toBe(4);
+    expect(run.stderr).toContain('cannot be mounted');
+    expect(statSync(outside).mode & 0o777).toBe(0o755);
+    expect(countIn(world, 'chown', 'argv', `<${target}>`)).toBe(chownsBefore);
+    expect(runVault(world, ['status'], '').stdout.trim()).toBe('locked');
   });
 
   it('cleans up after a setup that is stopped or lost its power', async () => {
@@ -966,6 +1120,261 @@ describe('server-vault.sh', () => {
       expect(runVault(world, ['setup', '--size', '1', '--ssh-key', line, '--compose-dir', '/srv/bots'], '').status).toBe(1);
     }
     expect(existsSync(join(world.root, 'var'))).toBe(false);
+  });
+
+  it('answers the space word through the installed server-space', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    writeFileSync(join(world.root, 'etc', 'server-space.conf'), 'SERVER_FREE_GB=1\n');
+    const run = runDoorCommand(world, 'space');
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout.trim()).toMatch(/^(ok|low) server [0-9]+ [0-9]+$/);
+    expect(logOf(world, 'sudo', 'argv')).toContain('server-space');
+    expect(logOf(world, 'sudo', 'argv')).toContain('<check>');
+    expect(logOf(world, 'sudo', 'argv')).toContain('<--short>');
+  });
+
+  it('refuses door words that are not the four whole words', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    const sudoBefore = logOf(world, 'sudo', 'argv');
+    for (const bad of ['space x', 'space;id', 'check', 'backup x', 'backup;id', 'backup --give-role-back', ' backup', 'backup-key', 'BACKUP']) {
+      const refused = runDoorCommand(world, bad);
+      expect(refused.status, bad).toBe(1);
+      expect(refused.stderr).toContain('status');
+      expect(refused.stderr).toContain('unlock');
+      expect(refused.stderr).toContain('space');
+      expect(refused.stderr).toContain('backup');
+      expect(refused.stdout).not.toMatch(/^(ok|low) server /);
+    }
+    expect(logOf(world, 'sudo', 'argv')).toBe(sudoBefore);
+  });
+
+  /** Steers what the bots command in the container answers. */
+  function answerBackup(world: World, body: string, words: string, code = 0): void {
+    writeFileSync(join(world.ctlDir, 'backup-stdout'), body);
+    writeFileSync(join(world.ctlDir, 'backup-stderr'), words);
+    writeFileSync(join(world.ctlDir, 'backup-exit'), String(code));
+  }
+
+  it('sends one backup through the door with its length and checksum behind it', async () => {
+    const { world } = await pairedWorld(false);
+    worlds.push(world);
+    const body = 'made-up encrypted bytes\nwith two lines';
+    const sum = createHash('sha256').update(body).digest('hex');
+    answerBackup(world, body, `a word of docker\nbots: backup streamed, ${body.length} bytes, sha256 ${sum}\n`);
+
+    const early = runDoorCommand(world, 'backup');
+    expect(early.status).toBe(4);
+    expect(early.stderr).toContain('backup-key');
+    expect(early.stdout).toBe('');
+
+    expect(runVault(world, ['backup-key', BACKUP_PUBLIC_KEY], '').stdout).toBe('backup key stored\n');
+    const run = runDoorCommand(world, 'backup');
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout).toBe(`${body}\nbots-backup 1 ${String(body.length).padStart(15, '0')} ${sum}\n`);
+    expect(run.stdout.length - body.length).toBe(96);
+    expect(logOf(world, 'docker', 'argv')).toContain(`<exec> <-T> <bots> <node> </srv/bots/checkout/.skilled/bin/bots.cjs> <host> <backup> <-> <--give-role-back> <--recipient> <${BACKUP_PUBLIC_KEY}>`);
+    expect(readFileSync(join(world.root, 'etc', 'sudoers.d', 'server-vault'), 'utf8')).toContain('/usr/local/sbin/server-vault backup,');
+    expect(readdirSync(join(world.root, 'run', 'server-vault')).filter((name) => name.startsWith('backup.'))).toEqual([]);
+  });
+
+  it('sends no proof for a backup that failed or named no checksum, and its own code for a busy host', async () => {
+    const { world } = await pairedWorld(false);
+    worlds.push(world);
+    expect(runVault(world, ['backup-key', BACKUP_PUBLIC_KEY], '').status).toBe(0);
+    answerBackup(world, 'half', 'bots: backup-stream-broken: made up\n', 4);
+    const failed = runDoorCommand(world, 'backup');
+    expect(failed.status).toBe(4);
+    expect(failed.stdout).toBe('half');
+    expect(failed.stderr).toContain('backup-stream-broken');
+    answerBackup(world, 'whole', 'no checksum here\n');
+    expect(runDoorCommand(world, 'backup')).toMatchObject({ status: 4, stdout: 'whole' });
+    answerBackup(world, '', 'bots: backup-busy: made up\n', 7);
+    expect(runDoorCommand(world, 'backup')).toMatchObject({ status: 5, stdout: '' });
+  });
+
+  it('starts no backup while the vault is locked', async () => {
+    const { world } = await pairedWorld(false);
+    worlds.push(world);
+    expect(runVault(world, ['backup-key', BACKUP_PUBLIC_KEY], '').status).toBe(0);
+    expect(runVault(world, ['lock'], '').status).toBe(0);
+    const dockerBefore = logOf(world, 'docker', 'argv');
+    expect(runDoorCommand(world, 'backup')).toMatchObject({ status: 4, stdout: '' });
+    expect(logOf(world, 'docker', 'argv')).toBe(dockerBefore);
+  });
+
+  it('stores only a public key and never repeats what it refused', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    const conf = join(world.root, 'etc', 'server-vault.conf');
+    const before = readFileSync(conf, 'utf8');
+    const madeUpPrivate = `AGE-SECRET-KEY-1${'X'.repeat(58)}`;
+    for (const bad of [madeUpPrivate, 'age1short', `${BACKUP_PUBLIC_KEY}\nCOMPOSE_DIR=/tmp`, `${BACKUP_PUBLIC_KEY} x`, '']) {
+      const refused = runVault(world, ['backup-key', bad], '');
+      expect(refused.status, bad).toBe(1);
+      expect(refused.stderr).not.toContain('AGE-SECRET-KEY');
+      expect(readFileSync(conf, 'utf8')).toBe(before);
+    }
+    expect(runVault(world, ['backup-key'], '').status).toBe(1);
+    expect(runVault(world, ['backup-key', BACKUP_PUBLIC_KEY], '').status).toBe(0);
+    expect(readFileSync(conf, 'utf8')).toBe(before.replace('BACKUP_KEY=\n', `BACKUP_KEY=${BACKUP_PUBLIC_KEY}\n`));
+  });
+
+  it('takes a long public key and refuses one past the limit', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    expect(runVault(world, ['backup-key', `age1${'q'.repeat(4000)}`], '').status).toBe(0);
+    expect(runVault(world, ['backup-key', `age1${'q'.repeat(4001)}`], '').status).toBe(1);
+  });
+
+  it('uses no repeat count above the 255 that macOS allows', () => {
+    for (const name of ['server-vault.sh', 'mac-unlock.sh', 'mac-backup.sh']) {
+      const code = readFileSync(join(dirname(SCRIPT), name), 'utf8');
+      const counts = [...code.matchAll(/[\])]\{(\d*)(?:,(\d*))?\}/g)].flatMap((match) => [Number(match[1] ?? 0), Number(match[2] ?? 0)]);
+      expect(counts.length, name).toBeGreaterThan(0);
+      expect(Math.max(...counts), name).toBeLessThanOrEqual(255);
+    }
+  });
+
+  it('answers none at the door when server-space is not installed', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    rmSync(join(world.root, 'usr', 'local', 'sbin', 'server-space'), { force: true });
+    const sudoBefore = logOf(world, 'sudo', 'argv');
+    const run = runDoorCommand(world, 'space');
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout.trim()).toBe('none');
+    expect(logOf(world, 'sudo', 'argv')).toBe(sudoBefore);
+  });
+
+  it('update-door renews the programs, door and rule and keeps the key file byte for byte', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    const keysPath = join(world.root, 'var', 'lib', 'bots-unlock', '.ssh', 'authorized_keys');
+    const keysBefore = readFileSync(keysPath, 'utf8');
+    const cryptBefore = logOf(world, 'cryptsetup', 'argv');
+    const dockerBefore = logOf(world, 'docker', 'argv');
+    expect(runVault(world, ['status'], '').stdout.trim()).toBe('locked');
+    const run = runVault(world, ['update-door'], '');
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.stdout).toContain('door updated');
+    expect(readFileSync(keysPath, 'utf8')).toBe(keysBefore);
+    const rule = readFileSync(join(world.root, 'etc', 'sudoers.d', 'server-vault'), 'utf8');
+    expect(rule).toContain('/usr/local/sbin/server-vault status');
+    expect(rule).toContain('/usr/local/sbin/server-vault unlock');
+    expect(rule).toContain('/usr/local/sbin/server-space check --short');
+    const door = readFileSync(join(world.root, 'usr', 'local', 'sbin', 'server-vault-door'), 'utf8');
+    expect(door).toContain('space)');
+    expect(door).toContain('server-space');
+    expect(existsSync(join(world.root, 'usr', 'local', 'sbin', 'server-space'))).toBe(true);
+    expect(existsSync(join(world.root, 'usr', 'local', 'sbin', 'server-vault'))).toBe(true);
+    expect(runVault(world, ['status'], '').stdout.trim()).toBe('locked');
+    expect(logOf(world, 'cryptsetup', 'argv')).toBe(cryptBefore);
+    expect(logOf(world, 'docker', 'argv')).toBe(dockerBefore);
+  });
+
+  it('update-door leaves the old programs whole when the disk is full', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    const sbin = join(world.root, 'usr', 'local', 'sbin');
+    const names = readdirSync(sbin);
+    const before = names.map((name) => readFileSync(join(sbin, name), 'utf8'));
+    const bin = join(world.root, 'fullbin');
+    mkdirSync(bin);
+    writeFileSync(join(bin, 'install'), '#!/bin/sh\nfor last in "$@"; do :; done\nprintf part > "$last"\nexit 1\n');
+    chmodSync(join(bin, 'install'), 0o755);
+    const run = spawnSync(BASH, [SCRIPT, 'update-door'], {
+      env: { ...world.env, PATH: `${bin}:${world.env.PATH ?? ''}` },
+      encoding: 'utf8',
+      input: '',
+      timeout: 30_000,
+    });
+    expect(run.status).not.toBe(0);
+    expect(readdirSync(sbin)).toEqual(names);
+    expect(names.map((name) => readFileSync(join(sbin, name), 'utf8'))).toEqual(before);
+  });
+
+  it('update-door leaves the old programs in place when the new rule cannot take its place', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    const sbin = join(world.root, 'usr', 'local', 'sbin');
+    const door = join(sbin, 'server-vault-door');
+    writeFileSync(door, '#!/bin/sh\necho old door\n');
+    const bin = join(world.root, 'nomove');
+    mkdirSync(bin);
+    writeFileSync(join(bin, 'mv'), '#!/bin/sh\nfor last in "$@"; do :; done\ncase "$last" in */sudoers.d/server-vault) exit 1 ;; esac\nexec /bin/mv "$@"\n');
+    chmodSync(join(bin, 'mv'), 0o755);
+    const run = spawnSync(BASH, [SCRIPT, 'update-door'], {
+      env: { ...world.env, PATH: `${bin}:${world.env.PATH ?? ''}` },
+      encoding: 'utf8',
+      input: '',
+      timeout: 30_000,
+    });
+    expect(run.status).not.toBe(0);
+    expect(readFileSync(door, 'utf8')).toBe('#!/bin/sh\necho old door\n');
+    expect(readdirSync(sbin).filter((name) => name.endsWith('.new'))).toEqual([]);
+  });
+
+  it('update-door refuses without a key of the Mac and changes nothing', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    const keysPath = join(world.root, 'var', 'lib', 'bots-unlock', '.ssh', 'authorized_keys');
+    writeFileSync(keysPath, '');
+    const rulePath = join(world.root, 'etc', 'sudoers.d', 'server-vault');
+    const doorPath = join(world.root, 'usr', 'local', 'sbin', 'server-vault-door');
+    const ruleBefore = readFileSync(rulePath, 'utf8');
+    const doorBefore = readFileSync(doorPath, 'utf8');
+    const run = runVault(world, ['update-door'], '');
+    expect(run.status).toBe(4);
+    expect(run.stderr).toContain('key of the Mac');
+    expect(readFileSync(rulePath, 'utf8')).toBe(ruleBefore);
+    expect(readFileSync(doorPath, 'utf8')).toBe(doorBefore);
+  });
+
+  it('update-door refuses from the installed program and says to run it from the checkout', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    const keysPath = join(world.root, 'var', 'lib', 'bots-unlock', '.ssh', 'authorized_keys');
+    const rulePath = join(world.root, 'etc', 'sudoers.d', 'server-vault');
+    const keysBefore = readFileSync(keysPath, 'utf8');
+    const ruleBefore = readFileSync(rulePath, 'utf8');
+    const installed = join(world.root, 'usr', 'local', 'sbin', 'server-vault');
+    writeFileSync(installed, readFileSync(SCRIPT, 'utf8'));
+    chmodSync(installed, 0o755);
+    const result = spawnSync(BASH, [installed, 'update-door'], {
+      env: world.env,
+      encoding: 'utf8',
+      input: '',
+      timeout: 30_000,
+    });
+    expect(result.status).toBe(4);
+    expect(result.stderr).toContain('from the checkout');
+    expect(readFileSync(keysPath, 'utf8')).toBe(keysBefore);
+    expect(readFileSync(rulePath, 'utf8')).toBe(ruleBefore);
+  });
+
+  it('update-door never fails when server-space.sh does not stand beside it', async () => {
+    const { world } = await pairedWorld();
+    worlds.push(world);
+    rmSync(join(world.root, 'usr', 'local', 'sbin', 'server-space'), { force: true });
+    const keysPath = join(world.root, 'var', 'lib', 'bots-unlock', '.ssh', 'authorized_keys');
+    const keysBefore = readFileSync(keysPath, 'utf8');
+    const onlyDir = join(world.root, 'only');
+    mkdirSync(onlyDir, { recursive: true });
+    const copy = join(onlyDir, 'server-vault.sh');
+    writeFileSync(copy, readFileSync(SCRIPT, 'utf8'));
+    chmodSync(copy, 0o755);
+    const result = spawnSync(BASH, [copy, 'update-door'], {
+      env: world.env,
+      encoding: 'utf8',
+      input: '',
+      timeout: 30_000,
+    });
+    expect(result.status, result.stderr).toBe(0);
+    expect(existsSync(join(world.root, 'usr', 'local', 'sbin', 'server-space'))).toBe(false);
+    expect(readFileSync(join(world.root, 'usr', 'local', 'sbin', 'server-vault-door'), 'utf8')).toContain('space)');
+    expect(readFileSync(keysPath, 'utf8')).toBe(keysBefore);
   });
 });
 

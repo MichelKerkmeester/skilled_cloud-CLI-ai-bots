@@ -43,7 +43,7 @@ fn pick_reaches<T: Copy + Debug + PartialEq, S: Copy>(lines: &[Line<T, S>], shee
 }
 
 /// Every ink line of the sheet, destructured so an ink the sheet gains fails to compile here.
-pub fn every_ink() -> [Line<Colour, Inks>; 30] {
+pub fn every_ink() -> [Line<Colour, Inks>; 29] {
     let Inks {
         text,
         dim,
@@ -68,7 +68,6 @@ pub fn every_ink() -> [Line<Colour, Inks>; 30] {
         band,
         faint,
         failed_dot,
-        hover,
         question_band,
         // Fills no role reads yet: no drawn state moves under them, so the reach sweep cannot see
         // them. The change that paints with one adds its line to the array below.
@@ -90,7 +89,7 @@ pub fn every_ink() -> [Line<Colour, Inks>; 30] {
         del_gutter: _,
         del_word: _,
     } = SHEET.colors;
-    let lines: [Line<Colour, Inks>; 30] = [
+    let lines: [Line<Colour, Inks>; 29] = [
         ("text", text, |inks| &mut inks.text),
         ("dim", dim, |inks| &mut inks.dim),
         ("accent", accent, |inks| &mut inks.accent),
@@ -114,7 +113,6 @@ pub fn every_ink() -> [Line<Colour, Inks>; 30] {
         }),
         ("faint", faint, |inks| &mut inks.faint),
         ("failed_dot", failed_dot, |inks| &mut inks.failed_dot),
-        ("hover", hover, |inks| &mut inks.hover),
         ("button", button, |inks| &mut inks.button),
         ("button_lit", button_lit, |inks| &mut inks.button_lit),
         ("thought", thought, |inks| &mut inks.thought),
@@ -336,7 +334,7 @@ pub fn every_role() -> [Line<Role, Roles>; 67] {
 }
 
 /// Every glyph line of the sheet, destructured so a glyph the sheet gains fails to compile here.
-pub fn every_glyph() -> [Line<Glyph, Glyphs>; 23] {
+pub fn every_glyph() -> [Line<Glyph, Glyphs>; 25] {
     let Glyphs {
         needs_you,
         working,
@@ -360,6 +358,8 @@ pub fn every_glyph() -> [Line<Glyph, Glyphs>; 23] {
         arrow_down,
         ellipsis,
         list_bullet,
+        accent_bullet,
+        queued_arrow,
         quote_bar,
         idle,
         fold_closed,
@@ -368,7 +368,7 @@ pub fn every_glyph() -> [Line<Glyph, Glyphs>; 23] {
         // stand-in. A change that paints with it adds its line back.
         dash: _,
     } = SHEET.glyphs;
-    let lines: [Line<Glyph, Glyphs>; 23] = [
+    let lines: [Line<Glyph, Glyphs>; 25] = [
         ("needs_you", needs_you, |glyphs| &mut glyphs.needs_you),
         ("working", working, |glyphs| &mut glyphs.working),
         ("scheduled", scheduled, |glyphs| &mut glyphs.scheduled),
@@ -390,6 +390,12 @@ pub fn every_glyph() -> [Line<Glyph, Glyphs>; 23] {
         ("arrow_down", arrow_down, |glyphs| &mut glyphs.arrow_down),
         ("ellipsis", ellipsis, |glyphs| &mut glyphs.ellipsis),
         ("list_bullet", list_bullet, |glyphs| &mut glyphs.list_bullet),
+        ("accent_bullet", accent_bullet, |glyphs| {
+            &mut glyphs.accent_bullet
+        }),
+        ("queued_arrow", queued_arrow, |glyphs| {
+            &mut glyphs.queued_arrow
+        }),
         ("quote_bar", quote_bar, |glyphs| &mut glyphs.quote_bar),
         ("idle", idle, |glyphs| &mut glyphs.idle),
         ("fold_closed", fold_closed, |glyphs| &mut glyphs.fold_closed),

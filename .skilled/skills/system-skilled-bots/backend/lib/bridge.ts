@@ -17,6 +17,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { dirname, isAbsolute, join } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { PINNED_OPERATOR_ENV, resolveActor } from './actor.js';
 import { checkApproval, digestOf } from './approval.js';
 import { BOT_ID_PATTERN, definitionPath, parseDefinition, readDefinition } from './definition.js';
@@ -88,7 +89,8 @@ export interface BridgeRunInput {
 
 /** What one poll returned. */
 export type BridgeRunOutcome =
-  | { kind: 'idle' }
+  /** `released` marks a run that was claimed and given back, because this host is on standby. */
+  | { kind: 'idle'; released?: true }
   | { kind: 'ran'; readyId: string; botId: string; runId: string; runOutcome: string; reportPath: string };
 
 /** One notice the loop emits, so a caller or a test can see retries and runs. */
@@ -139,7 +141,7 @@ export interface BridgeClientOptions {
 
 /** The placement marker file beside one bot's BOT.md. */
 export function runOnFile(checkoutRoot: string, botId: string): string {
-  return join(checkoutRoot, 'bots', botId, 'run-on.json');
+  return join(checkoutRoot, botsFolder(checkoutRoot), botId, 'run-on.json');
 }
 
 /**
@@ -267,7 +269,8 @@ async function callJson(input: {
   const timer = setTimeout(() => controller.abort(), input.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS);
   timer.unref?.();
   try {
-    const headers: Record<string, string> = { accept: 'application/json' };
+    // A bridge can work for longer than the service keeps an idle connection, and a reused one is then reset.
+    const headers: Record<string, string> = { accept: 'application/json', connection: 'close' };
     if (input.token !== undefined) headers.authorization = `Bearer ${input.token}`;
     if (input.body !== undefined) headers['content-type'] = 'application/json';
     const response = await input.fetchImpl(`${input.url}${input.path}`, {
@@ -389,10 +392,13 @@ export class BridgeClient {
     return { ok: true, value: { readyId: ready.id } };
   }
 
-  /** Long-poll for one claim this host is allowed to run, or null when the wait ended empty. */
-  async claim(identity: string, waitMs = 0): Promise<Result<ReadyClaimView | null>> {
+  /**
+   * Long-poll for one claim this host is allowed to run, or null when the wait ended empty. With `manualOnly` the
+   * service passes over scheduled runs. A service from before that field ignores it and may still return one.
+   */
+  async claim(identity: string, waitMs = 0, manualOnly = false): Promise<Result<ReadyClaimView | null>> {
     const bounded = Number.isInteger(waitMs) && waitMs >= 0 ? Math.min(waitMs, MAX_LONG_POLL_MS) : 0;
-    const reply = await this.call('POST', '/v1/ready/claim', { identity, waitMs: bounded }, Math.max(this.timeoutMs, bounded + 5_000));
+    const reply = await this.call('POST', '/v1/ready/claim', { identity, waitMs: bounded, ...(manualOnly ? { manualOnly } : {}) }, Math.max(this.timeoutMs, bounded + 5_000));
     if (!reply.ok) return reply;
     if (reply.value.status !== 200) return failureOf(reply.value);
     const raw = reply.value.payload.claim;
@@ -595,7 +601,11 @@ export async function runBridgeOnce(input: BridgeRunInput): Promise<Result<Bridg
     token: auth.value.token,
     ...(input.fetchImpl !== undefined ? { fetchImpl: input.fetchImpl } : {}),
   });
-  const claimed = await client.claim(input.identity, input.waitMs ?? DEFAULT_LONG_POLL_MS);
+  // The service hands out the oldest run first. A standby host has to give each scheduled run back, so one at the front
+  // would come back on every claim and keep the manual runs behind it from starting.
+  const roleBefore = readHostResult(input.stateRoot);
+  const manualOnly = roleBefore.ok && roleBefore.value.role === 'standby';
+  const claimed = await client.claim(input.identity, input.waitMs ?? DEFAULT_LONG_POLL_MS, manualOnly);
   if (!claimed.ok) return claimed;
   if (claimed.value === null) return { ok: true, value: { kind: 'idle' } };
   const claim = claimed.value;
@@ -609,6 +619,15 @@ export async function runBridgeOnce(input: BridgeRunInput): Promise<Result<Bridg
       // The lease term still frees the claim if the release call cannot reach the service.
     }
   };
+  // The runner refuses a scheduled run on a standby host, and that refusal would be reported as the
+  // result of the run. So the run goes back and waits for this host or another one. A manual run is
+  // the operator's own act and runs on a standby host too.
+  const releaseForRole = async (): Promise<Result<BridgeRunOutcome>> => {
+    await releaseClaim();
+    return { ok: true, value: { kind: 'idle', released: true } };
+  };
+  const role = readHostResult(input.stateRoot);
+  if (claim.run.request.kind === 'scheduled' && role.ok && role.value.role === 'standby') return await releaseForRole();
   const placement = readRunOn(input.checkoutRoot, claim.run.botId);
   if (!placement.ok) {
     await releaseClaim();
@@ -697,6 +716,8 @@ export async function runBridgeOnce(input: BridgeRunInput): Promise<Result<Bridg
     stopRenewal();
   }
 
+  // The role can go down between the look above and the look of the runner, which refuses before it starts anything.
+  if (outcome.kind === 'refused' && outcome.cause === 'host-not-active') return await releaseForRole();
   if (outcome.runId === null) {
     return { ok: false, reason: 'bridge-run-unrecorded', detail: `the run ended ${outcome.kind} without a record` };
   }
@@ -766,6 +787,12 @@ export async function runBridge(input: BridgeLoopInput): Promise<Result<{ runs: 
         input.onEvent?.({ type: 'idle' });
       }
       if (once) return { ok: true, value: { runs, stopped: false } };
+      if (result.value.kind === 'idle' && result.value.released === true) {
+        // The run is ready again at once, so without a pause this loop would claim it over and over.
+        if (await sleepAbortable(delay, input.signal)) break;
+        delay = Math.min(delay * 2, max);
+        continue;
+      }
       delay = base;
       continue;
     }

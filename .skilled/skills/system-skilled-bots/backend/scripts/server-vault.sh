@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ───────────────────────────────────────────────────────────────
 # COMPONENT: SERVER VAULT
 # ───────────────────────────────────────────────────────────────
@@ -7,7 +7,8 @@
 # input, goes straight on into cryptsetup and is never written down.
 #
 # Usage: server-vault.sh setup --size <GB> --ssh-key <line> [--compose-dir <dir>] [--time-zone <zone>]
-#        server-vault.sh pair [--ssh-key <line>]|status|unlock|lock|remove-mac-key
+#        server-vault.sh pair [--ssh-key <line>]|status|unlock|lock|remove-mac-key|update-door
+#        server-vault.sh backup-key <age-public-key>|backup
 #
 # Exit Codes:
 #   0 - Done
@@ -15,6 +16,7 @@
 #   2 - A wrong key
 #   3 - The vault is open and the bots did not start
 #   4 - A refusal or a fault that says nothing about the key
+#   5 - No backup, because a bot run stayed busy. Try again in an hour
 
 set -euo pipefail
 umask 077
@@ -36,7 +38,7 @@ readonly RESULT="${RUN_DIR}/pair.result"
 readonly BOTS_ID=10001
 # The image and its layers need room beside the vault.
 readonly SPARE_KB=$((5 * 1024 * 1024))
-readonly FOLDERS="checkout state home tmp var-tmp logs"
+readonly FOLDERS="checkout state home tmp var-tmp logs agents-home agents-work agents-tmp agents-var-tmp agents-logs"
 
 if [[ -n "$ROOT" && "${SERVER_VAULT_MAPPER_REAL:-}" != "1" ]]; then
     MAPPER="${ROOT}/dev/mapper/${NAME}"
@@ -49,16 +51,20 @@ VAULT="/var/lib/server-vault/vault.img"
 PLACE="/srv/bots-vault"
 COMPOSE_DIR=""
 ZONE="UTC"
+BACKUP_KEY=""
+BACKUP_WORDS=""
 KEY=""
 SETUP_OPEN=0
 PIPE_MADE=0
+DOOR_STAGED=0
 
 say() { printf 'server-vault: %s\n' "$1" >&2; }
 refuse() { say "$1"; exit 4; }
 wrong_use() {
     say "$1"
     printf 'Usage: server-vault setup --size <GB> --ssh-key <line> [--compose-dir <dir>] [--time-zone <zone>]\n' >&2
-    printf '       server-vault pair [--ssh-key <line>]|status|unlock|lock|remove-mac-key\n' >&2
+    printf '       server-vault pair [--ssh-key <line>]|status|unlock|lock|remove-mac-key|update-door\n' >&2
+    printf '       server-vault backup-key <age-public-key>|backup\n' >&2
     exit 1
 }
 
@@ -72,14 +78,15 @@ load_conf() {
                 MOUNT_POINT=*) PLACE="${line#*=}" ;;
                 COMPOSE_DIR=*) COMPOSE_DIR="${line#*=}" ;;
                 TIME_ZONE=*) ZONE="${line#*=}" ;;
+                BACKUP_KEY=*) BACKUP_KEY="${line#*=}" ;;
             esac
         done <"$CONF"
     fi
 }
 
 write_conf() {
-    printf 'VAULT_FILE=%s\nMOUNT_POINT=%s\nCOMPOSE_DIR=%s\nTIME_ZONE=%s\n' \
-        "$VAULT" "$PLACE" "$COMPOSE_DIR" "$ZONE" >"${CONF}.new"
+    printf 'VAULT_FILE=%s\nMOUNT_POINT=%s\nCOMPOSE_DIR=%s\nTIME_ZONE=%s\nBACKUP_KEY=%s\n' \
+        "$VAULT" "$PLACE" "$COMPOSE_DIR" "$ZONE" "$BACKUP_KEY" >"${CONF}.new"
     chmod 644 "${CONF}.new"
     mv "${CONF}.new" "$CONF"
 }
@@ -188,11 +195,19 @@ open_file() {
 
 mount_vault() {
     local folder=""
+    local path=""
     mount -o nodev,nosuid "$MAPPER" "${ROOT}${PLACE}" || return 1
     for folder in $FOLDERS; do
-        [[ -d "${ROOT}${PLACE}/${folder}" ]] && continue
-        mkdir "${ROOT}${PLACE}/${folder}" || return 1
-        chown "${BOTS_ID}:${BOTS_ID}" "${ROOT}${PLACE}/${folder}" || return 1
+        path="${ROOT}${PLACE}/${folder}"
+        if [[ ! -d "$path" || -L "$path" ]]; then
+            # A symlink at a vault folder would make the chown and chmod reach outside the vault.
+            if [[ -e "$path" || -L "$path" ]]; then
+                return 1
+            fi
+            mkdir "$path" || return 1
+        fi
+        chown "${BOTS_ID}:${BOTS_ID}" "$path" || return 1
+        chmod 700 "$path" || return 1
     done
 }
 
@@ -212,13 +227,18 @@ wait_for_docker() {
 }
 
 start_bots() {
-    local image="" text=""
+    local image="" images="" text=""
     wait_for_docker || { say "the vault is open, but Docker does not answer"; return 3; }
-    image="$(compose config --images 2>/dev/null)" || { say "the vault is open, but the compose files in ${COMPOSE_DIR} cannot be read"; return 3; }
-    if ! docker image inspect "$image" >/dev/null 2>&1; then
-        say "the vault is open, but the image ${image} is not built yet"
-        return 3
-    fi
+    # Two services share one image, so the config lists the same image once per service.
+    images="$(compose config --images 2>/dev/null | awk 'NF && !seen[$0]++')" || { say "the vault is open, but the compose files in ${COMPOSE_DIR} cannot be read"; return 3; }
+    while IFS= read -r image; do
+        [[ -n "$image" ]] || continue
+        if ! docker image inspect "$image" </dev/null >/dev/null 2>&1; then
+            say "the vault is open, but the image ${image} is not built yet"
+            return 3
+        fi
+    done <<<"$images"
+    [[ -n "$images" ]] || { say "the vault is open, but the compose files in ${COMPOSE_DIR} cannot be read"; return 3; }
     if ! text="$(compose up -d --no-build 2>&1)"; then
         printf '%s\n' "$text" | tail -n 3 >&2
         say "the vault is open, but the bots did not start"
@@ -235,30 +255,56 @@ ssh_key_of() {
 # key file and get a shell. The shell has to be a real one, because sshd
 # starts the one allowed command through it.
 install_door() {
-    local key="$1" self="" rule="${ROOT}/etc/sudoers.d/server-vault"
+    local key="${1:-}" self="" rule="${ROOT}/etc/sudoers.d/server-vault" space_src="" part=""
+    DOOR_STAGED=1
     self="${BASH_SOURCE[0]}"
     mkdir -p "$SBIN" "${ROOT}/etc/sudoers.d"
+    # Each part is made whole beside its place, so a full disk cannot leave half
+    # a program at the door through which the Mac unlocks.
     if [[ ! "$self" -ef "${SBIN}/server-vault" ]]; then
-        install -m 755 "$self" "${SBIN}/server-vault"
+        install -m 755 "$self" "${SBIN}/server-vault.new"
     fi
-    cat >"${SBIN}/server-vault-door" <<'DOOR'
+    # The space check stands beside this script in a checkout, and a server
+    # that was set up before it existed simply has no such file to install.
+    space_src="$(dirname "$self")/server-space.sh"
+    if [[ -f "$space_src" && ! "$space_src" -ef "${SBIN}/server-space" ]]; then
+        install -m 755 "$space_src" "${SBIN}/server-space.new"
+    fi
+    cat >"${SBIN}/server-vault-door.new" <<'DOOR'
 #!/bin/sh
-# The SSH key of the Mac ends here and can say two words.
+# The SSH key of the Mac ends here and can say four words. None takes an argument.
 case "${SSH_ORIGINAL_COMMAND:-}" in
   status) exec sudo -n "${0%-door}" status ;;
   unlock) exec sudo -n "${0%-door}" unlock ;;
+  backup) exec sudo -n "${0%-door}" backup ;;
+  space)
+    space_program="$(dirname "${0%-door}")/server-space"
+    if [ ! -x "$space_program" ]; then
+      echo 'none'
+      exit 0
+    fi
+    exec sudo -n "$space_program" check --short
+    ;;
 esac
-echo 'this key can only say status and unlock' >&2
+echo 'this key can only say status, unlock, space and backup' >&2
 exit 1
 DOOR
-    chmod 755 "${SBIN}/server-vault-door"
+    chmod 755 "${SBIN}/server-vault-door.new"
     id "$DOOR_USER" >/dev/null 2>&1 || useradd --system --no-create-home --home-dir "$DOOR_HOME" --shell /bin/sh "$DOOR_USER"
     usermod --shell /bin/sh --home "$DOOR_HOME" --password '*' "$DOOR_USER"
-    printf '%s ALL=(root) NOPASSWD: /usr/local/sbin/server-vault status, /usr/local/sbin/server-vault unlock\n' "$DOOR_USER" >"${rule}.new"
+    printf '%s ALL=(root) NOPASSWD: /usr/local/sbin/server-vault status, /usr/local/sbin/server-vault unlock, /usr/local/sbin/server-vault backup, /usr/local/sbin/server-space check --short\n' "$DOOR_USER" >"${rule}.new"
     chmod 440 "${rule}.new"
     visudo -c -q -f "${rule}.new" || refuse "sudo does not accept the rule of the door"
+    # The rule goes first and the door last. The new rule also fits the old door,
+    # so a move that fails half way leaves a door that still unlocks.
     mv "${rule}.new" "$rule"
-    write_door_key "$key"
+    for part in server-space server-vault server-vault-door; do
+        if [[ -f "${SBIN}/${part}.new" ]]; then mv "${SBIN}/${part}.new" "${SBIN}/${part}"; fi
+    done
+    # An empty key renews the door only and leaves the key file untouched.
+    if [[ -n "$key" ]]; then
+        write_door_key "$key"
+    fi
 }
 
 write_door_key() {
@@ -502,10 +548,78 @@ do_remove_mac_key() {
     printf 'key of the Mac removed\n'
 }
 
+# Renewing the door must not write the key file, or a running Mac could
+# lose the very key line the renewal is meant to serve.
+do_update_door() {
+    local self="${BASH_SOURCE[0]}"
+    if [[ "$self" -ef "${SBIN}/server-vault" ]]; then
+        refuse "the installed server-vault cannot renew its own door, run update-door from the checkout"
+    fi
+    take_lock
+    if [[ ! -s "$KEYS_FILE" ]] || ! grep -Eq 'ssh-ed25519 [A-Za-z0-9+/=]+' "$KEYS_FILE"; then
+        refuse "no key of the Mac stands in the door key file, run setup or pair first"
+    fi
+    install_door ""
+    printf 'door updated\n'
+}
+
+# macOS allows no repeat count above 255 in a pattern, so the length has its own check.
+is_public_key() { [[ "$1" =~ ^age1[0-9a-z]{58,}$ ]] && (( ${#1} <= 4004 )); }
+
+# Only the public half ever stands here. The refusal does not repeat what was
+# typed, because that may be the private key by mistake.
+do_backup_key() {
+    is_public_key "$1" || wrong_use "backup-key takes a public key, which starts with age1. Keep the private key on the Mac"
+    [[ -f "$CONF" ]] || refuse "there is no vault yet, run setup first"
+    BACKUP_KEY="$1"
+    write_conf
+    printf 'backup key stored\n'
+}
+
+# Sends one encrypted backup to standard output and a last line of 96 signs:
+# a line end, "bots-backup 1", the length in 15 digits and the SHA-256.
+#
+# The proof is a trailer of the same answer and not a second question. The
+# server then keeps nothing between two calls, and a proof can never belong to
+# another backup than the bytes before it. It is written only after the bots
+# command ended well, so a stream that was cut has none. The numbers come from
+# inside the container, so bytes that Docker lost on the way show as well.
+#
+# It takes no lock of this script, because an unlock must never wait for a
+# backup. The bots command itself refuses a second backup beside the first.
+do_backup() {
+    local result=0 line="" bytes="" sum="" pattern='^bots: backup streamed, ([0-9]{1,15}) bytes, sha256 ([0-9a-f]{64})$'
+    [[ "$(state)" == "unlocked" ]] || refuse "the vault is not open, so there is nothing to back up"
+    is_public_key "$BACKUP_KEY" || refuse "no public key for the backup is stored, run sudo server-vault backup-key <age-public-key>"
+    make_run_dir
+    BACKUP_WORDS="$(mktemp "${RUN_DIR}/backup.XXXXXX")" || refuse "the messages of the backup have no place to go"
+    compose exec -T bots node /srv/bots/checkout/.skilled/bin/bots.cjs \
+        host backup - --give-role-back --recipient "$BACKUP_KEY" 2>"$BACKUP_WORDS" || result=$?
+    if (( result == 7 )); then
+        say "a bot run stayed busy, so no backup was made. Try again in an hour"
+        return 5
+    fi
+    while IFS= read -r line || [[ -n "$line" ]]; do
+        if [[ "$line" =~ $pattern ]]; then
+            bytes="${BASH_REMATCH[1]}"
+            sum="${BASH_REMATCH[2]}"
+        fi
+    done <"$BACKUP_WORDS"
+    if (( result != 0 )) || [[ -z "$sum" ]]; then
+        tail -n 3 "$BACKUP_WORDS" >&2
+        refuse "the bots made no backup"
+    fi
+    printf '\nbots-backup 1 %015d %s\n' "$((10#$bytes))" "$sum"
+}
+
 # shellcheck disable=SC2329
 finish() {
     local code=$?
+    if [[ -n "$BACKUP_WORDS" ]]; then rm -f "$BACKUP_WORDS"; fi
     if (( PIPE_MADE == 1 )); then rm -f "$PIPE"; fi
+    if (( DOOR_STAGED == 1 )); then
+        rm -f "${SBIN}/server-space.new" "${SBIN}/server-vault.new" "${SBIN}/server-vault-door.new" "${ROOT}/etc/sudoers.d/server-vault.new"
+    fi
     if (( SETUP_OPEN == 1 )); then undo_setup; fi
     exit "$code"
 }
@@ -516,7 +630,8 @@ main() {
     shift
     case "$verb" in
         setup | pair) ;;
-        status | unlock | lock | remove-mac-key) (( $# == 0 )) || wrong_use "${verb} takes nothing else" ;;
+        backup-key) (( $# == 1 )) || wrong_use "backup-key takes one public key" ;;
+        status | unlock | lock | remove-mac-key | update-door | backup) (( $# == 0 )) || wrong_use "${verb} takes nothing else" ;;
         *) wrong_use "unknown verb ${verb}" ;;
     esac
     if [[ -z "$ROOT" && "$(id -u)" != "0" ]]; then
@@ -531,6 +646,9 @@ main() {
         unlock) do_unlock ;;
         lock) do_lock ;;
         remove-mac-key) do_remove_mac_key ;;
+        update-door) do_update_door ;;
+        backup-key) do_backup_key "$1" ;;
+        backup) do_backup ;;
     esac
 }
 

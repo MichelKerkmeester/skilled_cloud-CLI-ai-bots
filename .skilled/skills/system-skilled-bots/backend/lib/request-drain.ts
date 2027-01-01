@@ -40,6 +40,11 @@
 // A run that handed its task to a vendor moves no chain on, because the next
 // step would work on a checkout without that task's result. The same line names
 // each step that waits for it, with the reason `handed-off`.
+// A bot with a spend window whose waiting requests carry a priority other than
+// normal runs its high requests first when the window cannot cover them all.
+// The reorder fills only the slots that bot already holds, keeps one
+// conversation's requests in send order and reads no spend or run record when
+// no waiting request carries a priority.
 //
 // The queue's identity and state root are resolved under `resolveEnv` when it
 // is given, and passed on to every run, while the runs execute under `env`. A
@@ -60,9 +65,10 @@ import {
   finishRequest,
   listClaimed,
   listInbox,
-  listInboxInSendOrder,
+  listInboxEntriesInSendOrder,
   MALFORMED_REQUEST_REASON,
   notDueYet,
+  orderInboxByPriority,
   requestConversation,
   orphanedClaimDetail,
   PROVIDER_RESET_MAX_MS,
@@ -88,16 +94,23 @@ import { buildRequest } from './request-record.js';
 import { ANSWER_UNREADABLE, COST_CAPPED, GATEWAY_UNAVAILABLE, HANDED_OFF, OUTPUT_CAPPED, POSTCHECK_FAILED, RESULT_EVENT_UNRECORDED, RUNNER_KILLED, setRunWorkflow, STARTED_UNKNOWN, STOPPED_BY_OPERATOR, STUCK_REPEATING_ERROR } from './run-record.js';
 import { settleRunChild, sideFilesNaming } from './run-control.js';
 import { resolveBotContext, runBot as defaultRunBot } from './runner.js';
+import { DEFAULT_WINDOW_HOURS, windowSpendAndGuess } from './spend-window.js';
 import { SEATBELT_NESTED, SEATBELT_UNAVAILABLE } from './seatbelt.js';
-import { definitionPath, readDefinition, resolveIsolation } from './definition.js';
-import { identityStatePaths, isSafeSegment, readHostResult, readWorkflowApproval } from './state-root.js';
+import { definitionPath, delegateOf, readDefinition, resolveIsolation } from './definition.js';
+import { identityStatePaths, isSafeSegment, PINNED_STATE_ROOT_ENV, readHostResult, readWorkflowApproval } from './state-root.js';
+import { kindConfinable } from './posture.js';
+import { BOTS_CLI } from './pull-request.js';
+import { resolveSandboxMode } from '../engine/executor-config.js';
 
 import type { ChainLink, ChainProgress, WorkflowRead } from './chain.js';
 import type { ConversationMessage } from './conversation.js';
+import type { BotDefinition } from './definition.js';
 import type { NeedsYouItem } from './needs-you.js';
 import type { RepoConfig, Result } from './repo-config.js';
 import type { QueuedRequest } from './request-record.js';
+import type { InboxEntry } from './request-queue.js';
 import type { RunBotInput, RunOutcome } from './runner.js';
+import type { SandboxMode } from '../engine/executor-config.js';
 
 // ───────────────────────────────────────────────────────────────────
 // 1. TYPES & CONSTANTS
@@ -433,6 +446,37 @@ interface DispatchPrompt {
 }
 
 /**
+ * Whether a bot's run can start the limited search from inside its sandbox.
+ * A gate-only kind runs a write job only under the macOS seatbelt, whose
+ * profile allows every read, and Pi and OpenCode keep their shell at
+ * workspace-write. Claude Code asks before a shell command, so it stays off,
+ * and so does every kind that applies its own sandbox or has no write mode.
+ * A delegated run starts in the vendor's sandbox, so it stays off too.
+ */
+function botCanSearchOwnChat(definition: BotDefinition): boolean {
+  if (delegateOf(definition) !== null) return false;
+  const kind = definition.runtime.kind;
+  const sandbox = resolveSandboxMode(definition.posture.sandbox as SandboxMode | null);
+  return (kind === 'cli-pi' || kind === 'cli-opencode') && sandbox === 'workspace-write' && kindConfinable(kind, sandbox);
+}
+
+/** Quote one shell word, so a path with spaces or quotes stays one word. */
+function shellQuote(value: string): string {
+  return `'${value.replace(/'/g, `'\\''`)}'`;
+}
+
+/**
+ * The limited search command a cut note names, with the bot id and the
+ * conversation id filled in and every path quoted. Both ids are safe segments,
+ * so neither can add a second command. The search words stay the quoted
+ * placeholder 'words to find', because a placeholder in angle brackets would
+ * read as a shell redirect.
+ */
+export function searchCommandFor(botId: string, conversationId: string, stateRoot: string, checkoutRoot: string): string {
+  return `${PINNED_STATE_ROOT_ENV}=${shellQuote(stateRoot)} ${shellQuote(process.execPath)} ${shellQuote(BOTS_CLI)} chat ${botId} --search 'words to find' --conversation ${conversationId} --repo ${shellQuote(checkoutRoot)}`;
+}
+
+/**
  * The prompt a queued chat request runs on, rendered from its conversation
  * file at this moment rather than when the message arrived, so a message
  * that waited behind another run sees that run's reply. The request names its
@@ -440,11 +484,12 @@ interface DispatchPrompt {
  * field is added. When the file no longer holds the message, because a reset
  * or a delete removed it, the run keeps the block stored at send time and
  * appends no reply, so a cleared conversation never regains a line. A
- * resumed run keeps its parked prompt, and appends its reply only while the
- * chat message its parked run answered is still in the conversation, read
- * from the item. A request from no conversation runs on its own prompt.
+ * resumed run keeps its parked prompt here, and the runner later swaps only
+ * the memory blocks in it. It appends its reply only while the chat message
+ * its parked run answered is still in the conversation, read from the item.
+ * A request from no conversation runs on its own prompt.
  */
-function promptAtDispatch(stateRoot: string, identity: string, request: QueuedRequest): DispatchPrompt {
+function promptAtDispatch(stateRoot: string, identity: string, request: QueuedRequest, checkoutRoot: string): DispatchPrompt {
   const conversationId = request.conversationId ?? null;
   if (conversationId !== null && request.kind === 'resume') {
     const item = readNeedsYouItem(stateRoot, identity, request.idempotencyKey);
@@ -460,7 +505,16 @@ function promptAtDispatch(stateRoot: string, identity: string, request: QueuedRe
   const path = conversationFile(stateRoot, identity, conversationId);
   const messages = path.ok ? readConversationAtDispatch(path.value) : null;
   const messageId = request.idempotencyKey.slice(CHAT_KEY_PREFIX.length);
-  const block = messages === null ? null : renderDispatchBlock(conversationId, messages, messageId);
+  // The definition is read only when the bound cut lines, the one case the note can name a
+  // command, and only once for this request. The conversation id already passed conversationFile,
+  // so both ids in the command are safe segments.
+  const searchCommand = () => {
+    if (!isSafeSegment(request.workflowId)) return null;
+    const definition = readDefinition(definitionPath(checkoutRoot, request.workflowId));
+    if (!definition.ok || !botCanSearchOwnChat(definition.value)) return null;
+    return searchCommandFor(request.workflowId, conversationId, stateRoot, checkoutRoot);
+  };
+  const block = messages === null ? null : renderDispatchBlock(conversationId, messages, messageId, searchCommand);
   return block === null ? { prompt: request.prompt, replyAllowed: false, messageId } : { prompt: block, replyAllowed: true, messageId };
 }
 
@@ -743,6 +797,49 @@ export function stepsAfterHandOff(context: ChainContext, request: QueuedRequest)
 // ───────────────────────────────────────────────────────────────────
 
 /**
+ * The bots whose waiting requests may run out of send order: each one holds a spend window, at
+ * least one waiting request marked `high` or `low`, and a window too short for the guessed cost
+ * of all that waits. A pass with no request marked `high` or `low` reads no definition, no spend
+ * state and no run record. A spend read that refuses refuses the whole scan, so the drain keeps
+ * the send order rather than guessing from a broken read.
+ *
+ * @param entries - The inbox entries in send order, from `listInboxEntriesInSendOrder`.
+ * @param roots - The checkout, state root and identity the definitions and the window are read from.
+ * @param clock - The single instant the window and the count are read against.
+ * @returns The eligible bot ids, or the refusal of the spend read that stopped the scan.
+ */
+export function priorityOrderBotIds(
+  entries: readonly InboxEntry[],
+  roots: { checkoutRoot: string; stateRoot: string; identity: string },
+  clock: Date,
+): Result<Set<string>> {
+  const marked = new Set<string>();
+  for (const entry of entries) {
+    if (entry.workflowId !== null && (entry.priority === 'high' || entry.priority === 'low')) marked.add(entry.workflowId);
+  }
+  const eligible = new Set<string>();
+  if (marked.size === 0) return { ok: true, value: eligible };
+  const waiting = new Map<string, number>();
+  for (const entry of entries) {
+    if (entry.workflowId !== null && marked.has(entry.workflowId)) waiting.set(entry.workflowId, (waiting.get(entry.workflowId) ?? 0) + 1);
+  }
+  for (const botId of marked) {
+    if (!isSafeSegment(botId)) continue;
+    const definition = readDefinition(definitionPath(roots.checkoutRoot, botId));
+    if (!definition.ok) continue;
+    const cap = definition.value.budget.maxWindowCostUsd;
+    if (cap === undefined) continue;
+    const windowHours = definition.value.budget.windowHours ?? DEFAULT_WINDOW_HOURS;
+    const spend = windowSpendAndGuess({ stateRoot: roots.stateRoot, identity: roots.identity, botId, windowHours, now: clock });
+    if (!spend.ok) return spend;
+    const remaining = cap - spend.value.spentUsd;
+    const guessed = spend.value.highestRunCostUsd === null ? Number.POSITIVE_INFINITY : spend.value.highestRunCostUsd * (waiting.get(botId) ?? 0);
+    if (remaining < guessed) eligible.add(botId);
+  }
+  return { ok: true, value: eligible };
+}
+
+/**
  * Drain the watched folder of one checkout once.
  *
  * @returns The per-request lines, or a refusal when the checkout has no
@@ -846,7 +943,12 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
   }
   // Requests run in the order they were queued, so a chat's lines are answered in the order they were sent. Each entry's
   // conversation is read with the listing, so an entry another drain claims mid-pass still names the conversation it holds.
-  const listed = listInboxInSendOrder(folders, messagePosition(stateRoot, identity));
+  const entries = listInboxEntriesInSendOrder(folders, messagePosition(stateRoot, identity));
+  // A bot with a spend window runs its important waiting requests first when the window cannot cover them all.
+  let listed = entries.map((entry) => entry.name);
+  const clock = now();
+  const scan = priorityOrderBotIds(entries, { checkoutRoot: input.checkoutRoot, stateRoot, identity }, clock);
+  if (scan.ok && scan.value.size > 0) listed = orderInboxByPriority(entries, scan.value, clock);
   const conversations = new Map(listed.map((name) => [name, requestConversation(folders.inbox, name)]));
   // The entries this pass found too early, with the later ones of their conversations, in the order of the listing.
   let early: string[] = [];
@@ -857,6 +959,11 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
     const stopping = processStopping();
     if (stopping !== null) return { ok: false, reason: 'drain-stopped', detail: `${PROCESS_STOPPING}: ${stopping}` };
     if (wanted !== null && !wanted.has(name.replace(/\.json$/, ''))) return null;
+    // A backup can lower the role in the middle of a pass. A request claimed after that is only refused, so it stays in the inbox.
+    const role = readHostResult(stateRoot);
+    if (role.ok && role.value.role === 'standby') {
+      return { ok: false, reason: 'host-not-active', detail: "this host's role became standby during the pass; the requests that are left wait for bots host role active" };
+    }
     const conversationId = conversations.get(name) ?? null;
     if (conversationId !== null && held.has(conversationId)) return null;
     // A request that waits for its not-before time stays where it is, and reports no line.
@@ -891,7 +998,7 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
       return null;
     }
 
-    const dispatch = promptAtDispatch(stateRoot, identity, request);
+    const dispatch = promptAtDispatch(stateRoot, identity, request, input.checkoutRoot);
     let outcome: RunOutcome | null;
     try {
       outcome = await run({
@@ -940,7 +1047,8 @@ export async function drainQueue(input: DrainInput): Promise<Result<DrainReport>
       case 'stop': {
         // A chat request is never put back, because a second dispatch would answer the conversation twice.
         // A run refused because its process was told to end never started, so even a chat request goes back.
-        const neverStarted = outcome?.kind === 'refused' && outcome.cause === PROCESS_STOPPING;
+        // The runner refuses a standby host before it takes the lease or starts anything, so that one goes back too.
+        const neverStarted = outcome?.kind === 'refused' && (outcome.cause === PROCESS_STOPPING || outcome.cause === 'host-not-active');
         if (request.source === CHAT_SOURCE && !neverStarted) {
           const quarantine: Route = { kind: 'quarantine', reason: lastCause(outcome), detail: null };
           const moved = quarantineRequest(folders, name, request.id, quarantine.reason, quarantine.detail, now());

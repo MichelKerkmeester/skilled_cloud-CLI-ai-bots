@@ -26,6 +26,8 @@ const { pathToFileURL } = require('node:url');
 
 const RUNTIME = path.resolve(__dirname, '..', 'skills', 'system-skilled-bots', 'backend');
 const DEFAULT_SKILLED_TREE = path.resolve(__dirname, '..', '..');
+// Loaded at the first call, because help and setup also answer in a tree with an incomplete runtime.
+const botsFolder = (checkoutRoot) => require(path.join(RUNTIME, 'lib', 'bots-folder.cjs')).botsFolder(checkoutRoot);
 
 // The channel names come from the one list the runtime's channel module exports. These refusals run
 // before the runtime loads, so the list is read from that module's source text instead of imported,
@@ -116,7 +118,7 @@ const USAGE = [
   '                 --with adds other reads to it from the same process, where show and chat',
   '                 need the bot that --bot names',
   '  enqueue <id> --source <name> (--event-id <id> | --key <key>)',
-  '                 [--prompt <text>] [--origin <text>] [--fired-slot <slot>] [--json]',
+  '                 [--prompt <text>] [--origin <text>] [--fired-slot <slot>] [--priority <level>] [--json]',
   '                 queue one run request; an event sent twice is a duplicate',
   '  enqueue --git-commit <sha> [--json]',
   '                 queue one request per bot with a git-hook trigger, when',
@@ -170,6 +172,11 @@ const USAGE = [
   '                 pack this state root and encrypt it to <file> for an age public',
   '                 key; --public-key is the same flag; refuses while this host is',
   '                 active, a lease is held or a listener runs',
+  '  host backup <file>|- --give-role-back --recipient <age-public-key> [--json]',
+  '                 back up a running host under bots host serve: hold its jobs, lower the',
+  '                 role, wait at most 10 minutes for a busy run, pack and give the role back;',
+  '                 a host that was on standby stays so; - sends the encrypted bytes to stdout',
+  '                 and each message to stderr; exits 7 when the host stayed busy',
   '  host restore <file> --private-key <key-file> [--json]',
   '                 unpack a backup into an empty state root, leave this host on',
   '                 standby and print what to set again; --identity is the same flag',
@@ -242,9 +249,10 @@ const USAGE = [
   '                 give one conversation the title its list shows; without one a',
   '                 conversation is called by its first message. A reset, a delete or',
   '                 a prune drops the title with the conversation',
-  '  chat <id> --search <text> [--json]',
+  '  chat <id> --search <text> [--conversation <name>] [--json]',
   '                 print every stored message of the bot\'s conversations that holds',
-  '                 the text, literal and ignoring case, newest first',
+  '                 the text, literal and ignoring case, newest first. With --conversation',
+  '                 the search covers that one conversation only',
   '  chat <id> (--reset | --delete) [--conversation <name>]',
   '                 remove one conversation\'s file; memory is never touched',
   '  chat <id> --prune --older-than <days>',
@@ -315,6 +323,10 @@ const USAGE = [
   '                 or linear; --port defaults to 47800 and --secret names the vault secret',
   '                 that signs each event, <provider>-webhook by default',
   '                 --team, for clickup only, polls that team on the slots of each bot\'s poll start',
+  '  intake preview clickup --team <id>',
+  '                 print the kept and skipped decisions of the next ClickUp poll pass for that',
+  '                 team, with the same fetch and the same rules a pass uses, and write nothing:',
+  '                 no inbox request, no cursor and no catch-up report',
   '  gateway serve',
   '                 run the credential gateway on 127.0.0.1 until stopped: it holds the',
   '                 anthropic-api-key and openai-api-key vault secrets, and a bot with',
@@ -351,6 +363,21 @@ const USAGE = [
   '  routines [--json]',
   '                 every bot with a routine block: its start, what it does, its',
   '                 outcome, the switch it reads as and its failure streak',
+  '  watch check <rule file>',
+  '                 read one JSON number and advance one watch rule; a quiet check',
+  '                 prints [SILENT], and a firing check prints its rule id and number',
+  '  tickets folder <bot> <folder> [--list <list-id>]',
+  '                 save the notes folder and the ClickUp list id of a bot in its state file',
+  '  tickets check <bot>',
+  '                 mark new or changed notes pending; a quiet check prints [SILENT]',
+  '  tickets read <bot>',
+  '                 print the pending notes as untrusted blocks with secrets redacted, read-only',
+  '  tickets collect <bot> <file>',
+  '                 judge a proposal list against the pending notes and move them to seen',
+  '  tickets list <bot>',
+  '                 print every proposal as a Markdown list, read-only',
+  '  tickets resolve <bot> <proposal-id> (--created <task-id> | --not-created)',
+  '                 settle one uncertain ClickUp call after the operator checked it',
   '  runs [--json]',
   '                 every run record newest first: when it was dispatched, the',
   '                 repository, bot, run, exit, duration and cost, read-only',
@@ -363,6 +390,32 @@ const USAGE = [
   '  workflow approve <workflow-id> [--json]',
   '                 approve one workflow file by its sha256 under the state root, so the',
   '                 drain follows its chain until the file changes; refused inside a bot run',
+  '  cloud setup [--server <user@host>] [--key <file>] [--check]',
+  '                 store the server connection, then check the settings, the',
+  '                 connection, the vault, the container and both logins.',
+  '                 --check changes nothing and only reports each step',
+  '  cloud start [--name <job>] [--file <path>]',
+  '                 start one job on the server. The task comes from stdin',
+  '                 or the file, and only the current commit goes along',
+  '  cloud list [--json]',
+  '                 one row per job on the server with its state and start time',
+  '  cloud show <job>',
+  '                 one job with its state, commits, uncommitted files and log',
+  '  cloud tell <job> [--file <path>]',
+  '                 send a follow-up message from stdin or the file to a job',
+  '                 that is not working. A working job refuses and names open',
+  '  cloud open <job>',
+  '                 put the job session on this terminal. Needs a terminal',
+  '  cloud stop <job>',
+  '                 stop the job session on the server',
+  '  cloud fetch <job>',
+  '                 bring the job commits to refs/cloud/<job> on this Mac and',
+  '                 name each fetched file that can act here before it lands',
+  '  cloud remove <job> [--yes]',
+  '                 remove the job copy on the server. Work this Mac does not',
+  '                 have yet is named first and needs a typed yes or --yes',
+  '  cloud app on|off|status',
+  '                 switch the Claude app server on the server copy named app',
   '  ui [--ascii] [--bell] [--bell-failed] [--no-mouse] [--no-motion] [--theme <system|dark|mono>]',
   '     [--nerd-font] [--terminal <ghostty|wezterm|kitty|terminal|here>]',
   '                 open the terminal screen; the binary is built from .skilled/skills/system-skilled-bots/app',
@@ -379,12 +432,12 @@ const USAGE = [
   '                 --no-motion draws no animation, as BOTS_NO_MOTION=1 does',
   '                 --theme opens in that theme, system by default; NO_COLOR still wins',
   '                 the screen draws in the current terminal, whatever it is, and --terminal here does the same;',
-  '                 --nerd-font draws the icons there when its font is a Nerd Font',
+  '                 --nerd-font is kept for a Nerd Font; no screen draws its icons today',
   '                 --terminal ghostty, wezterm, kitty or terminal opens a new window of that terminal on macOS',
   '                 in JetBrainsMono Nerd Font with its icons; over SSH, in tmux or screen, without a TTY',
   '                 and off macOS it draws in the current terminal instead',
   '',
-  'exit codes: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 chat message saved and waiting for a free bot, 70 internal error',
+  'exit codes: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 chat message saved and waiting for a free bot, 7 host too busy for a backup, 70 internal error',
   'under --json a usage error prints one {"ok":false,"refusal":"usage"} object on stdout and no prose',
   '',
   'approvals: a bot asks before an action in this order, and the first answer wins:',
@@ -449,7 +502,7 @@ const VERB_ALIASES = Object.freeze([
 
 const COMMON_OPTIONS = ['repo', 'skilled-tree'];
 // Options that are switches and take no value.
-const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'version', 'follow', 'jsonl', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run', 'once', 'take-back', 'follow-up']);
+const FLAG_OPTIONS = new Set(['scheduled', 'rebuild', 'json', 'all', 'ready', 'full-access', 'ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'download', 'version', 'follow', 'jsonl', 'list', 'transcript', 'check', 'remove', 'reset', 'delete', 'prune', 'nerd-font', 'answered', 'metered', 'history', 'acceptance', 'yes', 'dry-run', 'once', 'take-back', 'follow-up', 'give-role-back', 'not-created']);
 const SCHEDULE_ACTIONS = ['install', 'uninstall', 'preview'];
 // The form of a run id on the command line, the safe segment the runtime's state-root module accepts.
 const RUN_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -478,7 +531,13 @@ const FIXTURE_SPEC = { ids: 2, options: ['repeats', 'json'] };
 // The bridge is an operator-only verb like fixture, so its parse entry sits beside the table too.
 const BRIDGE_SPEC = { ids: 3, options: ['json', 'once'] };
 const BRIDGE_ACTIONS = ['register', 'run'];
-const ENQUEUE_OPTIONS = ['source', 'event-id', 'key', 'prompt', 'origin', 'fired-slot', 'git-commit', 'git-rewrite'];
+// The cloud verb is operator-only like fixture and bridge, so its parse entry sits beside the table
+// too. The verb table stays the set the route drift check reads, and its sub verbs check their own
+// options inside the parser.
+const CLOUD_SPEC = { ids: 2, options: ['server', 'key', 'check', 'name', 'file', 'json', 'yes'] };
+const CLOUD_ACTIONS = ['setup', 'start', 'list', 'show', 'tell', 'open', 'stop', 'fetch', 'remove', 'app'];
+const CLOUD_APP_ACTIONS = ['on', 'off', 'status'];
+const ENQUEUE_OPTIONS = ['source', 'event-id', 'key', 'prompt', 'origin', 'fired-slot', 'git-commit', 'git-rewrite', 'priority'];
 // The rewrite kinds git passes its post-rewrite hook.
 const GIT_REWRITE_KINDS = ['amend', 'rebase'];
 // One line of the pairs git writes to post-rewrite: the old SHA, the new SHA and, after a rebase, extra data.
@@ -546,12 +605,14 @@ const VERB_SPECS = {
   'git-credential': { ids: 1, options: ['run-id'] },
   skill: { ids: 2, options: ['name'] },
   schedule: { ids: 2, options: ['full-access', 'metered', 'port', 'team', 'tunnel', 'json'] },
-  host: { ids: 2, options: ['dry-run', 'json', 'check', 'recipient', 'public-key', 'private-key', 'identity'] },
+  host: { ids: 2, options: ['dry-run', 'json', 'check', 'recipient', 'public-key', 'private-key', 'identity', 'give-role-back'] },
   status: { ids: 0, options: STATUS_OPTIONS },
   activity: { ids: 0, options: ['json', 'explain'] },
   stop: { ids: 1, options: ['json'] },
   steer: { ids: 1, options: ['message', 'run-id', 'follow-up', 'conversation', 'json'] },
   routines: { ids: 0, options: ['json'] },
+  watch: { ids: 2, options: [] },
+  tickets: { ids: 3, options: ['list', 'created', 'not-created'] },
   runs: { ids: 2, options: ['json', 'all'] },
   workflow: { ids: 1, options: ['json'] },
   ui: { ids: 0, options: ['ascii', 'bell', 'bell-failed', 'mouse', 'no-mouse', 'no-motion', 'theme', 'download', 'version', 'nerd-font', 'terminal'] },
@@ -561,7 +622,7 @@ const VERB_SPECS = {
 };
 // Verbs whose id is a bot, so identity and the state root come from that bot's installed job first.
 const ON_ONE_BOT = new Set(['run', 'enable', 'disable', 'pause', 'resume', 'stop', 'steer']);
-const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'hold', 'shown', 'answers', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', 'repeats', 'run', 'after', 'recipient', 'public-key', 'private-key', 'identity', ...FLAG_OPTIONS]);
+const KNOWN_OPTIONS = new Set([...COMMON_OPTIONS, ...ENQUEUE_OPTIONS, ...STATUS_OPTIONS, 'schedule-index', 'as', 'scope', 'expires', 'target', 'hold', 'shown', 'answers', 'bot', 'type', 'forget', 'role', 'secret', 'port', 'team', 'store', 'name', 'message', 'conversation', 'search', 'rename', 'older-than', 'tunnel', 'hostname', 'with', 'theme', 'terminal', 'explain', 'state', 'run-id', 'repeats', 'run', 'after', 'recipient', 'public-key', 'private-key', 'identity', 'server', 'file', 'created', 'not-created', ...FLAG_OPTIONS]);
 // The marker a bot schedule's job file sets, the renderer's SCHEDULED_FIRE_ENV. A schedule index
 // moves the schedule's slot accounting, so only the installed job may pass one.
 const SCHEDULED_FIRE_ENV = 'SKILLED_BOTS_SCHEDULED_FIRE';
@@ -587,7 +648,7 @@ const GIT_CREDENTIAL_ACTIONS = ['get', 'store', 'erase'];
 // Every verb whose every form writes, which a bot child may not run. A verb with a read form gets
 // its own check beside the remember and secret ones, and a new verb joins this list unless it is a
 // pure read.
-const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'fixture', 'run', 'disable', 'pause', 'resume', 'stop', 'steer', 'enqueue', 'drain', 'schedule', 'intake', 'gateway', 'host', 'bridge']);
+const CHILD_REFUSED_VERBS = new Set(['answer', 'enable', 'skill', 'fixture', 'run', 'disable', 'pause', 'resume', 'stop', 'steer', 'enqueue', 'drain', 'schedule', 'intake', 'gateway', 'host', 'bridge', 'cloud', 'watch']);
 // Free text a person types: a prompt such as "- fix the lint warnings" may start with a dash, and
 // a chat message and a conversation title such as "-draft notes" are free text too. A value that is
 // itself one of this CLI's flags still means the value was left out.
@@ -847,6 +908,7 @@ function checkEnqueue(options, ids) {
   if (options['event-id'] === undefined && options.key === undefined) return 'enqueue needs --event-id or --key';
   // The key would win silently, so the event id the operator named would not be the dedupe id.
   if (options['event-id'] !== undefined && options.key !== undefined) return 'enqueue takes --event-id or --key, not both';
+  if (options.priority !== undefined && !['high', 'normal', 'low'].includes(options.priority)) return '--priority takes high, normal or low';
   return null;
 }
 
@@ -872,7 +934,6 @@ function checkChat(ids, options) {
   if (options.rename !== undefined && options.rename.trim() === '') return 'chat --rename needs a title';
   if (options.search !== undefined) {
     if (options.search.trim() === '') return 'chat --search needs some text';
-    if (options.conversation !== undefined) return 'chat --search takes no --conversation';
   }
   // A list names no conversation and sends nothing, so the options that would do either are refused
   // rather than quietly ignored.
@@ -1046,6 +1107,7 @@ function parseHost(verb, ids, options) {
   if (!['status', 'role', 'redeploy', 'backup', 'restore', 'serve', 'trees'].includes(sub)) return { error: `unknown host verb: ${sub}` };
   const keyOptions = ['recipient', 'public-key', 'private-key', 'identity'].filter((name) => options[name] !== undefined);
   if (options.check === true && sub !== 'serve') return { error: `host ${sub} takes no --check` };
+  if (options['give-role-back'] === true && sub !== 'backup') return { error: `host ${sub} takes no --give-role-back` };
   if (sub === 'status') {
     if (rest.length > 0) return { error: `unexpected argument: ${rest[0]}` };
     if (options['dry-run'] === true) return { error: 'host status takes no --dry-run' };
@@ -1086,6 +1148,7 @@ function parseHost(verb, ids, options) {
       if (options.recipient === undefined && options['public-key'] === undefined) return { error: 'host backup needs --recipient <age-public-key>' };
       const foreign = ['private-key', 'identity'].find((name) => options[name] !== undefined);
       if (foreign !== undefined) return { error: `host backup takes no --${foreign}` };
+      if (rest[0] === '-' && options['give-role-back'] !== true) return { error: 'host backup writes to standard output only with --give-role-back' };
     } else {
       if (options['private-key'] !== undefined && options.identity !== undefined) return { error: 'host restore takes --private-key or --identity, not both' };
       if (options['private-key'] === undefined && options.identity === undefined) return { error: 'host restore needs --private-key <key-file>' };
@@ -1131,13 +1194,16 @@ function parseArgs(argv) {
     if (!optionsDone && (token === '--help' || token === '-h')) {
       // Help for a verb that does not exist would hide the typo, so the verb is checked first.
       const named = positional[0];
-      if (named !== undefined && !VERB_SPECS[named] && named !== 'fixture' && named !== 'bridge') return { error: `unknown verb: ${named}` };
+      if (named !== undefined && !VERB_SPECS[named] && named !== 'fixture' && named !== 'bridge' && named !== 'cloud') return { error: `unknown verb: ${named}` };
       return { help: true };
     }
-    if (!optionsDone && token.startsWith('-')) {
+    // A lone dash names standard output for a backup and is a typo everywhere else.
+    const isStdoutName = token === '-' && positional[0] === 'host' && positional[1] === 'backup';
+    if (!optionsDone && token.startsWith('-') && !isStdoutName) {
       const name = token.startsWith('--') ? token.slice(2) : '';
       if (!KNOWN_OPTIONS.has(name)) return { error: `unknown option: ${token}` };
-      if (FLAG_OPTIONS.has(name)) {
+      // --list is a flag for chat, but tickets folder takes it as the ClickUp list id value.
+      if (FLAG_OPTIONS.has(name) && !(name === 'list' && positional[0] === 'tickets')) {
         options[name] = true;
         continue;
       }
@@ -1159,7 +1225,7 @@ function parseArgs(argv) {
   }
   // setup channel is channel setup under its new name, so it takes channel setup's options.
   const channelSetup = verb === 'setup' && ids[0] === 'channel';
-  const spec = channelSetup ? VERB_SPECS.channel : VERB_SPECS[verb] ?? (verb === 'fixture' ? FIXTURE_SPEC : verb === 'bridge' ? BRIDGE_SPEC : undefined);
+  const spec = channelSetup ? VERB_SPECS.channel : VERB_SPECS[verb] ?? (verb === 'fixture' ? FIXTURE_SPEC : verb === 'bridge' ? BRIDGE_SPEC : verb === 'cloud' ? CLOUD_SPEC : undefined);
   if (!spec) return { error: `unknown verb: ${verb}` };
   const misplaced = Object.keys(options).find((name) => !COMMON_OPTIONS.includes(name) && !spec.options.includes(name));
   if (misplaced) return { error: `${channelSetup ? 'setup channel' : verb} takes no --${misplaced}` };
@@ -1194,6 +1260,33 @@ function parseArgs(argv) {
     if (options.tunnel !== undefined && (ids[0] !== 'install' || ids[1] !== 'tunnel:intake')) return { error: 'tunnel-kind-invalid: --tunnel is taken only by schedule install tunnel:intake' };
     if (options.tunnel !== undefined && !['named', 'own'].includes(options.tunnel)) return { error: 'tunnel-kind-invalid: --tunnel takes named or own for tunnel:intake' };
     return { verb, id: ids[1], args: [ids[0]], options };
+  }
+  if (verb === 'watch') {
+    if (ids[0] !== 'check') return { error: 'watch needs check' };
+    if (!ids[1]) return { error: 'watch check needs a rule file' };
+    if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
+    return { verb, id: ids[1], args: ['check'], options };
+  }
+  if (verb === 'tickets') {
+    const TICKET_ACTIONS = ['folder', 'check', 'read', 'collect', 'list', 'resolve'];
+    if (ids.length === 0 || !TICKET_ACTIONS.includes(ids[0])) return { error: `tickets needs ${TICKET_ACTIONS.join(' or ')}` };
+    const action = ids[0];
+    if (!ids[1]) return { error: `tickets ${action} needs a bot id` };
+    const misplaced = ['list', 'created', 'not-created'].find((name) => options[name] !== undefined
+      && !(action === 'folder' && name === 'list')
+      && !(action === 'resolve' && (name === 'created' || name === 'not-created')));
+    if (misplaced !== undefined) return { error: `tickets ${action} takes no --${misplaced}` };
+    if (action === 'folder' || action === 'collect' || action === 'resolve') {
+      if (!ids[2]) return { error: `tickets ${action} needs ${action === 'folder' ? 'a folder path' : action === 'collect' ? 'a proposal file' : 'a proposal id'}` };
+      if (ids.length > 3) return { error: `unexpected argument: ${ids[3]}` };
+      if (action === 'resolve') {
+        if (options.created === undefined && options['not-created'] !== true) return { error: 'tickets resolve needs --created <task-id> or --not-created' };
+        if (options.created !== undefined && options['not-created'] === true) return { error: 'tickets resolve takes --created or --not-created, not both' };
+      }
+      return { verb, id: ids[1], args: [action, ids[2]], options };
+    }
+    if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
+    return { verb, id: ids[1], args: [action], options };
   }
   if (verb === 'skill') {
     if (ids.length === 0) return { error: `skill needs ${SKILL_ACTIONS.join(' or ')}` };
@@ -1253,7 +1346,16 @@ function parseArgs(argv) {
     return { verb, id: ids[0], args: [ids[1]], options };
   }
   if (verb === 'intake') {
-    if (ids[0] !== 'listen') return { error: 'intake needs listen' };
+    if (ids[0] === 'preview') {
+      if (ids[1] !== 'clickup') return { error: 'intake preview takes clickup' };
+      if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
+      if (options.port !== undefined) return { error: '--port is taken only by intake listen' };
+      if (options.secret !== undefined) return { error: '--secret is taken only by intake listen' };
+      if (options.team === undefined) return { error: 'intake-poll-team-invalid: intake preview clickup needs --team <id>' };
+      if (!/^[0-9]{1,20}$/.test(options.team)) return { error: 'intake-poll-team-invalid: --team takes a ClickUp team id of 1 to 20 digits' };
+      return { verb, id: undefined, args: ['preview', 'clickup'], options };
+    }
+    if (ids[0] !== 'listen') return { error: 'intake needs listen or preview' };
     if (!ids[1]) return { error: `intake listen needs a provider: ${INTAKE_PROVIDERS.join(', ')}` };
     if (!INTAKE_PROVIDERS.includes(ids[1])) return { error: `intake listen takes ${INTAKE_PROVIDERS.join(', ')}` };
     if (ids.length > 2) return { error: `unexpected argument: ${ids[2]}` };
@@ -1282,6 +1384,36 @@ function parseArgs(argv) {
     }
     if (ids.length > 1) return { error: `unexpected argument: ${ids[1]}` };
     return { verb, id: undefined, args: ['run'], options };
+  }
+  if (verb === 'cloud') {
+    if (ids.length === 0 || !CLOUD_ACTIONS.includes(ids[0])) return { error: `cloud needs ${CLOUD_ACTIONS.join(', ')}` };
+    const sub = ids[0];
+    const rest = ids.slice(1);
+    const allowedFor = {
+      setup: ['server', 'key', 'check'],
+      start: ['name', 'file'],
+      list: ['json'],
+      show: [],
+      tell: ['file'],
+      open: [],
+      stop: [],
+      fetch: [],
+      remove: ['yes'],
+      app: [],
+    }[sub];
+    const misplacedSub = Object.keys(options).find((name) => !COMMON_OPTIONS.includes(name) && !allowedFor.includes(name));
+    if (misplacedSub !== undefined) return { error: `cloud ${sub} takes no --${misplacedSub}` };
+    if (sub === 'app') {
+      if (rest.length !== 1 || !CLOUD_APP_ACTIONS.includes(rest[0])) return { error: `cloud app takes ${CLOUD_APP_ACTIONS.join(', ')}` };
+      return { verb, id: rest[0], args: [sub], options };
+    }
+    if (sub === 'setup' || sub === 'start' || sub === 'list') {
+      if (rest.length > 0) return { error: `unexpected argument: ${rest[0]}` };
+      return { verb, id: undefined, args: [sub], options };
+    }
+    if (!rest[0]) return { error: `cloud ${sub} needs a job name` };
+    if (rest.length > 1) return { error: `unexpected argument: ${rest[1]}` };
+    return { verb, id: rest[0], args: [sub], options };
   }
   if (verb === 'setup') {
     const isFactory = ids[0] === 'factory';
@@ -1592,6 +1724,7 @@ function enqueueVerb(rt, parsed, checkoutRoot, resolveEnv) {
     prompt: options.prompt ?? '',
     origin: options.origin ?? null,
     firedSlot: options['fired-slot'] ?? null,
+    ...(options.priority !== undefined ? { priority: options.priority } : {}),
   }, resolveEnv);
   if (!result.ok) {
     writeRefusal(process.stderr, rt, result, json);
@@ -1623,6 +1756,11 @@ async function drainVerb(rt, checkoutRoot, skilledTree, scheduled, resolveEnv) {
   } else {
     // An empty pass would load the runner and the job environment only to report nothing.
     const context = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
+    if (context.ok) {
+      // The release rides on the context this pass resolved anyway, before the empty queue returns early.
+      const delivery = await runtimeModule('delivery');
+      delivery.releaseHeldNotices({ stateRoot: context.value.stateRoot, identity: context.value.identity, checkoutRoot, env: resolveEnv });
+    }
     const stateRootModule = context.ok ? await runtimeModule('state-root') : null;
     const host = context.ok && stateRootModule !== null ? stateRootModule.readHostResult(context.value.stateRoot) : null;
     if (host !== null && !host.ok) {
@@ -1681,7 +1819,7 @@ function wholeNumber(value) {
   return /^[0-9]+$/.test(value) ? Number(value) : Number.NaN;
 }
 
-function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
+async function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   if (parsed.options['take-back'] === true) return takeBackVerb(rt, parsed, checkoutRoot, resolveEnv);
   // A target that does not read is a mistyped call, so it is a usage refusal before anything is read or written.
   if (parsed.options.target !== undefined) {
@@ -1720,6 +1858,25 @@ function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   }
   const { status, requestId, itemId } = result.value;
   const grant = result.value.grant;
+  // A confirmed ticket proposal posts to ClickUp here, in the operator process, after the yes and
+  // never in a bot run. The answer itself has already landed, so a failed post is reported next to it.
+  let ticketOutcome = null;
+  if (result.value.ticketConfirm !== undefined) {
+    const confirmContext = rt.runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
+    if (!confirmContext.ok) {
+      writeRefusal(process.stderr, rt, confirmContext, parsed.options.json === true);
+      return rt.runner.EXIT_CODES.refused;
+    }
+    const tickets = await runtimeModule('ticket-proposals');
+    ticketOutcome = await tickets.confirmTicketProposal({
+      stateRoot: confirmContext.value.stateRoot,
+      identity: confirmContext.value.identity,
+      botId: result.value.ticketConfirm.botId,
+      proposalId: result.value.ticketConfirm.proposalId,
+      env: process.env,
+      fetch: globalThis.fetch,
+    });
+  }
   if (parsed.options.json === true) {
     // The grant row has the shape grants list --json prints, and the skill names where it landed.
     const skill = result.value.installedSkill;
@@ -1732,8 +1889,11 @@ function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
       // A grant names the one action or the one place it covers. A bypass covers neither.
       grant: grant === undefined ? null : { grantId: grant.grantId, botId: grant.botId, kind: grant.kind, grantedBy: grant.grantedBy, grantedAt: grant.grantedAt, expiresAt: grant.expiresAt, covers: grant.covers ?? null, action: grant.action ?? null, ...(grant.target === undefined ? {} : { target: grant.target }) },
       installedSkill: skill === undefined ? null : { name: skill.name, status: skill.status, path: skill.path },
+      ticket: ticketOutcome === null ? null : ticketOutcome.ok
+        ? { status: ticketOutcome.value.status, taskId: ticketOutcome.value.taskId }
+        : { reason: ticketOutcome.reason, detail: ticketOutcome.detail ?? null },
     })}\n`);
-    return 0;
+    return ticketOutcome !== null && !ticketOutcome.ok ? rt.runner.EXIT_CODES.refused : 0;
   }
   // A bypass names the kinds it leaves asking, a grant for a place names where it reaches, and one for an action
   // says under its line which action that is.
@@ -1746,6 +1906,16 @@ function answerVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     // A confirmed skill proposal lands as a skill, so the line names the file the loader now reads.
     const skill = result.value.installedSkill;
     if (skill !== undefined) process.stdout.write(`bots: skill ${skill.name} ${skill.status} at ${skill.path}\n`);
+    if (ticketOutcome !== null) {
+      if (ticketOutcome.ok) {
+        process.stdout.write(ticketOutcome.value.status === 'created'
+          ? `bots: ticket ${result.value.ticketConfirm.proposalId} created as ClickUp task ${ticketOutcome.value.taskId}\n`
+          : `bots: ticket ${result.value.ticketConfirm.proposalId} already open as ClickUp task ${ticketOutcome.value.taskId}; no task was posted\n`);
+      } else {
+        process.stderr.write(`bots: tickets: ${ticketOutcome.reason}${ticketOutcome.detail === undefined ? '' : `: ${ticketOutcome.detail}`}\n`);
+        return rt.runner.EXIT_CODES.refused;
+      }
+    }
     return 0;
   }
   const sent = status === 'duplicate' ? 'duplicate: already queued' : 'enqueued';
@@ -1772,13 +1942,13 @@ async function grantsVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
       writeRefusal(process.stderr, rt, revoked, json);
       return rt.runner.EXIT_CODES.refused;
     }
-    const { grantId, reopenedItemId } = revoked.value;
+    const { grantId, reopenedItemId, reopenedItemIds } = revoked.value;
     if (json) {
-      process.stdout.write(`${JSON.stringify({ version: 1, grantId, reopenedItemId })}\n`);
+      process.stdout.write(`${JSON.stringify({ version: 1, grantId, reopenedItemId, reopenedItemIds })}\n`);
       return 0;
     }
     process.stdout.write(`bots: grant ${grantId} revoked; its bot asks again\n`);
-    if (reopenedItemId !== null) process.stdout.write(`bots: item ${reopenedItemId} is open again\n`);
+    for (const itemId of reopenedItemIds) process.stdout.write(`bots: item ${itemId} is open again\n`);
     return 0;
   }
   if (parsed.options.history === true) return grantsHistory(rt, stateRoot, identity, json);
@@ -1863,7 +2033,7 @@ function skillVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
 // sample, so one broken fixture can never stop the check.
 async function runFixtureSample(rt, input, fixture) {
   const acceptance = await runtimeModule('acceptance');
-  const stub = acceptance.readAcceptance(path.join(input.checkoutRoot, 'bots', input.botId));
+  const stub = acceptance.readAcceptance(path.join(input.checkoutRoot, botsFolder(input.checkoutRoot), input.botId));
   let outcome;
   try {
     outcome = await rt.runner.runBot({
@@ -1995,7 +2165,7 @@ async function chatVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, io = 
   const conversationId = parsed.options.conversation ?? botId;
   // The list names no conversation, so it runs before one is resolved and reads the folder itself.
   if (parsed.options.list === true) return listVerb(rt, context.value, checkoutRoot, botId, parsed.options.json === true);
-  if (parsed.options.search !== undefined) return searchVerb(rt, context.value, checkoutRoot, botId, parsed.options.search, parsed.options.json === true);
+  if (parsed.options.search !== undefined) return searchVerb(rt, context.value, checkoutRoot, botId, parsed.options.search, parsed.options.json === true, parsed.options.conversation);
   if (parsed.options.prune === true) return pruneVerb(rt, context.value, botId, Number(parsed.options['older-than']));
   const { stateRoot, identity } = context.value;
   const file = rt.conversation.conversationFile(stateRoot, identity, conversationId);
@@ -2068,11 +2238,12 @@ function listVerb(rt, contextValue, checkoutRoot, botId, json) {
 }
 
 // The search is a read over the stored text of every conversation that holds one of the bot's
-// messages: literal, ignoring case, newest first. A long message prints its first 160 characters on
-// one line, so a hit is one line however the message was typed.
-function searchVerb(rt, contextValue, checkoutRoot, botId, text, json) {
+// messages: literal, ignoring case, newest first. A conversation name narrows it to that one
+// conversation. A long message prints its first 160 characters on one line, so a hit is one
+// line however the message was typed.
+function searchVerb(rt, contextValue, checkoutRoot, botId, text, json, conversationId) {
   const secrets = titleSecretsFor(rt, checkoutRoot, contextValue);
-  const hits = rt.conversation.searchConversations(contextValue.stateRoot, contextValue.identity, botId, text, secrets.known);
+  const hits = rt.conversation.searchConversations(contextValue.stateRoot, contextValue.identity, botId, text, secrets.known, conversationId);
   if (json) {
     process.stdout.write(`${JSON.stringify({ version: 1, botId, query: text, hits }, null, 2)}\n`);
     return 0;
@@ -2662,7 +2833,7 @@ async function channelVerb(rt, parsed, checkoutRoot, resolveEnv, transports, io)
       return refused;
     }
     const fs = require('node:fs');
-    const botsDir = path.join(checkoutRoot, 'bots');
+    const botsDir = path.join(checkoutRoot, botsFolder(checkoutRoot));
     let botIds = [];
     try {
       botIds = fs.readdirSync(botsDir, { withFileTypes: true })
@@ -3208,12 +3379,13 @@ async function listenVerb(rt, ctx, io) {
 
   try {
     const mod = await runtimeModule(row.module);
+    // Loaded before the probe: a wait between the ready record and the stop handler could lose a stop.
+    const delivery = await runtimeModule('delivery');
     let context;
     if (name === 'terminal') {
-      const [needsYou, runRecord, delivery, runChanges] = await Promise.all([
+      const [needsYou, runRecord, runChanges] = await Promise.all([
         runtimeModule('needs-you'),
         runtimeModule('run-record'),
-        runtimeModule('delivery'),
         runtimeModule('run-changes'),
       ]);
       const measured = new Map();
@@ -3308,6 +3480,7 @@ async function listenVerb(rt, ctx, io) {
     let draining = Promise.resolve();
     const drainOwn = () => {
       draining = draining.then(async () => {
+        delivery.releaseHeldNotices({ stateRoot, identity, checkoutRoot, env: io.env });
         const report = await queue.drainQueue({
           stateRoot,
           identity,
@@ -3523,6 +3696,23 @@ function grantsBarRefusal(argv, env) {
 }
 
 /**
+ * The refusal a bot child gets for the cloud verb, whatever form it takes.
+ *
+ * Every form is refused before the parser, setup included, because a bot
+ * run must neither start server work nor read the server state its
+ * operator left behind.
+ *
+ * @param {string[]} argv - The arguments after the script name
+ * @param {Object} env - The environment to read the bot child markers from
+ * @returns {string|null} The refusal line, or null when this is not a cloud request
+ */
+function cloudBarRefusal(argv, env) {
+  if (!isBotChild(env)) return null;
+  if (barWords(argv)[0] !== 'cloud') return null;
+  return 'bots: child-write-refused: cloud runs no command inside a bot run';
+}
+
+/**
  * The refusal a bot child gets for bots workflow approve, whatever form it takes.
  *
  * Every form is refused, with or without an id, because an approval a bot run wrote would let the
@@ -3558,29 +3748,29 @@ function confirmChange(commands, io) {
   return answer === 'yes';
 }
 
+// One byte typed at the terminal, or null at the end of the input.
+// Reading process.stdin.isTTY opens a tty stream, which turns fd 0 non-blocking, so a read before
+// the operator types throws EAGAIN; the read then waits 50 ms and tries again.
+function readTerminalByte() {
+  const fs = require('node:fs');
+  const one = Buffer.alloc(1);
+  for (;;) {
+    try {
+      return fs.readSync(0, one, 0, 1, null) === 0 ? null : one[0];
+    } catch (error) {
+      if (!error || error.code !== 'EAGAIN') throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    }
+  }
+}
+
 // One typed line, read a byte at a time so the read stops at the answer instead of swallowing the
 // bytes of whatever the operator types next. Echo stays on, because this line is an answer the
 // operator should see and never a stored value.
-// Reading process.stdin.isTTY opens a tty stream, which turns fd 0 non-blocking, so a read before
-// the operator types throws EAGAIN; the read then waits 50 ms and tries again.
 function readTerminalLine() {
-  const fs = require('node:fs');
   const bytes = [];
-  const one = Buffer.alloc(1);
-  const pause = new Int32Array(new SharedArrayBuffer(4));
-  for (;;) {
-    let read;
-    try {
-      read = fs.readSync(0, one, 0, 1, null);
-    } catch (error) {
-      if (error && error.code === 'EAGAIN') {
-        Atomics.wait(pause, 0, 0, 50);
-        continue;
-      }
-      throw error;
-    }
-    if (read === 0 || one[0] === 0x0a) break;
-    bytes.push(one[0]);
+  for (let byte = readTerminalByte(); byte !== null && byte !== 0x0a; byte = readTerminalByte()) {
+    bytes.push(byte);
   }
   return Buffer.from(bytes).toString('utf8');
 }
@@ -4005,13 +4195,47 @@ async function runSetupVerb(argv, io = {}) {
 }
 
 /**
+ * The body of bots cloud. It loads only the cloud module, because the verb
+ * needs neither the runner nor the bot state the other verbs resolve.
+ *
+ * @param {Object} parsed - The parsed cloud call
+ * @param {Object} [io] - Optional env, streams, input and confirm to use in place of the process ones
+ * @returns {Promise<number>} The exit code
+ */
+async function runCloudVerb(parsed, io = {}) {
+  registerLoader();
+  const cloud = await runtimeModule('cloud');
+  const stdout = io.stdout ?? process.stdout;
+  const stderr = io.stderr ?? process.stderr;
+  return cloud.runCloud(
+    { action: parsed.args[0], target: parsed.id, options: parsed.options },
+    {
+      out: (line) => stdout.write(`${line}\n`),
+      err: (line) => stderr.write(`${line}\n`),
+      stdinTty: io.stdinTty ?? (process.stdin.isTTY === true),
+      stdoutTty: io.stdoutTty ?? (process.stdout.isTTY === true),
+    },
+    {
+      env: io.env ?? process.env,
+      ...(io.input !== undefined ? { input: io.input } : {}),
+      ...(io.confirm !== undefined ? { confirm: io.confirm } : {}),
+      ...(io.transport !== undefined ? { transport: io.transport } : {}),
+      ...(io.homeDir !== undefined ? { homeDir: io.homeDir } : {}),
+      ...(io.checkoutRoot !== undefined ? { checkoutRoot: io.checkoutRoot } : {}),
+      ...(parsed.options.repo !== undefined ? { startFolder: parsed.options.repo } : {}),
+    },
+  );
+}
+
+/**
  * The body of bots intake listen. It binds one provider's webhook listener on the loopback address
  * and writes only to the streams it is given, so a test drives it in process with no terminal.
  *
  * @param {string[]} argv - The arguments after the script name, the intake verb first
- * @param {Object} [io] - Optional env, stderr, signal and port to use in place of the process ones
+ * @param {Object} [io] - Optional env, stdout, stderr, signal and port to use in place of the process ones
  * @param {Object} [io.env] - The environment identity and the state root resolve under
- * @param {Object} [io.stderr] - The stream the listener's lines go to
+ * @param {Object} [io.stdout] - The stream the preview's decision lines go to
+ * @param {Object} [io.stderr] - The stream the listener's lines and the refusals go to
  * @param {AbortSignal} [io.signal] - Stops the listener in place of SIGINT and SIGTERM
  * @param {number} [io.port] - A port only tests pass, 0 lets the system pick
  * @param {Function} [io.fetch] - The fetch the poll sends every request through, so a test serves recorded answers
@@ -4020,6 +4244,7 @@ async function runSetupVerb(argv, io = {}) {
  */
 async function runIntakeVerb(argv, io = {}) {
   const env = io.env ?? process.env;
+  const stdout = io.stdout ?? process.stdout;
   const stderr = io.stderr ?? process.stderr;
   // A bot child must never start a listener, so the bar answers before the parser does.
   const bar = intakeBarRefusal(argv, env);
@@ -4033,6 +4258,20 @@ async function runIntakeVerb(argv, io = {}) {
   // Identity and the state root resolve under the intake job's own environment, so the requests it
   // queues are the ones the drain job reads.
   const resolveEnv = rt.installer.jobEnv({ checkoutRoot, botId: `intake:${provider}`, env });
+  if (parsed.args[0] === 'preview') {
+    // The preview reads the vault token exactly as a pass does, so the bar above refuses it inside a bot run too.
+    const poll = await runtimeModule('event-poll-clickup');
+    const preview = await poll.previewClickUp({
+      checkoutRoot,
+      teamId: parsed.options.team,
+      env: resolveEnv,
+      secretStore: { env },
+      fetch: io.fetch ?? ((url, init) => globalThis.fetch(url, init)),
+    });
+    if (!preview.ok) { stderr.write(`${describeRefusal(preview)}\n`); return rt.runner.EXIT_CODES.refused; }
+    for (const line of preview.value.lines) stdout.write(`${line}\n`);
+    return 0;
+  }
   const intake = await runtimeModule('event-intake');
   const started = await intake.startIntake({
     provider,
@@ -4109,7 +4348,11 @@ async function runServeVerb(parsed) {
     }
     return checked.ok ? 0 : 1;
   }
-  return serve.runServe({ configHome, env: process.env });
+  // The same state root a backup in this checkout resolves, because its mark is looked for there.
+  const [stateRootModule, repoConfig] = await Promise.all([runtimeModule('state-root'), runtimeModule('repo-config')]);
+  const config = repoConfig.readRepoConfig(checkoutRootFrom(parsed.options.repo));
+  const stateRoot = stateRootModule.userStateRoot(config.ok ? config.value : { stateRoot: null }, process.env);
+  return serve.runServe({ configHome, stateRoot, env: process.env });
 }
 
 /**
@@ -4285,18 +4528,12 @@ function secretPromptBytes(nextByte) {
 // A prompt with echo off, read one byte at a time so a backspace can drop a character the terminal
 // never shows. The mode is restored in a finally, so a failed read never leaves the terminal raw.
 function readSecretFromPrompt(name) {
-  const fs = require('node:fs');
   process.stderr.write(`secret value for ${name}: `);
   let bytes = [];
   let stopped = false;
   process.stdin.setRawMode(true);
   try {
-    const one = Buffer.alloc(1);
-    const nextByte = () => {
-      const read = fs.readSync(0, one, 0, 1, null);
-      return read === 0 ? null : one[0];
-    };
-    const result = secretPromptBytes(nextByte);
+    const result = secretPromptBytes(readTerminalByte);
     bytes = result.bytes;
     stopped = result.stopped;
   } finally {
@@ -4915,7 +5152,7 @@ async function refreshVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
  */
 function botDefinitionPresence(checkoutRoot, botId) {
   const { readdirSync, statSync } = require('node:fs');
-  const botsDir = path.join(checkoutRoot, 'bots');
+  const botsDir = path.join(checkoutRoot, botsFolder(checkoutRoot));
   let names;
   try {
     names = readdirSync(botsDir);
@@ -4990,8 +5227,8 @@ async function statusVerb(rt, parsed, checkoutRoot, resolveEnv, io = { stdout: p
           host: [{
             kind: 'host',
             reason: 'config-unreadable',
-            detail: `bots/config.json could not be read (${config.detail ?? 'unknown error'})`,
-            fix: 'make bots/config.json readable',
+            detail: `${botsFolder(checkoutRoot)}/config.json could not be read (${config.detail ?? 'unknown error'})`,
+            fix: `make ${botsFolder(checkoutRoot)}/config.json readable`,
           }],
           bots: [],
         };
@@ -5439,7 +5676,7 @@ async function routinesVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, i
   const { stateRoot, identity } = context.value;
   let names;
   try {
-    names = fs.readdirSync(path.join(checkoutRoot, 'bots'));
+    names = fs.readdirSync(path.join(checkoutRoot, botsFolder(checkoutRoot)));
   } catch {
     names = [];
   }
@@ -5512,7 +5749,7 @@ async function routinesVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv, i
 // because every verb that loads the runtime refuses such a config by name.
 function configuredSkilledTree(checkoutRoot) {
   try {
-    const raw = JSON.parse(require('node:fs').readFileSync(path.join(checkoutRoot, 'bots', 'config.json'), 'utf8'));
+    const raw = JSON.parse(require('node:fs').readFileSync(path.join(checkoutRoot, botsFolder(checkoutRoot), 'config.json'), 'utf8'));
     const tree = raw !== null && typeof raw === 'object' ? raw.skilledTree : undefined;
     return typeof tree === 'string' && tree.trim() !== '' ? path.resolve(checkoutRoot, tree) : undefined;
   } catch {
@@ -5620,7 +5857,7 @@ function uiBuildOffer(io) {
 // never fetch a binary built for another contract. BOTS_UI_RELEASE_URL names a mirror or, for a
 // test, a folder on disk.
 // The attestation names the repository as GitHub calls it today, and an old name does not match it.
-const UI_RELEASE_REPO = 'MichelKerkmeester/skilled_cloud-CLI-ai-bots';
+const UI_RELEASE_REPO = 'MichelKerkmeester/skilled_app_autonomous-cloud-bots';
 const UI_RELEASE_BASE = `https://github.com/${UI_RELEASE_REPO}/releases/download`;
 // Only a binary this workflow built and attested from the main branch is installed.
 const UI_RELEASE_SIGNER = `${UI_RELEASE_REPO}/.github/workflows/bots-ui-release.yml`;
@@ -5911,7 +6148,7 @@ function runDocument(rt, botId, outcome) {
  */
 async function acceptanceRunVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   const botId = parsed.id;
-  const botDir = path.join(checkoutRoot, 'bots', botId);
+  const botDir = path.join(checkoutRoot, botsFolder(checkoutRoot), botId);
   const [definition, acceptance, runCost] = await Promise.all([
     runtimeModule('definition'),
     runtimeModule('acceptance'),
@@ -6050,6 +6287,44 @@ async function bridgeVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
 }
 
 /**
+ * Back up a running host and give its role back. The encrypted bytes own standard output when the
+ * file is a dash, so every word of this verb, the --json document included, then goes to standard error.
+ */
+async function nightlyBackup(rt, backup, { stateRoot, file, publicKey, json }) {
+  // Only the serve process can hold jobs and give the role back after a crash. Under launchd or
+  // systemd a killed backup would leave the host on standby.
+  if (process.env.SKILLED_BOTS_SCHEDULER !== 'serve') {
+    writeRefusal(process.stderr, rt, { ok: false, reason: 'backup-needs-serve', detail: '--give-role-back works only where bots host serve runs the jobs, as in the Docker image; elsewhere run bots host role standby, bots host backup and bots host role active' }, json);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  const isStream = file === '-';
+  const { serveConfigHome } = await runtimeModule('serve-seams');
+  // Node writes to a stdout pipe in one blocking call, and a reader that went silent would then hang
+  // this process for good. A socket on the same descriptor does not block, so the time limit works.
+  const stdoutInfo = isStream ? require('node:fs').fstatSync(1) : null;
+  const pipe = stdoutInfo !== null && (stdoutInfo.isFIFO() || stdoutInfo.isSocket()) ? new (require('node:net').Socket)({ fd: 1, readable: false, writable: true }) : null;
+  const result = await backup.createNightlyBackup({
+    stateRoot,
+    file: isStream ? null : file,
+    ...(isStream ? { stream: pipe ?? process.stdout } : {}),
+    publicKey,
+    configHome: serveConfigHome({ env: process.env }),
+  });
+  pipe?.destroy();
+  if (!result.ok) {
+    writeRefusal(process.stderr, rt, result, json);
+    return result.reason === backup.BACKUP_BUSY ? backup.BACKUP_BUSY_EXIT : rt.runner.EXIT_CODES.refused;
+  }
+  const { bytes, files, sha256, role } = result.value;
+  const out = isStream ? process.stderr : process.stdout;
+  if (json) out.write(`${JSON.stringify({ version: 1, ok: true, ...result.value })}\n`);
+  // server-vault.sh reads the length and the checksum from this line.
+  else if (isStream) out.write(`bots: backup streamed, ${bytes} bytes, sha256 ${sha256}\n`);
+  else out.write(`bots: backup written to ${result.value.file} (${bytes} bytes, ${files} files), host role ${role}\n`);
+  return 0;
+}
+
+/**
  * Print this host's name and role, set its role, or redeploy drifted bots.
  * The host file lives under the state root the installed jobs resolve, so
  * these verbs never write into a checkout.
@@ -6070,6 +6345,7 @@ async function hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
     }
     const backup = await runtimeModule('host-backup');
     const file = parsed.args[1];
+    if (parsed.options['give-role-back'] === true) return nightlyBackup(rt, backup, { stateRoot, file, publicKey: parsed.options.recipient ?? parsed.options['public-key'], json });
     const result = sub === 'backup'
       ? await backup.createBackup({ stateRoot, file, publicKey: parsed.options.recipient ?? parsed.options['public-key'] })
       : await backup.restoreBackup({ stateRoot, file, privateKeyFile: parsed.options['private-key'] ?? parsed.options.identity });
@@ -6218,6 +6494,80 @@ async function hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv) {
   return bots.some((row) => !row.ok) ? rt.runner.EXIT_CODES.runFailure : 0;
 }
 
+async function watchVerb(rt, parsed, checkoutRoot, context) {
+  const watch = await runtimeModule('watch');
+  const result = await watch.checkWatch({
+    rulePath: parsed.id,
+    checkoutRoot,
+    stateRoot: context.stateRoot,
+    identity: context.identity,
+    env: process.env,
+  });
+  if (!result.ok) {
+    process.stderr.write(`bots: ${result.reason}: ${result.detail}\n`);
+    return rt.runner.EXIT_CODES.refused;
+  }
+  if (result.value.fired) process.stdout.write(`watch ${result.value.id} fired: ${result.value.reading}\n`);
+  else process.stdout.write('[SILENT]\n');
+  return rt.runner.EXIT_CODES.completed;
+}
+
+async function ticketsVerb(rt, parsed, checkoutRoot, context) {
+  const tickets = await runtimeModule('ticket-proposals');
+  const { stateRoot, identity } = context;
+  const botId = parsed.id;
+  const action = parsed.args[0];
+  const refuse = (result) => {
+    const line = result.reason === 'tickets-folder-unset'
+      ? `bots: tickets: ${result.detail}`
+      : `bots: tickets: ${result.reason}${result.detail === undefined ? '' : `: ${result.detail}`}`;
+    process.stderr.write(`${line}\n`);
+    return rt.runner.EXIT_CODES.refused;
+  };
+  if (action === 'folder') {
+    const folder = path.resolve(process.cwd(), parsed.args[1]);
+    const listId = parsed.options.list === undefined ? null : parsed.options.list;
+    const result = tickets.setTicketFolder(stateRoot, identity, botId, folder, listId);
+    if (!result.ok) return refuse(result);
+    process.stdout.write(`bots: tickets: folder ${folder} saved for ${botId}${listId === null ? '' : ` with list ${listId}`}\n`);
+    return rt.runner.EXIT_CODES.completed;
+  }
+  if (action === 'check') {
+    const result = tickets.checkTickets(stateRoot, identity, botId);
+    if (!result.ok) return refuse(result);
+    process.stdout.write(`${result.value.line}\n`);
+    return rt.runner.EXIT_CODES.completed;
+  }
+  if (action === 'read' || action === 'collect') {
+    const dispatch = await runtimeModule('dispatch');
+    const known = dispatch.collectAllKnownSecrets(process.env, checkoutRoot, stateRoot, identity);
+    if (!known.ok) return refuse(known);
+    if (action === 'read') {
+      const result = tickets.readTicketNotes(stateRoot, identity, botId, known.value);
+      if (!result.ok) return refuse(result);
+      process.stdout.write(result.value.text === '' ? `bots: tickets: no pending notes for ${botId}\n` : `${result.value.text}\n`);
+      return rt.runner.EXIT_CODES.completed;
+    }
+    const filePath = path.resolve(process.cwd(), parsed.args[1]);
+    const result = tickets.collectTicketProposals({ stateRoot, identity, botId, filePath, known: known.value });
+    if (!result.ok) return refuse(result);
+    process.stdout.write(`bots: tickets: ${result.value.proposed} proposals collected for ${botId}${result.value.dropped === 0 ? '' : `, ${result.value.dropped} duplicates dropped`}\n`);
+    return rt.runner.EXIT_CODES.completed;
+  }
+  if (action === 'list') {
+    const read = tickets.readTicketState(stateRoot, identity, botId);
+    if (!read.ok) return refuse(read);
+    const text = read.value === null ? '' : tickets.listTicketProposalsAsMarkdown(read.value);
+    process.stdout.write(text === '' ? `bots: tickets: no proposals for ${botId}\n` : `${text}\n`);
+    return rt.runner.EXIT_CODES.completed;
+  }
+  const decision = parsed.options['not-created'] === true ? { notCreated: true } : { created: parsed.options.created };
+  const result = tickets.resolveTicketProposal(stateRoot, identity, botId, parsed.args[1], decision);
+  if (!result.ok) return refuse(result);
+  process.stdout.write(`bots: tickets: proposal ${parsed.args[1]} ${result.value.status === 'created' ? `marked created as task ${result.value.taskId}` : 'back to pending; its note waits again, so the next run raises the review item'}\n`);
+  return rt.runner.EXIT_CODES.completed;
+}
+
 async function main(argv) {
   usageArgv = jsonRequested(argv) ? argv : null;
   // The setup bar runs before the parser, so no form of it is measured against usage first.
@@ -6244,6 +6594,12 @@ async function main(argv) {
     process.stderr.write(`${grantsBar}\n`);
     return 2;
   }
+  // The cloud bar runs here too, so no form of it is measured against usage first.
+  const cloudBar = cloudBarRefusal(argv, process.env);
+  if (cloudBar !== null) {
+    process.stderr.write(`${cloudBar}\n`);
+    return 2;
+  }
   // help is a word and not a verb, so it never reaches the verb table: bots help prints the short
   // list, bots help all the full one and bots help <verb> that verb's lines of the full one.
   const words = barWords(argv);
@@ -6256,7 +6612,7 @@ async function main(argv) {
       process.stdout.write(`${USAGE}\n`);
       return 0;
     }
-    if (words.length === 2 && (Object.prototype.hasOwnProperty.call(VERB_SPECS, words[1]) || words[1] === 'fixture' || words[1] === 'bridge')) {
+    if (words.length === 2 && (Object.prototype.hasOwnProperty.call(VERB_SPECS, words[1]) || words[1] === 'fixture' || words[1] === 'bridge' || words[1] === 'cloud')) {
       process.stdout.write(`${verbHelp(words[1]).join('\n')}\n`);
       return 0;
     }
@@ -6268,7 +6624,7 @@ async function main(argv) {
     // --help after a verb shows that verb's lines of the full help; alone it shows the daily verbs.
     // A word that follows --help is never checked as a verb, so one the table lacks gets the full help.
     let text = SHORT_USAGE;
-    if (words.length > 0) text = Object.prototype.hasOwnProperty.call(VERB_SPECS, words[0]) || words[0] === 'fixture' || words[0] === 'bridge' ? verbHelp(words[0]).join('\n') : USAGE;
+    if (words.length > 0) text = Object.prototype.hasOwnProperty.call(VERB_SPECS, words[0]) || words[0] === 'fixture' || words[0] === 'bridge' || words[0] === 'cloud' ? verbHelp(words[0]).join('\n') : USAGE;
     process.stdout.write(`${text}\n`);
     return 0;
   }
@@ -6290,6 +6646,8 @@ async function main(argv) {
   if (parsed.verb === 'ui') return uiVerb(parsed);
   // Setup's first stage needs no installed package, so it runs before the runtime loads, as ui does.
   if (parsed.verb === 'setup') return runSetupVerb(argv);
+  // Cloud loads only its own module, so it runs before the runtime loads, as setup does.
+  if (parsed.verb === 'cloud') return runCloudVerb(parsed);
   // Git runs the credential helper, which reads one token file and needs neither the runner nor
   // the job environment, so it loads before them.
   if (parsed.verb === 'git-credential') return gitCredentialVerb(parsed);
@@ -6349,6 +6707,13 @@ async function main(argv) {
     process.stderr.write('bots: child-write-refused: secret runs no write inside a bot run\n');
     return 2;
   }
+  // The tickets write forms save a folder, mark notes pending, collect proposals or resolve a
+  // call, so none runs inside a bot run. read and list are reads and stay open. The precheck and
+  // the postcheck of a run start check and collect in a child that carries no run marker.
+  if (parsed.verb === 'tickets' && ['folder', 'check', 'collect', 'resolve'].includes(parsed.args[0]) && isBotChild(process.env)) {
+    process.stderr.write('bots: child-write-refused: tickets runs no write inside a bot run\n');
+    return 2;
+  }
   if (parsed.verb === 'run' && parsed.options['schedule-index'] !== undefined && process.env[SCHEDULED_FIRE_ENV] !== '1') {
     return usageExit('--schedule-index is passed only by the installed schedule; run the bot without it');
   }
@@ -6400,7 +6765,10 @@ async function main(argv) {
   // job, never the shell's, so the switches it writes, the records it reads and the requests it
   // queues are the ones the jobs see. A verb on one bot reads that bot's job first; the rest read
   // the drain job's, which consumes the queue. A run still executes under the shell's environment.
-  const resolveEnv = rt.installer.jobEnv({ checkoutRoot, botId: ON_ONE_BOT.has(parsed.verb) ? parsed.id : rt.installer.DRAIN_ID });
+  const ownPins = (parsed.verb === 'watch' || parsed.verb === 'tickets') && Boolean(process.env[PINNED_IDENTITY_ENV]?.trim() || process.env[PINNED_STATE_ROOT_ENV]?.trim());
+  const resolveEnv = ownPins
+    ? process.env
+    : rt.installer.jobEnv({ checkoutRoot, botId: ON_ONE_BOT.has(parsed.verb) ? parsed.id : rt.installer.DRAIN_ID });
   const env = process.env;
   if (parsed.verb === 'host') return hostVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
   if (parsed.verb === 'bridge') return bridgeVerb(rt, parsed, checkoutRoot, skilledTree, resolveEnv);
@@ -6430,7 +6798,7 @@ async function main(argv) {
     const index = parsed.options['schedule-index'];
     const request = index === undefined ? undefined : { kind: 'scheduled', scheduleIndex: Number(index) };
     // A bot with a run-on.json marker on a shared-state host becomes a ready run instead of running here.
-    const runOnPath = path.join(checkoutRoot, 'bots', parsed.id, 'run-on.json');
+    const runOnPath = path.join(checkoutRoot, botsFolder(checkoutRoot), parsed.id, 'run-on.json');
     if (require('node:fs').existsSync(runOnPath)) {
       const context = runner.resolveBotContext({ checkoutRoot, skilledTree, env: resolveEnv });
       if (context.ok) {
@@ -6485,6 +6853,8 @@ async function main(argv) {
     return runner.EXIT_CODES.refused;
   }
   const { stateRoot, identity } = context.value;
+  if (parsed.verb === 'watch') return watchVerb(rt, parsed, checkoutRoot, context.value);
+  if (parsed.verb === 'tickets') return ticketsVerb(rt, parsed, checkoutRoot, context.value);
 
   // The drain job, a channel listener's job and a service job have no bot definition, so enable and disable act on the job alone.
   const isJobOnly = !rt.installer.isBotId(parsed.id);
@@ -6669,4 +7039,4 @@ if (require.main === module) {
 // 14. EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-module.exports = { parseArgs, openPrompts, channelLists, scheduleVerb, VERB_SPECS, USAGE, SHORT_USAGE, VERB_ALIASES, aliasNotice, bareVerb, chatOpeningLine, runChannelVerb, runSetupVerb, uiBuildOffer, uiDownloadOffer, uiOpenWindow, CHANNEL_TRANSPORTS, setupBarRefusal, confirmChange, runIntakeVerb, intakeBarRefusal, runGatewayVerb, gatewayBarRefusal, grantsBarRefusal, DEFAULT_INTAKE_PORT, INTAKE_PROVIDERS, secretPromptBytes, describeOutcome };
+module.exports = { parseArgs, openPrompts, channelLists, scheduleVerb, VERB_SPECS, USAGE, SHORT_USAGE, VERB_ALIASES, aliasNotice, bareVerb, chatOpeningLine, runChannelVerb, runSetupVerb, runCloudVerb, cloudBarRefusal, uiBuildOffer, uiDownloadOffer, uiOpenWindow, CHANNEL_TRANSPORTS, setupBarRefusal, confirmChange, runIntakeVerb, intakeBarRefusal, runGatewayVerb, gatewayBarRefusal, grantsBarRefusal, DEFAULT_INTAKE_PORT, INTAKE_PROVIDERS, secretPromptBytes, describeOutcome };

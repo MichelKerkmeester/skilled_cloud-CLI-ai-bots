@@ -35,11 +35,11 @@ What gives a screen its order and its emphasis in one dark look.
 | Done and added | A finished run and an added line |
 | Error and failed dot | A failure and a removed line |
 | Stale | A stale reading and a danger on a card |
-| Rule | A frame rule and the rules of the composer |
+| Rule | A frame rule and a rule line inside a reply |
 | Text | Body words, titles and the brand |
 
 - Pale yellow shows only what waits on you.
-- Light blue shows only work and prompt frames.
+- Light blue shows work, prompt frames, paths, commands, inline code and list marks.
 - Green shows only a finished run and an added line.
 - Red shows only a failure and a removed line.
 - Grey shows words that sit beside the main words.

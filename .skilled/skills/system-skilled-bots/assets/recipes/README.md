@@ -1,23 +1,29 @@
 ---
-title: "system-skilled-bots recipe gallery"
-description: "BOT.md recipes, the software factory's included, each copied into a new bot by /bots:create --recipe and kept valid by a gate."
+title: Bot recipe gallery
+description: BOT.md recipes, the software factory's included, each copied into a new bot by /bots:create --recipe and kept valid by a gate.
 trigger_phrases:
   - "recipe gallery"
   - "bot recipes"
   - "bots create --recipe"
   - "scheduled deep review recipe"
-version: 1.0.10.0
+importance_tier: normal
+contextType: general
+version: 1.0.18.0
 ---
 
-# system-skilled-bots / assets / recipes
+# Bot recipe gallery
 
----
+Start here when a ready-made bot may already do the job.
 
 ## 1. OVERVIEW
 
+### Purpose
+
 A recipe is one folder under this one holding exactly two files: `bot.txt`, a complete bot definition, and `recipe.json`, the parameters that fill it. The definition is kept as plain text, not markdown, because its `{{token}}` placeholders are not valid YAML until they are filled. The filled copy is installed as `BOT.md`. Every recipe here is a plain bot definition that starts on the same runner as a hand-written bot. The recipes whose name starts with `factory-` are the bots of the software factory. They take their work from the job file that the factory writes, so they do nothing useful without it. A copy of the bots that comes without the factory does not hold them.
 
-A recipe is copied when a bot is created. The copy replaces every `{{token}}` with its value, so no `BOT.md` in a repository points back at a recipe, and a later change to a recipe never reaches a bot already made from it.
+### Usage
+
+Pick a recipe in section 2 and create the bot with the command in section 4. A recipe is copied when a bot is created. The copy replaces every `{{token}}` with its value, so no `BOT.md` in a repository points back at a recipe, and a later change to a recipe never reaches a bot already made from it.
 
 ---
 
@@ -30,9 +36,12 @@ A recipe is copied when a bot is created. The copy replaces every `{{token}}` wi
 | `clickup-code-review` | event `clickup` `taskStatusUpdated` | Reviews a ClickUp task once its status moves to the review status you name and writes one review. | `bots secret set clickup-webhook`, `bots enable <bot-id>`, `bots schedule install intake:clickup`, `bots schedule install drain` |
 | `commit-reviewer` | cron `0 * * * *` | Writes one review file per new commit on a branch. | `bots secret set github-token`, `bots schedule install <bot-id>`, `bots enable <bot-id>` |
 | `deep-loop-sweep` | cron `0 3 * * *` | Starts a fresh deep research or deep review run on a bound spec folder at every fire, with the iteration cap kept small so one fire never holds the next one. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots run <bot-id>` |
+| `forgotten-promises` | cron `0 8 * * *` | Reads the `.txt` and `.md` threads of one folder and writes one row per open promise or buried request, with its exact sentence. | `bots run <bot-id>`, `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
+| `meeting-tickets` | cron `*/15 * * * *` | Reads the meeting notes of one folder and proposes one ClickUp ticket per action they assign, with the exact sentence. It never posts anything itself. | `bots secret set clickup-api`, `bots tickets folder <bot-id> <folder> --list <list-id>`, `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
 | `nightly-report` | cron `0 2 * * *` | Writes a nightly report of merged commits, open pull requests and failing checks. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
 | `review-then-fix` | manual | Reviews a folder, asks before it fixes anything and applies the fixes after your answer. | `bots run <bot-id>`, `bots inbox`, `bots answer <item-id> yes --scope once`, `bots drain` |
 | `scheduled-deep-review` | cron `0 3 * * *` | Runs one `/deep:review` loop on a folder into the spec folder you name, capped at a few iterations so it ends inside the 3,600 s executor ceiling. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
+| `watch-check` | cron `*/15 * * * *` | Checks one numeric rule before a run. It starts in record-only mode. | `bots schedule install <bot-id>`, `bots enable <bot-id>`, `bots status` |
 | `factory-fix` | queue `factory` | Repairs one open pull request that has a failed check or a blocking review finding, in a tree of its own. | `node .skilled/skills/system-skilled-bots/scripts/factory.cjs approve <bot-id> --repo <clone>` |
 | `factory-parity` | queue `factory` | Edits code in a tree of its own until it matches its design, from differences another program measured. | `node .skilled/skills/system-skilled-bots/scripts/factory.cjs approve <bot-id> --repo <clone>` |
 | `factory-review` | queue `factory` | Reads one pull request at its head with read-only tools and reports findings for another program to post. | `node .skilled/skills/system-skilled-bots/scripts/factory.cjs approve <bot-id> --repo <clone>` |
@@ -48,11 +57,17 @@ A design check starts when a ClickUp task with the tag of `parity` arrives in it
 
 Each cron expression is that recipe's default. A create run that supplies its own `schedule` value replaces it.
 
+`watch-check` starts with `record: true`. Save the rule block from the filled `BOT.md` as `bots/<bot-id>/watch.json` before the first run. Every check stays silent while `record` is true. Read a few recorded samples, then set `record` to false when the thresholds are right. Its default schedule is 15 minutes, which is the shortest schedule the runner allows.
+
+`meeting-tickets` needs two setup steps before its first run. Store the ClickUp token with `bots secret set clickup-api`. Save the notes folder and the list id with `bots tickets folder <bot-id> <folder> --list <list-id>`. The notes are plain text files in one folder. The bot only proposes a ticket. It never calls ClickUp. After a completed run, answer each proposal with `bots answer <item-id> confirm` or `bots answer <item-id> reject`. A confirm posts the task from your own process. Read the proposals any time with `bots tickets list <bot-id>`. When a post ends uncertain, settle it with `bots tickets resolve <bot-id> <proposal-id> --created <task-id>` or `--not-created`.
+
 `clickup-code-review`, `review-then-fix`, `scheduled-deep-review`, `factory-fix`, `factory-parity` and `factory-review` declare `isolation: worktree`, and the others declare `isolation: shared`. `clickup-code-review` acts on ClickUp text it does not control, `review-then-fix` edits code and `scheduled-deep-review` writes a whole review packet, so each runs in a numbered worktree of its own instead of your checkout. `factory-fix`, `factory-parity` and `factory-review` run in a tree made at the commit the factory names in the request. What such a run writes stays in that tree, and the run record names the tree's path and branch when the run keeps it.
 
 `scheduled-deep-review` requires `spec_folder`, a folder under `specs/` that already holds `spec.md`, because `/deep:review` keeps its state under `<spec_folder>/review/`. The copy refuses `parameter-missing` without one, the bot binds it as its `spec_folder` and the body passes it as `--spec-folder`. The body also passes `--executor=cli-codex`: the bot is already the codex executor, so the workflow runs each iteration in that same process rather than starting a codex inside a codex run, which its recursion guard refuses. The recipe supports `cli-codex` only: the checker refuses a bot whose body passes `--executor=<kind>` to a deep-loop command while its `runtime.kind` is another kind, as `executor-runtime-mismatch`. The gate makes the sample's spec folder in its temp checkout.
 
 A `scheduled-deep-review` run is one executor call, and deep-loop caps one executor call at 3,600 s. The loop, its synthesis and its report all have to finish inside that hour, so keep `max_iterations` small. Whether a full loop fits in one bot run has not been measured yet: one manual run of the bot settles it.
+
+The [user guide](../../USER-GUIDE.md) says what `forgotten-promises` reads and writes, when its precheck stays silent and how to keep the threads and the report out of git.
 
 ---
 
@@ -84,7 +99,7 @@ Every `{{token}}` in `bot.txt` or in `commands` names a declared parameter, and 
 /bots:create <bot-id> --recipe <name>
 ```
 
-The route copies the recipe's `bot.txt` to `bots/<bot-id>/BOT.md` and fills each parameter. `:confirm` asks with the parameter's prompt. `:auto` takes its default. The copy keeps the origin comment, so the new file still says which recipe it came from. The route ends by printing the recipe's operator commands and runs none of them.
+The route copies the recipe's `bot.txt` to `bots/<bot-id>/BOT.md` and fills each parameter. `:confirm` asks with the parameter's prompt. `:auto` uses the value the request names or else the parameter's default when it has one, stopping when a required parameter has no value. The copy keeps the origin comment, so the new file still says which recipe it came from. A skill that the recipe names and this copy does not hold is left out, and the result names it. The route ends by printing the recipe's operator commands and runs none of them.
 
 A script can make the same copy without the command:
 
@@ -115,9 +130,9 @@ The gate fills every recipe with its `samples` in a temp checkout and runs the d
 
 ---
 
-## 7. RELATED
+## 7. RELATED RESOURCES
 
 - [Bot template](../bot-template.txt): the blank definition a hand-written bot starts from.
 - [Bot definition reference](../../skilled-bot-creation/references/bot-definition.md): every field a `BOT.md` may carry and what the runtime does with it.
 - [Scripts README](../../scripts/README.md): the definition checker the gate runs on each filled recipe.
-- [Feature catalog](../../feature-catalog/feature-catalog.md): where the recipe gallery sits among the skill's features.
+- [Feature catalog](../../references/feature-catalog/feature-catalog.md): where the recipe gallery sits among the skill's features.

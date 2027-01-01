@@ -1,18 +1,18 @@
 ---
 title: "Bot Runs: The Approval Ladder"
-description: "The four rungs that decide whether a bot asks before it acts, the six kinds of action that ask in every edition, the two scopes an answer can grant and the one token a bot may declare."
+description: The four rungs that decide whether a bot asks before it acts, the six kinds of action that ask in every edition, the two scopes an answer can grant and the one token a bot may declare.
 trigger_phrases:
   - "approval ladder"
   - "why did the bot ask"
   - "grant scope"
 importance_tier: normal
-contextType: reference
-version: 1.0.14.0
+contextType: general
+version: 1.0.16.0
 ---
 
 # Bot Runs: The Approval Ladder
 
-A bot asks the operator before it acts when the ladder says the action is worth asking about. This reference names the four rungs in order, the six kinds of action that ask in every edition, the two scopes an answer can grant and the one token a bot may put in its question to raise the rung.
+Open this when a bot asked before it acted, or did not ask and you expected it to.
 
 ---
 
@@ -147,7 +147,7 @@ A malformed target exits 2 with `bots: --target: grant-target-invalid`, and `--t
 
 A permission ends when its time is up, after 20 uses or when you take it back. It stops working when the bot changes and that change is approved. `bots enable` after a disable removes every permission of that bot. `bots grants list --all` shows the ended ones and why.
 
-`bots grants revoke <grant-id>` takes one back. A question it answered opens again when its run has not started. A run that started goes on, and `bots stop <bot>` ends it. Giving the same command or place again replaces its permission. Every issue, replace, use and revoke adds one line to `grants-history.jsonl` in the identity folder, and `bots grants list --history` prints them.
+`bots grants revoke <grant-id>` takes one back. Every question it answered opens again when its run has not started, and the command names each one. A run that started goes on, and `bots stop <bot>` ends it. Giving the same command or place again replaces its permission. Every issue, replace, use and revoke adds one line to `grants-history.jsonl` in the identity folder, and `bots grants list --history` prints them.
 
 `conversation` is refused `grant-scope-unsupported`, because no store holds a conversation-wide allow. Any other value is refused as a scope that takes `once`, `deny`, `always` or `bypass`.
 

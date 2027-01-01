@@ -80,12 +80,11 @@
     "newer bare",
     "below whole",
     "below bare",
-    "earlier named",
-    "below count alone",
+     "below count alone",
     "below short command",
     "newer nothing below",
-    "earlier lines short",
-    "earlier lines bare count"
+    "earlier short",
+    "earlier bare count"
    ]
   },
   {
@@ -163,26 +162,6 @@
     "no bot",
     "no bots",
     "no messages"
-   ]
-  },
-  {
-   "name": "Group heading",
-   "layer": "molecules",
-   "folder": "group-heading",
-   "file": "src/components/group_heading.rs",
-   "gallery": "group-heading.png",
-   "states": [
-    "plain",
-    "clipped",
-    "folded",
-    "open",
-    "selected",
-    "panel needs you",
-    "panel failed",
-    "panel working",
-    "may need you",
-    "panel folded",
-    "panel narrow"
    ]
   },
   {
@@ -292,7 +271,8 @@
     "quiet diff",
     "plan all done",
     "box picked",
-    "asks"
+    "asks",
+    "note"
    ]
   },
   {
@@ -330,6 +310,7 @@
     "reported step",
     "stop question",
     "stopping",
+    "queued",
     "bare steps key",
     "long step clipped"
    ]
@@ -521,7 +502,6 @@
     "elsewhere rows",
     "filtered list",
     "a filter with no match",
-    "a folded group",
     "a scrolled list",
     "a bot with no questions",
     "a working bot that needs a look"
@@ -556,7 +536,6 @@
     "failed",
     "stopped",
     "day line",
-    "stop question",
     "a waiting question",
     "an answered question",
     "an expired fold line",

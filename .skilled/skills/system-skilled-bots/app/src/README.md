@@ -4,7 +4,7 @@ description: "The modules of the bots-ui binary: the argument parser, the loop, 
 trigger_phrases:
   - "bots-ui source modules"
   - "bots-tui src architecture"
-version: 1.0.3.0
+version: 1.0.6.0
 ---
 
 # bots-tui src: the modules of the bots-ui binary
@@ -13,7 +13,7 @@ version: 1.0.3.0
 
 ## 1. OVERVIEW
 
-`src/` holds every module of the `bots-ui` binary. `lib.rs` parses argv and opens the terminal, `app.rs` runs the loop that draws a frame and reduces the next message, `state/` owns the screen state and `update/` the reducer that turns a message into an effect. The folder reads the bots CLI's JSON verbs and writes one answer, so it opens no state file of its own.
+`src/` holds every module of the `bots-ui` binary. `lib.rs` parses argv and opens the terminal, `app.rs` runs the loop that draws a frame and reduces the next message, `state/` owns the screen state and `update/` the reducer that turns a message into an effect. The folder reads the bots CLI's JSON verbs and writes one answer, and it keeps the settings the operator changes on screen in `skilled-bots/ui.json` under the user's config folder.
 
 The modules split along one axis: what a module is allowed to touch. `cli/` is the only module that runs the bots CLI, `terminal.rs` is the only one that changes a terminal mode, `keys/` is the only one that defines a key row and only `components/` and `screens/` draw a cell. Every other module passes data between those edges.
 
@@ -66,7 +66,7 @@ src/
 ├── lib.rs          # the argument parser, the version line and the run entry
 ├── main.rs         # passes argv in and the exit code out
 ├── model.rs        # the payload shapes and the chat transcript
-├── notify_osc.rs   # the desktop notification, posted as an OSC 9 escape
+├── notify_osc.rs   # the desktop notification as OSC 9 or Kitty OSC 99
 ├── paste_burst.rs  # tells a pasted burst of keys from typing
 ├── selection.rs    # the in-app text selection and the text it holds
 ├── state/          # the screen state, its messages and the questions the screen asks of it
@@ -100,18 +100,18 @@ src/
 | `input/` | The pseudo-terminal interposer: the real terminal on a saved descriptor, a slave on descriptor 0 for crossterm's own reader, and a copy thread whose filter takes a stray mode-2031 colour-scheme report out and passes every other byte unchanged. It pauses around the editor and a stop and restores descriptor 0 on every way out. | `install`, `start`, `pause`, `uninstall`, `terminal_stdin`, `Filter` |
 | `event.rs` | The terminal events and the clock. | `EventSource`, `Clock`, `SystemClock`, `TerminalEvents`, `ScriptedEvents`, `map_key`, `map_event`, `signal_message` |
 | `external_editor.rs` | Opens the operator's `$VISUAL` or `$EDITOR` on a temp file seeded with the draft and reads the edited text back, then sweeps stale draft files. | `EditorError`, `resolve_editor_command`, `run_editor`, `sweep_stale_drafts` |
-| `notify_osc.rs` | The desktop notification, posted as an OSC 9 escape on a terminal that supports one and wrapped for tmux. | `NotificationCapabilities`, `OscBackend` |
+| `notify_osc.rs` | The desktop notification. A terminal that supports OSC 9 gets that escape. Kitty gets OSC 99. Inside tmux the OSC 9 escape is wrapped for tmux. | `NotificationCapabilities`, `OscBackend` |
 | `paste_burst.rs` | Tells a burst of pasted keys from typing on a terminal without bracketed paste, so a pasted newline does not send. | `PasteBurst`, `CharDecision`, `RetroGrab`, `FlushResult`, `retro_start_index` |
 | `terminal.rs` | The terminal guard, the signal handling and the suspend. | `Mode`, `Modes`, `CrosstermModes`, `Guard`, `suspend`, `install_signal_handler`, `take_signal`, `input_is_terminal`, `hung_up` |
 | `text/` | The pure string functions: the sanitizers, the title cleaner, the cut, the pad, the count and the age forms. | `printable`, `strip_hidden`, `title_line`, `clip`, `pad`, `count`, `tail`, `tail_within`, `words::cut_words`, `age::span`, `age::age_label`, `age::stale_label`, `age::instant`, `age::age`, `age::clock`, `age::short_date`, `age::when` |
 | `style/` | The style sheet, its types and resolver, the theme, the sizes and the ASCII table. | `SHEET`, `Sheet`, `Inks`, `Roles`, `Glyphs`, `Spacing`, `Borders`, `Colour`, `Ink`, `Role`, `Glyph`, `Look`, `Tier`, `BorderKind`, `idx`, `hex`, `tiers`, `role`, `on_top`, `glyph`, `Theme`, `Colors`, `MIN_COLS`, `MIN_ROWS`, `CHROME_ROWS`, `BODY_MARGIN`, `NARROW_BELOW`, `QUESTION_PAGE_BELOW`, `ascii_symbol` |
 | `layout/` | The three bands and the body split, a pane's geometry, the blank rows between groups and the dock and windows every panel takes. | `Bands`, `BodySplit`, `bands`, `split_body`, `split_in`, `body_rect`, `Geometry`, `geometry`, `rhythm`, `rule_rows`, `dock`, `card_view`, `draw_card`, `saw`, `chat_top_rows`, `chat_schedule_row`, `page_answer`, `Menu`, `HelpRow`, `Help`, `menu`, `help`, `pane`, `help_rows`, `palette_window`, `window_start`, `confirm_text`, `palette_confirm_shown` |
-| `components/` | The 35 visual parts of the screen, one part per file. | `clip_spans` and one draw or line builder per part, such as `header::draw_top_bar`, `sidebar::list_bot_line` and `question_card::open_line` |
-| `screens/` | The band split, the draw order, the ASCII pass, the covered-column mark, the bots list layer and the bot page. | `draw`, `draw_shell`, `ascii_pass`, `skip_covered_columns`, `bot_panel::list_lines`, `bot_page::chat_pane` |
+| `components/` | The 34 visual parts of the screen, one part per file. | `clip_spans` and one draw or line builder per part, such as `header::draw_top_bar`, `sidebar::bot_line` and `question_card::open_line` |
+| `screens/` | The band split, the draw order, the ASCII pass, the covered-column mark, the bots, health and settings lists and the bot page. | `draw`, `draw_shell`, `ascii_pass`, `skip_covered_columns`, `bot_panel::list_lines`, `bot_page::chat_pane` |
 
 `style/` holds the sheet the frame draws with. `sheet.rs` holds one line per ink, role, glyph, border and column width, `look.rs` holds the types behind those lines and the resolver, `mod.rs` holds the theme, `metrics.rs` holds the sizes the key logic reads beside the frame and `ascii.rs` maps a drawn symbol to its ASCII stand-in. [`style/README.md`](style/README.md) is the guide to changing a look.
 
-`components/` holds the parts, from the header line to the docked panels. `screens/` holds the frame: `mod.rs` splits the bands, draws the page with the bots list over the lower part of the page and fixes the draw order, `bot_panel.rs` builds the grouped list and `bot_page.rs` builds the shown bot's timeline page.
+`components/` holds the parts, from the header line to the docked panels. `screens/` holds the frame: `mod.rs` splits the bands, draws the page with the lists in the place of the input and fixes the draw order, `bot_panel.rs` builds the bots list and `bot_page.rs` builds the shown bot's timeline page.
 
 ---
 
@@ -119,7 +119,7 @@ src/
 
 | Boundary | Rule |
 |---|---|
-| Child processes | `cli/` builds the `Command` for every bots verb and helper tool. Two other spawns stand apart: `external_editor.rs` runs the operator's own editor on a draft, and `data.rs` runs `git ls-files` for the `@` file list, with a time limit. |
+| Child processes | `cli/` builds the `Command` for every bots verb and helper tool. Three other spawns stand apart. `external_editor.rs` runs the operator's own editor on a draft. `data.rs` runs `git ls-files` for the `@` file list with a time limit. `state/context.rs` runs `git rev-parse --abbrev-ref HEAD` for the checkout branch with a 500 ms limit. |
 | Terminal modes | Only `terminal.rs` turns raw mode, the alternate screen, bracketed paste and the hidden cursor on and off, and only it installs the signal handler. |
 | Terminal events | Only `input/` reads the terminal's input bytes and the size after a resize, and only `event.rs` runs the key loop over what it reads. |
 | Key table | Only `keys/` defines a `Row`. `update/` resolves a press through `keys::resolve`, `state/palette.rs` asks the same call which action a menu entry runs, and `components/footer_keys.rs` reads the table for its labels. |

@@ -1,7 +1,7 @@
 ---
 title: "Skilled Bots Install Guide"
 description: "Install the skilled bots backend, prove it with a first bot, then add the terminal screen, schedules and messaging clients, with a check after every step."
-version: 1.1.66.0
+version: 1.1.81.0
 ---
 
 # Skilled Bots Install Guide
@@ -58,7 +58,7 @@ By the end you have a `bots` command that runs a bot, one bot that has run and a
 |---|---|---|
 | Node | `^22.23.4 \|\| ^24.22.1 \|\| >=26.12.1`, the range the backend's `package.json` declares | The backend and the `bots` CLI |
 | git | Any version that can report a remote. With no `identity` in `bots/config.json`, the runtime reads your identity from `GITHUB_REPOSITORY` in the environment, then from the origin remote. An installed job keeps the identity its install pinned, whatever the config says | Every run |
-| One executor CLI on `PATH` | `runtime.kind` is one of `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-pi` or `cli-mistral-vibe`. Only `cli-codex` can write, and the others need `sandbox: read-only`. `cli-opencode`, `cli-pi` and `cli-mistral-vibe` also need `runtime.model`. `native` is refused | Every run |
+| One executor CLI on `PATH` | `runtime.kind` is one of `cli-codex`, `cli-claude-code`, `cli-opencode`, `cli-pi` or `cli-mistral-vibe`. `cli-codex` can write. The other kinds need `sandbox: read-only`. On macOS the `seatbelt: required` setting also admits a write posture for `cli-claude-code`, `cli-opencode` and `cli-pi`. `cli-opencode`, `cli-pi` and `cli-mistral-vibe` also need `runtime.model`. `native` is refused | Every run |
 | Rust | 1.92 or newer, the crate's `rust-version` | The terminal screen only |
 | Homebrew | Optional. `bots setup` and `bots setup channel` install a host tool only through `brew install <formula>`, and only after a typed yes. The three formulas are `signal-cli`, `cloudflared` and `rust`. With no brew the step prints `install <tool> from <page>, then run this again` | The Signal and WhatsApp channels and the screen build |
 | macOS, or Linux with a systemd user manager | On macOS a schedule is a launchd job. On Linux the same install writes systemd user units: a service and a timer for a cron bot (with `Persistent=true`, so a fire missed while the machine was off runs once at the next boot), a path unit on the inbox for the drain job and a restarting service for a kept-alive job, all under `~/.config/systemd/user`, through `systemctl --user` and never root. The job document stays a property list under `~/.config/skilled-bots/jobs`. Off macOS a `desktop` delivery target goes to the first linked chat, or is recorded local-only when none is linked. Section 3.12 runs bots on one always-on Linux VM | Schedules only |
@@ -86,7 +86,7 @@ Every step below ends with a check, so you know the step worked before you start
 
 ### 3.1 Run the guided setup
 
-One command takes a repository from nothing to a first bot. `bots setup` installs the runtime dependencies, creates the state root, writes `bots/config.json`, writes a first bot from a recipe, installs and enables the drain job, then offers the screen build, the Nerd Font install the screen draws its icons in and one offer per channel. Every host change waits for a typed yes.
+One command takes a repository from nothing to a first bot. `bots setup` installs the runtime dependencies, creates the state root, writes `bots/config.json`, writes a first bot from a recipe, installs and enables the drain job, then offers the screen build, the Nerd Font install and one offer per channel. The screen draws its marks as plain Unicode glyphs and needs no icon font. Every host change waits for a typed yes.
 
 Run it from the root of your checkout. The `bots` alias arrives in section 3.3, so this section spells the command out.
 
@@ -453,8 +453,8 @@ On macOS several executors log in through the keychain. A Linux host has none, s
 |---|---|---|
 | `cli-claude-code` | Run `claude setup-token` once on a machine with a browser. On a shared host use an API key instead, as the cli-claude-code skill says | The bots vault: `bots secret set claude-code-oauth-token --store file` keeps it as a 0600 file under the state root. A claude run reads it into `CLAUDE_CODE_OAUTH_TOKEN` when the environment carries none, and an exported value wins |
 | `cli-codex` | Copy `~/.codex/auth.json` from a machine where `codex login` ran, or run `codex login --device-auth` on the host | `$CODEX_HOME/auth.json`, else `~/.codex/auth.json`, at mode 0600 |
-| `cli-pi` | The `opencode-go` credential in pi's own auth store | `~/.pi/agent/auth.json` at mode 0600. [.pi/custom-providers.md](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0579f71e7c92c9ae0ab6edafec5c58d5c9aa0519/.pi/custom-providers.md) section 3 has the host-side forms |
-| `cli-mistral-vibe` | A plain `MISTRAL_API_KEY`, because the Vibe sign-in key is read from the macOS keychain | The host environment. The key bills the Mistral API budget, so a run is refused `vibe-metered-key` unless its `BOT.md` sets `metered: true`. On macOS the run uses the keychain sign-in and starts without this key, even when your shell exports one, unless `metered: true` is set |
+| `cli-pi` | The `opencode-go` credential in pi's own auth store | `~/.pi/agent/auth.json` at mode 0600. [.pi/custom-providers.md](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/732162d333e3cb34f68f074f175a33a1a78c6900/.pi/custom-providers.md) section 3 has the host-side forms |
+| `cli-mistral-vibe` | Run `vibe --setup` on the host and finish the sign-in in a browser on any device. Runs then bill the Vibe plan | `~/.vibe` of the account that runs the bots. All Vibe runs share that folder, and a copy of its token file revokes the sign-in. A plain `MISTRAL_API_KEY` in the host environment is the second way. It bills the Mistral API budget, so a run is refused `vibe-metered-key` unless its `BOT.md` sets `metered: true`. A run in a remote sandbox can use neither and is refused `executor-unavailable`. On macOS the run uses the keychain sign-in and starts without this key, even when your shell exports one, unless `metered: true` is set |
 | Any other kind | Its own login in the account's home folder | The kind's own CLI. The check below proves it the same way |
 
 **Keep metered keys out of scheduled jobs.** `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `AZURE_OPENAI_API_KEY`, `CODEX_API_KEY`, `MISTRAL_API_KEY` and `OPENAI_API_KEY` bill an API budget, not a plan. Claude Code takes `ANTHROPIC_AUTH_TOKEN`, then `ANTHROPIC_API_KEY`, over its OAuth login whenever one is set, and Codex reads `CODEX_API_KEY`, or `AZURE_OPENAI_API_KEY` for an Azure provider, as an API key login, so one stray key moves every run of that kind to metered billing. Two checks keep that from happening unchosen:
@@ -462,6 +462,7 @@ On macOS several executors log in through the keychain. A Linux host has none, s
 - `bots schedule install` refuses a job that would start with one of these keys with `metered-key-in-unit` and writes nothing, unless you pass `--metered`. It reads the job file and the scheduler's own environment: on Linux the user manager's, which every user unit starts with (`systemctl --user show-environment` lists it), and on macOS each key through `launchctl getenv`. When that read fails the install is refused `scheduler-env-unreadable`, because a failed read cannot rule a key out.
 - A key added after the install, such as a new line in `~/.config/environment.d`, is not seen by the install. Each run checks again before its child starts: a child that would start with a metered key its executor reads is refused `metered-key-in-run` (`vibe-metered-key` for Vibe), unless the bot's `BOT.md` sets `metered: true`.
 - Neither check can see a key under a custom name that a Codex provider config sets through `env_key`, so never export such a key on the host.
+- Neither check opens a login file. An API key stored with `opencode auth login` or in the auth file of Pi bills its own budget and no check names it, so store there only a key you want your bots to use.
 
 **Prove each login.** `bots setup` ends with the `executor-login` step. After one yes it sends one fixed prompt to each executor kind your bots use, each bounded at 60 seconds, and passes only when the answer is the sum the prompt asks for, which the prompt never states. Each probe starts from the environment a scheduled run gets: the scheduler's PATH and environment, the account home and the vault's login token, plus on macOS the account variables launchd hands every user job (`USER`, `LOGNAME`, `SHELL`, `TMPDIR` and `__CF_USER_TEXT_ENCODING`), which a Keychain login reads. It never takes anything else your setup shell exports. So a key or token only your shell holds does not pass the probe, and a metered key the scheduler would hand a job fails it with `metered-key-in-run`. A kind that honors the read-only sandbox is probed read-only. It never asks a status command such as `claude auth status` or `pi auth check`, because those can pass while a real prompt fails. It prints one line per kind:
 
@@ -517,7 +518,7 @@ To turn routing off, remove `gateway: true` and `budget.maxCostUsd` from the bot
 
 Bots runs unchanged on one always-on Linux VM, so your schedules keep firing with the laptop shut. Any VPS that runs a systemd Ubuntu LTS release will do, and nothing in bots depends on the provider. This section takes a fresh VM to a passing host check, then proves the move with a 7-day soak and a reboot drill. The setup ran on a rented Ubuntu 24.04 server on 2026-12-27, with the image and without it. The parts of this section that did not run there say so.
 
-**The short way with the image.** Skip the manual installs on the VM and let the image carry Node with all five tools at fixed versions. Clone this repository on the VM, enter `.skilled/skills/system-skilled-bots/docker`, export your time zone, then build and start it:
+**The short way with the image.** Skip the manual installs on the VM and let the image carry Node with all five tools. Claude Code, Codex, OpenCode and Pi-Bolt then update each day. Clone this repository on the VM, enter `.skilled/skills/system-skilled-bots/docker`, export your time zone, then build and start it:
 
 ```bash
 export TZ=Europe/Amsterdam
@@ -558,7 +559,7 @@ Clone the repository onto the checkout volume, restart the container and log in 
    ```text
    host:linger done: Linger=yes
    host:state-root done: ext4 at /
-   host:loopback done: no bots port listens outside loopback (8080, 8787, 8788, 8789, 8790, 47800)
+   host:loopback done: no bots port listens outside loopback (8080, 8787, 8788, 8789, 8790, 47810, 47800)
    host:unit-env done: no metered key
    ```
 
@@ -793,7 +794,7 @@ This nftables recipe is written here for the operator to apply on the VM after O
 
 A backup packs the whole state root and encrypts it with an age public key. The tar stream pipes straight into age. No readable copy of your state lands on a disk. The server holds only the public key. A stolen server therefore gives away no old backup.
 
-**Install age first.** On Debian or Ubuntu run `sudo apt install age`. On macOS run `brew install age`. Check with `age --version`. The verb refuses with this install instruction when age is missing.
+**Install age first.** On Debian or Ubuntu run `sudo apt install age`. On macOS run `brew install age`. Check with `age --version`. The verb refuses with this install instruction when age is missing. A new age makes keys whose public half starts with `age1pq1`, and an old age cannot read them. Version 1.1.1 from Debian 12 refuses such a key with `unknown identity type`. Install the version named in `docker/versions.env` from the age releases then, on every machine that opens the backup.
 
 **Make the key pair on a machine you keep.** Run `age-keygen -o <key-file>` there. The command prints a public key line. Keep the key file off the bot host. Keep it at mode 0600. Keep the backup file somewhere else again. Lose the private key and every backup made for it is useless. Prove one restore before you trust a backup.
 
@@ -805,7 +806,7 @@ Then write the backup:
 bots host backup <file> --recipient <age-public-key>
 ```
 
-`--public-key` names the same flag. The parent folder of `<file>` must exist. An existing file at `<file>` is replaced only after the new backup encrypts cleanly. The success line reads `bots: backup written to <file> (<n> bytes, <n> files)`. Back up before an upgrade. Back up before you move hosts. Back up on whatever rhythm suits you by copying the one file with a tool you already have. The verbs build no schedule of their own.
+`--public-key` names the same flag. The parent folder of `<file>` must exist. An existing file at `<file>` is replaced only after the new backup encrypts cleanly. The success line reads `bots: backup written to <file> (<n> bytes, <n> files)`. Back up before an upgrade. Back up before you move hosts. Back up on whatever rhythm suits you by copying the one file with a tool you already have. The verbs build no schedule of their own. With the Docker image and the vault of section 3.16, section 3.19 fetches one each night without a hand on the server.
 
 File-backed secrets come back inside the encrypted backup. A secret in the macOS keychain does not. The status index does not either. The index is built again by the first status read on the new host.
 
@@ -862,7 +863,7 @@ In `bots/config.json`:
 - `browser: true` with an empty or missing `egress.allow` list is refused `browser-needs-sites` when the definition parses. A value other than true or false is refused `browser-invalid`.
 - The repository config must set `egress.enforce` to true. A run without it is refused `browser-needs-egress` before any child starts.
 - The host must run Linux. A run on macOS is refused `browser-needs-linux`. There is no window and no desktop session to borrow.
-- `bots setup --check` adds a `host:browser` row only when a bot in the checkout asks for the browser. The row names the missing piece in plain words. A missing piece can be the egress switch or bubblewrap or a user namespace that does not open or Chromium or `agent-browser` or the Chromium start script. The bots image of [docker/README.md](./docker/README.md) holds Chromium and `agent-browser` and bubblewrap, so a container host needs no separate tool installs. A pass reads `host:browser done: on Linux with egress enforced and the browser tools installed`. When `flock` is missing the row still passes and adds that a browser killed hard can block its profile. On a host without the image the row does not read the Chromium policy. Install it once with `sudo install -D -m 0644 .skilled/skills/system-skilled-bots/docker/chromium-policy.json /etc/chromium/policies/managed/bots.json`, because the browser start ends with exit 5 without it. `BOTS_CHROMIUM` names a Chromium that is not on the path. That program has to stand outside your home folder, the state root and the checkout, because the browser cannot read those. The `/doctor:bots` route runs `node .skilled/bin/bots.cjs setup --check --json` and shows the same row.
+- `bots setup --check` adds a `host:browser` row only when a bot in the checkout asks for the browser. The row names the missing piece in plain words. A missing piece can be the egress switch or bubblewrap or a user namespace that does not open or Chromium or `agent-browser` or the Chromium start script or the forwarder `forward.mjs`. The bots image of [docker/README.md](./docker/README.md) holds Chromium and `agent-browser` and bubblewrap, so a container host needs no separate tool installs. A pass reads `host:browser done: on Linux with egress enforced and the browser tools installed`. When `flock` is missing the row still passes and adds that a browser killed hard can block its profile. On a host without the image the row does not read the Chromium policy. Install it once with `sudo install -D -m 0644 .skilled/skills/system-skilled-bots/docker/chromium-policy.json /etc/chromium/policies/managed/bots.json`, because the browser start ends with exit 5 without it. `BOTS_CHROMIUM` names a Chromium that is not on the path. That program has to stand outside your home folder, the state root, the checkout and `/tmp`, because a run covers those folders. The row fails and names the folder when Chromium stands in one of them. The `/doctor:bots` route runs `node .skilled/bin/bots.cjs setup --check --json` and shows the same row.
 
 **Switch it off.** Remove `browser: true` or set it to `false`. The next run starts no browser process and hands the bot no browser skill. The edit changes `BOT.md`, so it drifts the recorded approval as any definition edit does. Approve the change with a hand run or `bots enable <id>` before an unattended fire uses it.
 
@@ -932,7 +933,7 @@ Your Mac needs FileVault on. Your Mac and the server both need Tailscale signed 
    sudo .skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh setup --size 20 --ssh-key '<public key line from the Mac>' --time-zone Europe/Amsterdam
    ```
 
-   Replace `20` with the vault size in gigabytes that you need. At least 5 GB have to stay free beside it for the image. Use the time zone your schedules should follow. Every later start uses it. Keep this checkout where it is, because the server starts the container from its docker folder. Setup shows the recovery key once. Copy it into your password manager while it is on screen. Type it back when setup asks. Setup then prints the fingerprint of the SSH host key of the server. Note that fingerprint. Setup waits up to 15 minutes for the Mac. Leave that terminal open. When the Mac is paired, setup ends and the vault stays open. It makes the folders `checkout`, `state`, `home`, `tmp`, `var-tmp` and `logs` inside the vault for the bots user.
+   Replace `20` with the vault size in gigabytes that you need. At least 5 GB have to stay free beside it for the image. Use the time zone your schedules should follow. Every later start uses it. Keep this checkout where it is, because the server starts the container from its docker folder. Setup shows the recovery key once. Copy it into your password manager while it is on screen. Type it back when setup asks. Setup then prints the fingerprint of the SSH host key of the server. Note that fingerprint. Setup waits up to 15 minutes for the Mac. Leave that terminal open. When the Mac is paired, setup ends and the vault stays open. It makes the folders `checkout`, `state`, `home`, `tmp`, `var-tmp`, `logs`, `agents-home`, `agents-work`, `agents-tmp`, `agents-var-tmp` and `agents-logs` inside the vault for the bots user.
 
    When setup stops before it prints the fingerprint, it kept no vault. Run it again. When the wait for the Mac ends or the server restarts after that, the vault is fine. Open it with `sudo server-vault unlock` and the recovery key if `sudo server-vault status` says `locked`, then run `sudo server-vault pair`.
 
@@ -1020,6 +1021,275 @@ docker compose --env-file versions.env up -d
 ```
 
 The plain volumes start empty when the vault came before the first login. Restore the backup inside the container before the first schedule, as section 3.14 shows. The closed vault file stays on the disk until you delete it yourself. Delete it only after the restore check passes. Plain volumes hold readable data again after the restore.
+
+### 3.17 Run normal agent work on the server (optional)
+
+The second container `agents` runs ordinary Claude Code sessions from the same image, without a `BOT.md`. It has its own home and work folder and mounts no bot data. It updates Claude Code, Codex, OpenCode and Pi-Bolt by itself once a day, as [docker/README.md](./docker/README.md#daily-tool-updates) explains. From your Mac, `bots cloud` starts a job, follows it and fetches its commits under `refs/cloud/<job>`.
+
+**What it needs.** The Docker host and image of section 3.12, with its compose file or both compose files and both services in place. A host with more memory than the 12 GB limit of `agents` and the 2 GB limit of `bots` together, or a lower limit as the end of this part shows. Free disk space on the server above the `minFreeDiskGb` floor of `bots/config.json`, 5 GB by default. A Mac that reaches the server over `ssh` without a password prompt and already holds the host key of the server. Two logins inside the container `agents`, one for Claude Code and one for OpenCode Go.
+
+**On a server that already runs the bots.** Use the plain form on a host without the vault. Use the encrypted form on a host with the vault of section 3.16. On the encrypted form, every compose command needs both `-f` options.
+
+1. On the server, update the checkout that holds this repository with `git pull`. On the encrypted form, replace the installed vault script before any container starts on the new compose files:
+
+   ```bash
+   sudo install -m 755 .skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh /usr/local/sbin/server-vault
+   ```
+
+   An existing vault gets the five new agent folders on its next unlock. The script creates each missing folder `agents-home`, `agents-work`, `agents-tmp`, `agents-var-tmp` and `agents-logs` inside `/srv/bots-vault`. It sets the owner to `10001:10001` and the mode to `0700`. Existing files and folders stay as they are. A symlink or a file at one of those paths makes the mount refuse.
+
+2. Build the image from the docker folder. Export your time zone first, as step 3 of [docker/README.md](./docker/README.md) shows. Plain form:
+
+   ```bash
+   docker compose --env-file versions.env build
+   ```
+
+   Encrypted form:
+
+   ```bash
+   docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml build
+   ```
+
+   A new image is needed for the `agents` entrypoint and its start script.
+
+3. Start both services. Plain form:
+
+   ```bash
+   docker compose --env-file versions.env up -d
+   ```
+
+   Encrypted form, for an existing vault:
+
+   ```bash
+   sudo server-vault lock
+   sudo server-vault unlock
+   ```
+
+   The lock stops your bots for the moment between the two commands, so choose a time without a run. The unlock creates the five folders if they are missing and starts both services with both compose files. You can let the Mac job of section 3.16 unlock the vault instead of typing the recovery key. On a host whose vault already holds the five folders, start both services with:
+
+   ```bash
+   docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d
+   ```
+
+   Wait until `ps` shows both `bots` and `agents` as `(healthy)`. Plain form:
+
+   ```bash
+   docker compose --env-file versions.env ps
+   ```
+
+   Encrypted form:
+
+   ```bash
+   docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml ps
+   ```
+
+4. Log in both tools inside the container `agents`. The login lives in the home folder of `agents`, separate from the bot logins. Plain form:
+
+   ```bash
+   docker compose --env-file versions.env exec agents claude auth login
+   docker compose --env-file versions.env exec agents opencode auth login
+   ```
+
+   Encrypted form:
+
+   ```bash
+   docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml exec agents claude auth login
+   docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml exec agents opencode auth login
+   ```
+
+   A full Claude login is needed for the Claude app switch. A `setup-token` login does not turn the switch on. The OpenCode Go login lets an agent start OpenCode Go workers.
+
+5. On the Mac, from the root of your checkout, store the server address and check it:
+
+   ```bash
+   bots cloud setup --server <user>@<host>
+   bots cloud setup --check
+   ```
+
+   Add `--key <file>` to the setup line when the server needs a private key file. The setup stores the address in one owner-only settings file at `~/.local/share/bots-cloud/server.json`. The check prints each step. It ends with `ok Claude login: present` and `ok OpenCode Go login: present`. A missing OpenCode Go login is a warning. A missing Claude login blocks the check. When the check prints `missing container`, start the `agents` service as step 3 shows.
+
+6. Start a first small job and fetch it:
+
+   ```bash
+   bots cloud start --name first-job <<'TASK'
+   Add a short note at the root of this repository that lists the files there, then commit the change.
+   TASK
+   bots cloud list
+   bots cloud show first-job
+   ```
+
+   Wait until `list` shows `finished`. Then fetch its commits:
+
+   ```bash
+   bots cloud fetch first-job
+   ```
+
+   The fetch prints the line `git diff --name-only <base>..refs/cloud/first-job` with the real values. Run it and read every changed file that can act on the Mac before you land the commits. Landing happens on the Mac.
+
+**Limits.**
+
+- An agent sees one commit and no older history. Each start sends only the current commit of the Mac checkout.
+- A job copy holds only what git tracks, so it has no installed packages, git hooks, plugins or extensions. A project that wants them tracks a file `.bots-cloud-setup.sh` at its root. Each start runs that file in the new copy, before the agent begins and for ten minutes at most.
+- An agent gets the MCP servers of `.mcp.json` only when that setup passed. Without the file or after a failed setup it gets none.
+- `bots cloud remove` names each file that git ignores and the setup did not make. A project whose hooks write such files lists them in a tracked file `.bots-cloud-throwaway`, see section 4.7 of [USER-GUIDE.md](./USER-GUIDE.md).
+- The setup runs with the logins of the `agents` container, like the agent itself. Read a change to it before you start a job.
+- Codex keeps the hooks of the project off in a job copy, because a person approves them for each folder.
+- The server has no GitHub login. `fetch` brings the commits to `refs/cloud/<job>` on the Mac. Landing and pushing happen on the Mac.
+- Uncommitted files stay on the Mac. A start sends only the committed state and prints a note when the checkout has uncommitted changes.
+- A restart of the server stops a running job. `list` shows it as stopped, and `bots cloud tell <job>` continues it with its conversation.
+- The `agents` service has a memory limit of 12 GB. Change the line `mem_limit: 12g` under `agents` in `docker/compose.yaml` and run the start command of step 3 again to use another limit.
+
+To remove the agent work alone, without touching the bots, see section 7 and the Remove part of [docker/README.md](./docker/README.md).
+
+### 3.18 Keep the server disk free (optional)
+
+A full disk stops bot runs, agent jobs and Docker itself. This part sets a limit on what Docker keeps, chooses when you want a warning and shows what you can clean. It works on any Linux server that runs the containers of section 3.12, with or without the encrypted folder of section 3.16. A Mac is not needed.
+
+**What uses the space.** These sizes come from one server in December 2026. Yours differ, so read your own with `show` below.
+
+| Part | Seen size | Does it grow by itself? |
+|------|-----------|-------------------------|
+| The image | 4.3 GB each version | Yes, an old version stays after an update |
+| Docker build cache | about 7 GB for each build, 17 GB after some weeks | Yes. Without a limit of yours, recent Docker versions allow it most of the disk |
+| The checkout and the logins of the bots | about 10 GB | Slowly |
+| Agent jobs | one copy of your project each | Yes, until you remove a finished job |
+| Bot copies | one copy of your project each | Hardly, a daily clean-up removes the finished ones |
+
+**Choose your sizes.** Pick the row that is closest to your server. The numbers are advice and no rule.
+
+| Free disk of the server | Encrypted folder | Build cache limit | Warning limits |
+|-------------------------|------------------|-------------------|----------------|
+| About 80 GB | 30 GB | 5 GB | Leave the default |
+| About 150 GB | 60 GB | 10 GB | Leave the default |
+| 250 GB and more | 80 GB or more | 10 to 20 GB | For example 40 GB for the server and 15 GB for the bots |
+
+The default warns when less than 15 percent of a disk is free. That fits most servers, because it grows with the disk. Name your own limits when a project is large: keep room for one image build, about 15 GB, and for the agent jobs you run at once. A run is refused below `minFreeDiskGb`, 5 GB by default, so each warning limit belongs well above that number.
+
+**Set it up.** On the server, from the folder of the checkout:
+
+```bash
+sudo bash .skilled/skills/system-skilled-bots/backend/scripts/server-space.sh setup --cache-gb 10
+```
+
+Each option is free to leave out, and a later `setup` changes only what you name:
+
+| Option | What it sets |
+|--------|--------------|
+| `--cache-gb <n>` | How much build cache Docker keeps. The other Docker settings stay, and the old file is kept beside the new one |
+| `--server-gb <n>` | Warn when the server disk has less free space than this |
+| `--bots-gb <n>` | Warn when the disk with the bot data has less free space than this |
+| `--bots-path <folder>` | Where the bot data lies, when it has a disk of its own and no encrypted folder |
+
+Write `default` in place of a warning limit to go back to the 15 percent. When the bot data lies on the server disk itself, that one disk is held to the higher of your two limits. The setup stops and changes nothing when your Docker settings already hold cache rules of their own, because Docker would then ignore this limit.
+
+The cache limit works after a restart of Docker. **The restart stops every container, so a running bot or agent job ends.** Look for running work first, with `bots list` and `bots cloud list`. Then run the line that the setup prints:
+
+```bash
+sudo systemctl restart docker
+```
+
+**Look at any time.** `check` compares the free space with your limits. `show` adds what Docker uses and the clean-up line for each part. Neither one deletes anything:
+
+```bash
+server-space check
+server-space show
+```
+
+**Get the warning.** Choose the way that fits you:
+
+- **On your Mac**, when it already unlocks the server as section 3.16 shows. The same job then asks once a day and shows a notification while the space is low. On a server that was set up before this part existed, renew its door once and install the job again. Neither step needs a key:
+
+  ```bash
+  # on the server, from the checkout
+  sudo bash .skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh update-door
+  # on the Mac, from the checkout
+  .skilled/skills/system-skilled-bots/backend/scripts/mac-unlock.sh install-job
+  ```
+
+- **From the server itself**, with any alert you already use. `check` exits 0 with enough space, 3 when it is low and 4 when it cannot measure. This cron line runs it each morning and calls a program of yours when it is not 0:
+
+  ```text
+  0 8 * * * /usr/local/sbin/server-space check || /usr/local/bin/your-alert
+  ```
+
+- **From a monitoring service** that can run a command over SSH. Let it run `server-space check` and alert on the exit code.
+
+The Mac shows nothing while it sleeps or is switched off. Use the second way when the server must warn you without it.
+
+**When it is low.** Start with the part that `show` names as the largest:
+
+1. `docker builder prune` empties the build cache. The next build takes longer.
+2. `docker image prune` removes images that no name points to. Remove an old version by its name with `docker image rm`, after the new one has proven itself.
+3. `bots cloud list` shows the agent jobs. Fetch the commits of a finished job, then remove it with `bots cloud remove <job>`.
+4. `bots host trees` lists the bot copies that stay and why.
+5. A larger encrypted folder is the last step of section 3.16. The server disk needs the room first.
+
+Never use `docker system prune --volumes`. It can delete the volumes that hold your logins and bot data while the containers are stopped.
+
+### 3.19 Fetch a backup to your Mac each night (optional)
+
+This part needs the vault and the paired Mac of section 3.16. Your Mac asks the server for one encrypted backup each night and keeps the newest 14. The server never reaches your Mac and cannot open its own backups.
+
+**Where the private key lies.** The private key stays on your Mac, with a copy in your password manager. It never goes to the server. The nightly job does not need it and does not read it. You need it only to open a backup. Without the key and its copy, every backup is useless.
+
+**Set it up.**
+
+1. On the Mac, install age with `brew install age` and make the key pair:
+
+   ```bash
+   mkdir -p ~/.config/bots-backup && chmod 700 ~/.config/bots-backup
+   (umask 077; age-keygen -o ~/.config/bots-backup/key.txt)
+   ```
+
+   The command prints a public key that starts with `age1`. Copy the whole content of `key.txt` into your password manager now.
+
+2. Update the code in both places. In the checkout volume of the `bots` container, pull this version and restart the container, because the running `bots host serve` has to know the backup. On the server, pull the checkout you ran the vault setup from and renew the door from its root:
+
+   ```bash
+   sudo .skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh update-door
+   ```
+
+3. On the server, store the public key. The command takes only a key that starts with `age1`:
+
+   ```bash
+   sudo server-vault backup-key <age-public-key>
+   ```
+
+4. On the Mac, from the root of your checkout, fetch one backup by hand and then install the job:
+
+   ```bash
+   .skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh run
+   .skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh install-job
+   ```
+
+**What happens each night.** The job looks every 15 minutes whether a backup is due. One is due each night from 03:00. A Mac that slept fetches it after it wakes. The server then does this:
+
+1. `bots host serve` starts no new job and stops the channel listeners, the event intake and the bridge. The credential gateway, the Signal daemon and the tunnel run on, because they write no bot data by themselves.
+2. The host goes to standby and waits at most 10 minutes for a run that is busy.
+3. It packs and encrypts the bot data inside the vault and becomes active again. The listeners start again. A schedule that fell due in between runs once now.
+4. The encrypted bytes go to your Mac, followed by their length and SHA-256.
+
+The bots stand still for steps 2 and 3 only, so a slow connection does not hold them up. A webhook that arrives while the intake is stopped is not received. Some senders do not send it again.
+
+The Mac gives a file its name only after the length and the checksum fit. A broken answer never touches a file you already have. After a failed try the job waits an hour, or 15 minutes when SSH made no connection. The log line then ends with the words of SSH, so a server that is off reads different from a host key that changed. After two nights without a good file you get one notification.
+
+**When a backup is stopped.** A killed backup or a server that restarts in the middle leaves a mark in the state root. `bots host serve` finds the mark and gives the role back. A host that was on standby before stays on standby. A role you set with `bots host role` during a backup stands, and that backup ends without a file.
+
+**Test a restore once.** Do this before you trust the backups. Use a checkout of the same repository on your Mac with its dependencies installed as in section 3.2. The state goes into a throwaway folder, so nothing of your Mac changes:
+
+```bash
+trial="$(mktemp -d)"
+newest="$(ls ~/.local/share/bots-backup/files/bots-*.age | tail -n 1)"
+SKILLED_BOTS_STATE_ROOT="$trial/state" bots host restore "$newest" --private-key ~/.config/bots-backup/key.txt
+SKILLED_BOTS_STATE_ROOT="$trial/state" bots list
+rm -rf "$trial"
+```
+
+`bots list` shows the bots and open questions of the server. The restore also names each login and schedule that a new host needs again. The folder holds readable logins until the last line removes it. Section 3.14 shows the restore on a real new host.
+
+**Check:** `.skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh status` shows the job, the number of backups, the newest file and the last log lines. The files lie in `~/.local/share/bots-backup/files`.
+
+**Remove it.** On the Mac, `.skilled/skills/system-skilled-bots/backend/scripts/mac-backup.sh remove-job` stops the job and keeps the files. Delete `~/.local/share/bots-backup` when you want no backup any more. Keep the private key as long as you keep one backup file. The public key on the server opens nothing and can stay.
 
 ---
 
@@ -1233,24 +1503,34 @@ cp -a ~/.local/state/system-skilled-bots ~/bots-state-before-upgrade
 
 The copy holds your secrets as readable files, so keep it on this host only and delete it once the upgrade is good. In the Docker container the two folders are `/srv/bots/state` and `/home/bots/state-before-upgrade`.
 
-On a Docker host, also keep the current image under a second name before you rebuild, so the old tools can start again on the same volumes:
+On a Docker host, also keep the current image under a second name before you rebuild, so the old tools can start again on the same volumes. Run this in the docker folder, where the old compose file names the image that runs now:
 
 ```bash
-docker tag skilled-bots:1.0.0 skilled-bots:before-upgrade
+docker tag "$(grep -m1 'image: skilled-bots:' compose.yaml | awk '{print $2}')" skilled-bots:before-upgrade
 ```
+
+When Docker refuses that with an invalid name, the compose file names no image of the bots. Read the name with `docker ps` then and put it in the place of the part in quotes.
 
 An upgrade is a pull, the same dependency install and a rerun of `bots setup`. The state root sits outside your checkout, so run records, memory and stored secrets survive it.
 
+**On a Docker host, the update can prove itself.** Run `sudo .skilled/skills/system-skilled-bots/backend/scripts/server-update.sh apply` from the checkout instead of the manual rebuild below. It prints the exact commands, waits for one typed yes, arms a timer with its units and records the old image and the old checkout commits in `/var/lib/server-update` before it changes any container. The timer checks over a window of 600 seconds of watch by default that the new version runs, the host status is healthy and the heartbeat moves. When the window ends without them, it puts the old image and the old checkout back in the order named in the script comment above its rollback and writes `host-update-report.json` in `/var/lib/server-update`. Read the outcome with `sudo /usr/local/sbin/server-update status --json`. The [Docker README](./docker/README.md) names the pauses that hold the countdown and never roll back. The manual steps below arm no timer.
+
 1. Pull the new code into your checkout with `git pull`.
-2. Repeat the dependency install from section 3.2, both `npm ci` commands, because the backend's own modules and the deep-loop modules it imports both change.
-3. Rerun `bots setup`. Every step is re-checked live, so the run resumes where the last one stopped instead of trusting its own record.
-4. Rebuild the screen when `bots ui` refuses it.
-5. Reinstall a schedule that `bots status` reports as `needs-reinstall`.
-6. On a host you put on standby, run `bots host role active` once the checks read right. Until then no schedule fires.
+2. On a server with the encrypted vault of section 3.16, replace the installed vault script right after the pull in the checkout on the server itself, not inside the container. An unlock with the old script does not understand the new compose files. From the root of that checkout:
 
-**A host set up before version 1.7.0.0.** The packages and the built screen still lie in the old folder `runtime/` after the pull, where nothing reads them any more.
+   ```bash
+   sudo install -m 755 .skilled/skills/system-skilled-bots/backend/scripts/server-vault.sh /usr/local/sbin/server-vault
+   ```
 
-- Do steps 2 and 3 before the next scheduled run. Until then a run stops with `packages-missing` and names `bots setup`.
+3. Repeat the dependency install from section 3.2, both `npm ci` commands, because the backend's own modules and the deep-loop modules it imports both change.
+4. Rerun `bots setup`. Every step is re-checked live, so the run resumes where the last one stopped instead of trusting its own record.
+5. Rebuild the screen when `bots ui` refuses it.
+6. Reinstall a schedule that `bots status` reports as `needs-reinstall`.
+7. On a host you put on standby, run `bots host role active` once the checks read right. Until then no schedule fires.
+
+**A host set up before version 0.8.0.0.** The packages and the built screen still lie in the old folder `runtime/` after the pull, where nothing reads them any more.
+
+- Do steps 3 and 4 before the next scheduled run. Until then a run stops with `packages-missing` and names `bots setup`.
 - `bots setup` offers to build the screen at its new place. The build command of section 4.1 does the same.
 - Installed jobs stay valid, because the files they start did not move.
 - Once a bot runs again, you may delete `runtime/node_modules` and `runtime/bots-tui/target` in the skill folder by hand. No command deletes them.
@@ -1258,7 +1538,7 @@ An upgrade is a pull, the same dependency install and a rerun of `bots setup`. T
 
 **The way back.** Keep the copy until the new version reads everything you hold. When it does not:
 
-1. Put the old code back first, with `git checkout <old tag>` in your checkout and the two `npm ci` commands of section 3.2 as the guide of that tag prints them. Before version 1.7.0.0 the first one names the folder `runtime` instead of `backend`. On a Docker host run `docker tag skilled-bots:before-upgrade skilled-bots:1.0.0`, then `docker compose --env-file versions.env up -d --no-build` in the docker folder, because the tools live in the image and the bots code on the checkout volume. With the encrypted vault of section 3.16, run `docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d --no-build` there instead.
+1. Put the old code back first, with `git checkout <old tag>` in your checkout and the two `npm ci` commands of section 3.2 as the guide of that tag prints them. Before version 0.8.0.0 the first one names the folder `runtime` instead of `backend`. A tag before v4.2.2.3 has no docker folder, so on a Docker host go back no further than that one. On a Docker host, in the docker folder, run `docker tag skilled-bots:before-upgrade "$(grep -m1 'image: skilled-bots:' compose.yaml | awk '{print $2}')"`, then `docker compose --env-file versions.env up -d --no-build`, because the tools live in the image and the bots code on the checkout volume. With the encrypted vault of section 3.16, run `docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml up -d --no-build` there instead.
 2. Read with the old code before you restore anything: `bots inbox`, `bots runs`, `bots remember --list --bot <id>`, `bots secret list` and one conversation. What reads in full is safe to keep. A kind the old code refuses by name was written in a newer form.
 3. Put the copy back only when one of these reads is wrong. Stand the host down, move the state root aside and copy `~/bots-state-before-upgrade` to its place with `cp -a`. Work done after the copy is then only in the folder you moved aside. A release without `bots host restore` cannot read the encrypted backup, so this step uses the plain copy.
 4. Never repair a single state file by hand. It can disagree with the files beside it.
@@ -1317,6 +1597,23 @@ Remove the channel setups first, then the setup record, then the schedules, then
 4. Switch each channel off with `bots channel unlink <channel>`. It removes the channel's linked chats and leaves the secret name in the channel config.
 5. Remove each stored secret with `bots secret forget <name>`. It removes the name from the vault index and the value from both stores.
 6. Remove the state root. The default is `~/.local/state/system-skilled-bots`. If you moved it, `bots status` prints the index path in its first line and the root is the folder above the `index` folder. Deleting the root deletes the run records, the memory files and the secret file store for every repository on this machine, not just this one, because the root spans every identity. There is no undo. The next run makes the folders it needs again, with no history in them.
+
+**Remove agent work alone.** This removes the `agents` service and its data and leaves the `bots` service and every bot volume untouched. Plain form:
+
+```bash
+docker compose --env-file versions.env rm -s -f agents
+docker volume rm skilled-bots_agents-home skilled-bots_agents-work
+```
+
+Encrypted form, while the vault is open:
+
+```bash
+docker compose --env-file versions.env -f compose.yaml -f compose.vault.yaml rm -s -f agents
+docker volume rm skilled-bots_agents-home-vault skilled-bots_agents-work-vault skilled-bots_agents-tmp skilled-bots_agents-var-tmp skilled-bots_agents-logs
+sudo rm -rf /srv/bots-vault/agents-home /srv/bots-vault/agents-work /srv/bots-vault/agents-tmp /srv/bots-vault/agents-var-tmp /srv/bots-vault/agents-logs
+```
+
+This loses every agent job, its copy and its record, the agent sessions and conversations, both logins of the `agents` container, the Claude app switch with its log and the agent logs. The bots keep their container, their three volumes and their three vault folders. The compose files still name the `agents` service, so a later `up -d` starts it again on empty volumes or folders. Remove the `agents` service and the `agents-net` network from the compose files when the service should stay gone.
 
 The two setup removals, on a repository where neither record holds anything:
 
@@ -1435,9 +1732,10 @@ Each row names the line you see, what produced it and the one thing that clears 
 ## 9. RELATED RESOURCES
 
 - [USER-GUIDE.md](./USER-GUIDE.md) holds the task-led guide to running and answering bots day to day. Section 4.5 covers `bots grants list`, 4.6 `bots runs`, 5.1 `bots schedule preview`, 8.2 `bots workflow check` and 8.3 `bots intake listen`.
-- [README.md](./README.md) holds what the skill is, its four modes and where each file lives.
+- [README.md](./README.md) holds what the skill is, its five modes and where each file lives.
 - [assets/bot-template.txt](./assets/bot-template.txt) holds the `BOT.md` template every bot starts from, with a comment on each key.
 - [skilled-bot-creation/SKILL.md](./skilled-bot-creation/SKILL.md) holds the create mode, which writes or edits one `BOT.md`.
 - [skilled-bot-execution/SKILL.md](./skilled-bot-execution/SKILL.md) holds the run mode, which starts a run, drains the queue and answers a needs-you item.
 - [skilled-bot-scheduling/SKILL.md](./skilled-bot-scheduling/SKILL.md) holds the schedule mode, which installs, enables, pauses and removes a launchd schedule, or systemd user units on Linux.
+- [skilled-bot-cloud/SKILL.md](./skilled-bot-cloud/SKILL.md) holds the cloud mode, which runs a normal task on the server, follows the job and fetches its commits.
 - [skilled-bot-status/SKILL.md](./skilled-bot-status/SKILL.md) holds the status mode, which reads installed bots, last runs, deliveries, activity and routines.

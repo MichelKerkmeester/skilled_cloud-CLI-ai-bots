@@ -5,7 +5,7 @@ trigger_phrases:
   - "bots-ui style sheet"
   - "change a colour a weight or a glyph"
   - "terminal style inks and roles"
-version: 1.0.2.0
+version: 1.0.4.0
 ---
 
 # bots-tui src/style: the style sheet and its resolver
@@ -16,7 +16,7 @@ version: 1.0.2.0
 
 `style/` decides how bots-ui looks. `sheet.rs` holds every value the screen draws with, one line per entry, and `look.rs` holds the types behind those entries and the resolver that turns a role into a ratatui `Style`. A component takes a `Look` and names a role or a key, so the value is decided here and nowhere else.
 
-The sheet has seven parts: 39 inks, 76 roles, 26 glyphs, the spinner frames, one border, two column widths and the surface pairs. The frames come in two sets: the working mark's ten braille frames `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` with their four ASCII stand-ins, which every working mark but the working line draws, and the working line's own four star frames `✻ ✽ ✶ ✢` with their one ASCII stand-in `*`. An ink is a colour of three tiers. A role is an ink, an optional background and the weights it adds, with a second weight set for the 16-colour tier. A glyph is the character and the ASCII stand-in for it. A surface pair is a fill and the inks chosen against it. The parts are closed lists, so a role, a glyph or a width the sheet does not name does not compile.
+The sheet has seven parts: 38 inks, 76 roles, 25 glyphs, the spinner frames, one border, two column widths and the surface pairs. The frames come in two sets: the working mark's ten braille frames `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` with their four ASCII stand-ins, which every working mark but the working line draws, and the working line's own four star frames `✻ ✽ ✶ ✢` with their one ASCII stand-in `*`. An ink is a colour of three tiers. A role is an ink, an optional background and the weights it adds, with a second weight set for the 16-colour tier. A glyph is the character and the ASCII stand-in for it. A surface pair is a fill and the inks chosen against it. The parts are closed lists, so a role, a glyph or a width the sheet does not name does not compile.
 
 There is one sheet. `SHEET` is the sheet as written, chosen for a dark page, and its palette follows the operator's Claude Code theme Orca, one named ink per meaning: one muted grey (247, `#a1a09f`) for secondary text, times, meta, thoughts and the footer words alike, light blue (153, `#a5d5fe`) for the accent, for what points somewhere and for a run at work and its verb, pale yellow (229, `#fefdc2`) for what waits on you, glyph and words alike, green (155, `#b4fa72`) for a finished run and for added lines, red (209, `#ff8272`) for a failure and for removed lines, and amber (178, `#eab308`) for a stale reading and for a danger or a hidden part on a card. It draws a ruled frame whose one box is the open question on a wide page: grey `#3f3f46` rules, bold white pane titles and no chip behind the shown open-bot tab, which draws in reverse video. Its two fills are the band behind the picked row, `#2a2726`, and the `#221f1e` band behind the operator's own chat line. [`../../design-system/DESIGN.md`](../../design-system/DESIGN.md) writes the sheet down as a style reference, and the `design_md` test fails when an ink here and its row there disagree. `DARK` is `SHEET` unchanged. The system and dark themes draw `SHEET`, and Mono draws it with every colour dropped.
 
@@ -39,7 +39,7 @@ See the result in every component:
 cargo test -q --locked --manifest-path .skilled/skills/system-skilled-bots/app/Cargo.toml --test gallery -- --nocapture
 ```
 
-The run prints every component in all 131 states with colour, and writes the same frames under the target folder so two runs can be compared.
+The run prints every component in all 269 states with colour, and writes the same frames under the target folder so two runs can be compared.
 
 ### 2.2 A weight
 
@@ -112,7 +112,7 @@ A value is a terminal word such as `CYAN`, `DEFAULT` for the reader's own foregr
 
 `word` and `idx` set all three tiers to the same value, and `hex` sets all three to a 24-bit value, so a tier that cannot take truecolor receives that value and the terminal decides what to draw. `tiers(c16, c256, rgb)` is the builder for a colour that must differ per tier.
 
-There are 39 inks. Twelve carry a meaning: `text`, `dim`, `accent`, `stale`, `error`, the six run states and `unknown`. Four colour a fenced code block: `code`, `keyword`, `literal` and `added`. Three carry the ruled frame: `rule` for the screen's rules and the pane rules, `dash` for the dashed rules inside a prompt and `band` for the fill behind the operator's own chat line. The 16-colour tier holds no grey fill, so the band draws only at 256 colours and at truecolor. Three more are `faint`, `failed_dot` and `hover`. Five are fills: `question_band` behind the question chip and the ANSWER mode's mark in the footer, `card_surface` on a decision card, `error_surface` on an error outcome block, `button` behind a button at rest and `button_lit` behind the chosen one and the one under the pointer. Six draw a run: `thought` for a bot's thinking, `box_text` for what a tool printed, `box_error` for a failure and a removed line in a box, and the grounds `box_running`, `box_done` and `box_failed` of a tool's box. The last six ground a diff's changed lines: `add_row` behind a line a diff adds, `add_gutter` behind its number column and `add_word` behind the words it changed, and `del_row`, `del_gutter` and `del_word` the same behind a removed line. Like the box grounds, none of the six draws at the 16-colour tier, under Mono or in an ASCII frame.
+There are 38 inks. Twelve carry a meaning: `text`, `dim`, `accent`, `stale`, `error`, the six run states and `unknown`. Four colour a fenced code block: `code`, `keyword`, `literal` and `added`. Three carry the ruled frame: `rule` for the screen's rules and the pane rules, `dash` for the dashed rules inside a prompt and `band` for the fill behind the operator's own chat line. The 16-colour tier holds no grey fill, so the band draws only at 256 colours and at truecolor. Two more are `faint` and `failed_dot`. Five are fills: `question_band` behind the question chip and the ANSWER mode's mark in the footer, `card_surface` on a decision card, `error_surface` on an error outcome block, `button` behind a button at rest and `button_lit` behind the chosen one and the one under the pointer. Six draw a run: `thought` for a bot's thinking, `box_text` for what a tool printed, `box_error` for a failure and a removed line in a box, and the grounds `box_running`, `box_done` and `box_failed` of a tool's box. The last six ground a diff's changed lines: `add_row` behind a line a diff adds, `add_gutter` behind its number column and `add_word` behind the words it changed, and `del_row`, `del_gutter` and `del_word` the same behind a removed line. Like the box grounds, none of the six draws at the 16-colour tier, under Mono or in an ASCII frame.
 
 ### 3.2 Roles
 
@@ -275,4 +275,4 @@ Expected result: each command exits 0, and the gallery's `-- --nocapture` run pr
 - [`../screens/README.md`](../screens/README.md) the screens that build a look and hand it to the components
 - [`../../design-system/DESIGN.md`](../../design-system/DESIGN.md) the dark sheet written down as a style reference, held to the sheet by the `design_md` test
 - [`../../design/README.md`](../../design/README.md) the frame fixtures the frame tests read, with `write-frames.sh` beside them
-- [`ui-architecture.md`](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0579f71e7c92c9ae0ab6edafec5c58d5c9aa0519/specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/010-ui-architecture/design/ui-architecture.md) the style model this folder builds
+- [`ui-architecture.md`](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/732162d333e3cb34f68f074f175a33a1a78c6900/specs/system-skilled-bots/003-openbot-parity-build/020-terminal-ux-build/010-ui-architecture/design/ui-architecture.md) the style model this folder builds

@@ -49,6 +49,7 @@ import { accessSync, constants, existsSync, mkdirSync, mkdtempSync, readdirSync,
 import { homedir, tmpdir, userInfo } from 'node:os';
 import { delimiter, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
+import { botsFolder } from './bots-folder.cjs';
 import { writeStateAtomic, writeTextAtomic } from '../engine/atomic-state.js';
 import { EXECUTOR_ADAPTER_CAPABILITIES } from '../engine/executor-config.js';
 import { PINNED_OPERATOR_ENV, resolveActor } from './actor.js';
@@ -967,7 +968,7 @@ function preflight(input: InstallInput, seams: InstallerSeams): Result<Preflight
     translation = translated.value;
     // Refused here, before any job file is written, whether or not the bot carries a routine block.
     const floor = checkStartsFloor(expressions, schedulePeriodSeconds(translation, new Date()));
-    if (!floor.ok) return { ok: false, reason: floor.reason, detail: `bots/${input.botId}/BOT.md: ${floor.detail ?? ''}` };
+    if (!floor.ok) return { ok: false, reason: floor.reason, detail: `${botsFolder(input.checkoutRoot)}/${input.botId}/BOT.md: ${floor.detail ?? ''}` };
   }
   const label = buildBotLabel(identity.value.identity, input.botId, 0);
   if (!label.ok) return label;
@@ -1995,7 +1996,7 @@ export function enableSchedule(input: InstallInput): Result<SwitchReport> {
         // the approval could not say which files it pins.
         const parsed = parseDefinition(bytes.toString('utf8'));
         if (!parsed.ok) {
-          return { ok: false, reason: 'definition-malformed', detail: `bots/${input.botId}/BOT.md: ${parsed.reason}${parsed.detail !== undefined ? `: ${parsed.detail}` : ''}` };
+          return { ok: false, reason: 'definition-malformed', detail: `${botsFolder(input.checkoutRoot)}/${input.botId}/BOT.md: ${parsed.reason}${parsed.detail !== undefined ? `: ${parsed.detail}` : ''}` };
         }
         // A bot with no schedule runs from the queue, so its references are pinned in the tree the drain job reads.
         const drainTree = readInstallRecord(context.value.stateRoot, context.value.identity, DRAIN_ID)?.skilledTree ?? input.skilledTree;
@@ -2412,6 +2413,9 @@ export async function scheduledDrain(input: DrainInput & { now?: Date; drain?: (
   const resolveEnv = jobEnv({ checkoutRoot: input.checkoutRoot, botId: DRAIN_ID, env: input.env });
   const context = installContext(input.checkoutRoot, resolveEnv);
   if (context.ok) {
+    // The release rides on the context this pass resolved anyway, before any early return.
+    const { releaseHeldNotices } = await import('./delivery.js');
+    releaseHeldNotices({ stateRoot: context.value.stateRoot, identity: context.value.identity, checkoutRoot: input.checkoutRoot, env: resolveEnv });
     const host = readHostResult(context.value.stateRoot);
     if (!host.ok) {
       return { kind: 'refused', reason: host.reason, detail: host.detail ?? null, backoffUntil: null };
@@ -2461,6 +2465,8 @@ export async function scheduledDrain(input: DrainInput & { now?: Date; drain?: (
   // A pass a signal stopped found no fault: the process was told to end, by a reinstall, a bootout
   // or a service stop. The next start drains at once, and any window a real fault opened stands as it was.
   if (processStopping() !== null) return { kind: 'refused', reason: result.reason, detail: result.detail ?? null, backoffUntil: null };
+  // A host stood down in the middle of a pass has no fault either, and a window would hold the queue back after its role returned.
+  if (result.reason === 'host-not-active' || result.detail?.startsWith('host-not-active') === true) return { kind: 'refused', reason: result.reason, detail: result.detail ?? null, backoffUntil: null };
   const failures = (readDrainBackoff(context.value.stateRoot, context.value.identity)?.failures ?? 0) + 1;
   const until = new Date(now.getTime() + drainBackoffSeconds(failures) * 1000).toISOString();
   const reason = `${result.reason}${result.detail !== undefined ? `: ${result.detail}` : ''}`;

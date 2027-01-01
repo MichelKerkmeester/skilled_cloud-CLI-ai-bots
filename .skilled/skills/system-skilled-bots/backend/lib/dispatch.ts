@@ -77,6 +77,9 @@ export { MIN_SECRET_LENGTH } from './secret-matcher.js';
 /** The environment key that marks a process as running inside a bot run. */
 export const RUN_MARKER_ENV = 'SKILLED_BOT_RUN_ID';
 
+/** The text a precheck prints to signal a silent refusal. */
+export const PRECHECK_SILENT_MARKER = '[SILENT]';
+
 /** The line a child prints to park the run for a person. */
 export const DECISION_MARKER = '[NEEDS-DECISION] ';
 
@@ -953,7 +956,7 @@ export function buildBotPrompt(input: {
   checkoutRoot?: string | null;
   /** Where the run works. Every real dispatch passes it. A caller that passes none gets no line. */
   workingPlace?: WorkingPlace | null;
-  /** True for a run whose request kind is scheduled. A resumed run keeps its parked prompt and never comes here. */
+  /** True for a run whose request kind is scheduled. A resumed run never comes here. The runner swaps the memory blocks of its parked prompt instead. */
   scheduled?: boolean;
   /** The rendered memory blocks, the shared file's first. Absent or empty adds nothing. */
   memoryBlocks?: readonly string[];
@@ -2138,7 +2141,7 @@ export function meteredKeysReaching(kind: string, env: NodeJS.ProcessEnv, platfo
  *
  * A child that starts with a metered provider key bills that key's budget rather than the plan,
  * so the run is refused unless the bot set `metered: true`. Vibe keeps its own refusal name,
- * because off macOS a plain Mistral key is the only key it can be given.
+ * because off macOS a plain Mistral key would take the run off the plan sign-in.
  *
  * @returns The refusal name and the key names it found, never a value, or null when the run may go ahead.
  */

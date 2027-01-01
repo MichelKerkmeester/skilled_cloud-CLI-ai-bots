@@ -2,8 +2,6 @@
 
 Thank you for wanting to improve the bots. This repository is built from [Skilled](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops), so a change takes one extra step on its way in.
 
----
-
 ## 1. OVERVIEW
 
 ### Purpose

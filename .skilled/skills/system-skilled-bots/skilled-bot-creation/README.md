@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-creation"
 description: "Create mode of system-skilled-bots: write or edit a BOT.md from the template or a recipe. /doctor:bots runs the definition check."
-version: 1.0.10.1
+version: 1.0.14.0
 ---
 
 # skilled-bot-creation
@@ -35,7 +35,7 @@ A consumer repository holds only its `bots/` folder. The create mode writes insi
   <id>/BOT.md        one bot: YAML frontmatter and the standing instructions in the body
 ```
 
-The id is lowercase letters, digits and hyphens. The parser accepts 36 top-level keys. The template at `../assets/bot-template.txt` names 30 of them and states a default for most: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `locked_start`, `retry_timeout`, `live_steps`, `delivery`, `isolation`, `sandbox`, `secrets`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `catch_up`, `stuck_repeats`, `max_output_mib`, `browser`, `spec_folder`, `spec_validate` and `version`. Six further keys pass the parser without a template line: `gateway`, `deliver`, `base`, `delegate`, `executor` and `egress`. An optional `bots/<id>/AGENTS.md` beside the `BOT.md` holds the bot's personality and standing rules. Run folders and control state never live in the consumer checkout, so a create request never touches them.
+The id is lowercase letters, digits and hyphens. The parser accepts 37 top-level keys. The template at `../assets/bot-template.txt` names 31 of them and states a default for most: `id`, `alias`, `trigger`, `routine`, `runtime`, `budget`, `enabled`, `memory`, `cursor`, `recovery`, `metered`, `locked_start`, `retry_timeout`, `live_steps`, `delivery`, `isolation`, `sandbox`, `secrets`, `secret_max_age`, `apps`, `skills`, `precheck`, `postcheck`, `stall_minutes`, `catch_up`, `stuck_repeats`, `max_output_mib`, `browser`, `spec_folder`, `spec_validate` and `version`. Six further keys pass the parser without a template line: `gateway`, `deliver`, `base`, `delegate`, `executor` and `egress`. An optional `bots/<id>/AGENTS.md` beside the `BOT.md` holds the bot's personality and standing rules. Run folders and control state never live in the consumer checkout, so a create request never touches them.
 
 ---
 
@@ -56,6 +56,8 @@ The check is a separate step on purpose. This mode grants no Bash, so the checke
 - `SKILL.md`: the create workflow, its rules and its success criteria.
 - `ROUTER.md`: the packet machine router.
 - `references/bot-definition.md`: the create verbs and their contract.
+- `references/feature-catalog/feature-catalog.md`: what this mode does today, one page per feature.
+- `manual-testing-playbook/`: the scenarios a person runs to check it.
 - `changelog/`: release notes for this packet.
 
 ---
@@ -77,5 +79,7 @@ The run passes when it ends with `OK: parent-skill-check`. A routing replay with
 - [`SKILL.md`](./SKILL.md): the create workflow, its rules and its success criteria.
 - [`ROUTER.md`](./ROUTER.md): this packet's machine router.
 - [`references/bot-definition.md`](./references/bot-definition.md): the file layout, the template and the check.
-- [`../README.md`](../README.md): the hub overview with all four modes.
+- [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md): the feature inventory of this mode.
+- [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md): the manual scenarios of this mode.
+- [`../README.md`](../README.md): the hub overview with all five modes.
 - [`../mode-registry.json`](../mode-registry.json): the packet registration this mode resolves through.

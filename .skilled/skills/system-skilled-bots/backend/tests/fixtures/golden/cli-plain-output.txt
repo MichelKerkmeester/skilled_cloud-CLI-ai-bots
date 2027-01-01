@@ -93,7 +93,7 @@ verbs:
                  --with adds other reads to it from the same process, where show and chat
                  need the bot that --bot names
   enqueue <id> --source <name> (--event-id <id> | --key <key>)
-                 [--prompt <text>] [--origin <text>] [--fired-slot <slot>] [--json]
+                 [--prompt <text>] [--origin <text>] [--fired-slot <slot>] [--priority <level>] [--json]
                  queue one run request; an event sent twice is a duplicate
   enqueue --git-commit <sha> [--json]
                  queue one request per bot with a git-hook trigger, when
@@ -147,6 +147,11 @@ verbs:
                  pack this state root and encrypt it to <file> for an age public
                  key; --public-key is the same flag; refuses while this host is
                  active, a lease is held or a listener runs
+  host backup <file>|- --give-role-back --recipient <age-public-key> [--json]
+                 back up a running host under bots host serve: hold its jobs, lower the
+                 role, wait at most <DUR> for a busy run, pack and give the role back;
+                 a host that was on standby stays so; - sends the encrypted bytes to stdout
+                 and each message to stderr; exits 7 when the host stayed busy
   host restore <file> --private-key <key-file> [--json]
                  unpack a backup into an empty state root, leave this host on
                  standby and print what to set again; --identity is the same flag
@@ -219,9 +224,10 @@ verbs:
                  give one conversation the title its list shows; without one a
                  conversation is called by its first message. A reset, a delete or
                  a prune drops the title with the conversation
-  chat <id> --search <text> [--json]
+  chat <id> --search <text> [--conversation <name>] [--json]
                  print every stored message of the bot's conversations that holds
-                 the text, literal and ignoring case, newest first
+                 the text, literal and ignoring case, newest first. With --conversation
+                 the search covers that one conversation only
   chat <id> (--reset | --delete) [--conversation <name>]
                  remove one conversation's file; memory is never touched
   chat <id> --prune --older-than <days>
@@ -293,6 +299,10 @@ verbs:
                  or linear; --port defaults to 47800 and --secret names the vault secret
                  that signs each event, <provider>-webhook by default
                  --team, for clickup only, polls that team on the slots of each bot's poll start
+  intake preview clickup --team <id>
+                 print the kept and skipped decisions of the next ClickUp poll pass for that
+                 team, with the same fetch and the same rules a pass uses, and write nothing:
+                 no inbox request, no cursor and no catch-up report
   gateway serve
                  run the credential gateway on 127.0.0.1 until stopped: it holds the
                  anthropic-api-key and openai-api-key vault secrets, and a bot with
@@ -329,6 +339,21 @@ verbs:
   routines [--json]
                  every bot with a routine block: its start, what it does, its
                  outcome, the switch it reads as and its failure streak
+  watch check <rule file>
+                 read one JSON number and advance one watch rule; a quiet check
+                 prints [SILENT], and a firing check prints its rule id and number
+  tickets folder <bot> <folder> [--list <list-id>]
+                 save the notes folder and the ClickUp list id of a bot in its state file
+  tickets check <bot>
+                 mark new or changed notes pending; a quiet check prints [SILENT]
+  tickets read <bot>
+                 print the pending notes as untrusted blocks with secrets redacted, read-only
+  tickets collect <bot> <file>
+                 judge a proposal list against the pending notes and move them to seen
+  tickets list <bot>
+                 print every proposal as a Markdown list, read-only
+  tickets resolve <bot> <proposal-id> (--created <task-id> | --not-created)
+                 settle one uncertain ClickUp call after the operator checked it
   runs [--json]
                  every run record newest first: when it was dispatched, the
                  repository, bot, run, exit, duration and cost, read-only
@@ -341,6 +366,32 @@ verbs:
   workflow approve <workflow-id> [--json]
                  approve one workflow file by its sha256 under the state root, so the
                  drain follows its chain until the file changes; refused inside a bot run
+  cloud setup [--server <user@host>] [--key <file>] [--check]
+                 store the server connection, then check the settings, the
+                 connection, the vault, the container and both logins.
+                 --check changes nothing and only reports each step
+  cloud start [--name <job>] [--file <path>]
+                 start one job on the server. The task comes from stdin
+                 or the file, and only the current commit goes along
+  cloud list [--json]
+                 one row per job on the server with its state and start time
+  cloud show <job>
+                 one job with its state, commits, uncommitted files and log
+  cloud tell <job> [--file <path>]
+                 send a follow-up message from stdin or the file to a job
+                 that is not working. A working job refuses and names open
+  cloud open <job>
+                 put the job session on this terminal. Needs a terminal
+  cloud stop <job>
+                 stop the job session on the server
+  cloud fetch <job>
+                 bring the job commits to refs/cloud/<job> on this Mac and
+                 name each fetched file that can act here before it lands
+  cloud remove <job> [--yes]
+                 remove the job copy on the server. Work this Mac does not
+                 have yet is named first and needs a typed yes or --yes
+  cloud app on|off|status
+                 switch the Claude app server on the server copy named app
   ui [--ascii] [--bell] [--bell-failed] [--no-mouse] [--no-motion] [--theme <system|dark|mono>]
      [--nerd-font] [--terminal <ghostty|wezterm|kitty|terminal|here>]
                  open the terminal screen; the binary is built from .skilled/skills/system-skilled-bots/app
@@ -357,12 +408,12 @@ verbs:
                  --no-motion draws no animation, as BOTS_NO_MOTION=1 does
                  --theme opens in that theme, system by default; NO_COLOR still wins
                  the screen draws in the current terminal, whatever it is, and --terminal here does the same;
-                 --nerd-font draws the icons there when its font is a Nerd Font
+                 --nerd-font is kept for a Nerd Font; no screen draws its icons today
                  --terminal ghostty, wezterm, kitty or terminal opens a new window of that terminal on macOS
                  in JetBrainsMono Nerd Font with its icons; over SSH, in tmux or screen, without a TTY
                  and off macOS it draws in the current terminal instead
 
-exit codes: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 chat message saved and waiting for a free bot, 70 internal error
+exit codes: 0 completed, 1 run failure, 2 usage, 3 recursion guard, 4 refused before dispatch, 5 awaiting decision, 6 chat message saved and waiting for a free bot, 7 host too busy for a backup, 70 internal error
 under --json a usage error prints one {"ok":false,"refusal":"usage"} object on stdout and no prose
 
 approvals: a bot asks before an action in this order, and the first answer wins:

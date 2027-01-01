@@ -2,14 +2,16 @@
 // MODULE: Palette Layout
 // ───────────────────────────────────────────────────────────────────
 
-//! Where the command menu, the help panel and the health page sit in the main pane: the rows each
-//! of them draws, the entry and key windows they page through and the rows the pane above them
-//! keeps. The menu and the help panel dock to the bottom under their rule; the health sheet stands
-//! in the place of the page.
+//! Where the command menu, the help panel and the lists sit on the screen: the rows each of them
+//! draws, the windows they page through and the rows the page above them keeps. The menu and the
+//! help panel dock to the bottom under their rule. The bots, health and settings lists stand in
+//! the place of the input between two rules, and a run's page covers the pane.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
 // ───────────────────────────────────────────────────────────────────
+
+use std::ops::Range;
 
 use ratatui::layout::{Position, Rect};
 use unicode_width::UnicodeWidthStr;
@@ -18,8 +20,11 @@ use crate::ids::BotId;
 use crate::layout::frame::body_rect;
 use crate::layout::overlay::{dock, rule_rows};
 use crate::layout::pane::inset;
-use crate::state::{Command, FieldInk, HealthRow, RunStanding, State, Verb, PASS_HOURS};
-use crate::style::metrics::{NARROW_BELOW, PANEL_MARGIN};
+use crate::state::{
+    health_rows, health_target, picked_health, picked_setting, settings_rows, Command, ConfirmLine,
+    HealthPick, HealthRow, PageInk, PageLead, Setting, SettingRow, Source, State, Verb, PASS_HOURS,
+};
+use crate::style::metrics::PANEL_MARGIN;
 use crate::text::markdown::Join;
 
 // ───────────────────────────────────────────────────────────────────
@@ -40,9 +45,104 @@ pub const TALLER: &str = "Make the window taller.";
 /// The rows the menu leaves blank between its entries and its confirm line.
 const CONFIRM_GAP: usize = 1;
 
+/// The rows the two quiet footer lines take under a list.
+const LIST_FOOTER_ROWS: u16 = 2;
+
+/// The rows of the rule above a list and the one under it.
+const LIST_RULE_ROWS: u16 = 2;
+
+/// The transcript rows a long list leaves above itself.
+const LIST_PAGE_ROWS_KEPT: u16 = 3;
+
+/// The fewest rows a long list takes before it gives up the transcript above it.
+const LIST_ROWS_LEAST: u16 = 9;
+
+/// The widest screen that draws a list in its narrow form.
+pub const NARROW_LIST_COLS: usize = 80;
+
+/// The column a setting's value starts on, where the width has room for it.
+const SETTING_VALUE_COLUMN: usize = 36;
+
+/// The cells in front of the words of a failure in the settings list.
+pub const SETTING_FAILED_INDENT: usize = 4;
+
+/// The cells in front of a row's name in a list: the pick mark, a blank, the state mark, a blank.
+pub const LIST_NAME_COLUMN: usize = 4;
+
 // ───────────────────────────────────────────────────────────────────
 // 3. TYPES
 // ───────────────────────────────────────────────────────────────────
+
+/// Where an open list draws. The draw and the click both read it, so a click lands on the row the
+/// eye sees.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ListPlace {
+    /// Every row the list takes above the footer, its two rules included.
+    pub outer: Rect,
+    /// The rows that hold the list's own lines.
+    pub rows: Rect,
+}
+
+/// One drawn row of the health list.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HealthLine {
+    Title,
+    Hint,
+    Blank,
+    /// A row of the page, by its place in `HealthList::rows`.
+    Row(usize),
+    /// How many rows stand above the window.
+    Above(usize),
+    /// How many rows stand below the window.
+    Below(usize),
+}
+
+/// The health list on one screen.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HealthList {
+    pub place: ListPlace,
+    /// Every row of the list, wrapped to the width.
+    pub rows: Vec<HealthRow>,
+    /// The rows that carry on the words of the row above, as `HealthPage::joins` holds them.
+    pub joins: Vec<(usize, Join)>,
+    /// The column a bot's words and the lines under it start on.
+    pub indent: usize,
+    /// The drawn rows, top to bottom.
+    pub lines: Vec<HealthLine>,
+    /// How many lines of a picked block taller than the room stand above the window.
+    pub inner: usize,
+    /// The most of them it takes to reach the block's last line, none while the block fits.
+    pub inner_most: usize,
+}
+
+/// One drawn row of the settings list.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SettingLine {
+    /// The typed search.
+    Search,
+    Blank,
+    Row(SettingRow),
+    /// The search leaves no setting.
+    Nothing,
+    /// One wrapped row of what the picked setting means.
+    Explain(String),
+    /// One wrapped row of the failure a change ran into, and whether it is its first.
+    Failed(String, bool),
+    Hint,
+    Above(usize),
+    Below(usize),
+}
+
+/// The settings list on one screen.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SettingList {
+    pub place: ListPlace,
+    /// The column the values start on.
+    pub value_column: usize,
+    /// The setting that wears the pick.
+    pub picked: Option<Setting>,
+    pub lines: Vec<SettingLine>,
+}
 
 /// The health page at one main pane: the rectangle it draws in, its rows wrapped to the panel's
 /// width, and the rows the sheet has under its title.
@@ -201,9 +301,9 @@ pub fn help(state: &State, main: Rect) -> Help {
     Help { panel, rows, room }
 }
 
-/// The rectangle a sheet in the place of the page takes at one main pane: on a titled frame it
-/// starts right under the frame's rule, since no tabs stand over the page there, and on a shorter
-/// frame it takes the pane's inset.
+/// The rectangle a page in the place of the shown bot's one takes at one main pane: on a titled
+/// frame it starts right under the frame's rule, since no tabs stand over the page there, and on a
+/// shorter frame it takes the pane's inset.
 pub fn sheet_rect(state: &State, main: Rect) -> Rect {
     if state.title_row() {
         // No tabs stand over the page here, so it starts right under the frame's rule.
@@ -215,35 +315,425 @@ pub fn sheet_rect(state: &State, main: Rect) -> Rect {
     inset(main, false)
 }
 
-/// The health page at one main pane.
-///
-/// Health and the settings stand in the place of the page under its tabs: the title on the first
-/// row and the rows under it, those left over blank on the raised surface. The run detail covers
-/// the whole pane. A sheet with more rows than fit pages through the state's own health scroll,
-/// its title kept.
-pub fn health(state: &State, main: Rect) -> HealthPage {
-    let (panel, room) = if state.run_sheet() {
-        // The run detail sheet holds its title above a rule and leaves its foot for the bottom
-        // rule. It stands one column in from each side.
-        let edges = 1usize + 2 * usize::from(rule_rows(main));
-        let room = usize::from(main.height).saturating_sub(edges);
-        (dock(main, main.height).1, room)
+/// The rows a run's page keeps under its words: the key hints, the input between its two rules
+/// and the two footer rows.
+const RUN_FOOT: u16 = 6;
+
+/// The fewest rows of a run that must stay above the hints. A shorter page gives up the hint row.
+const RUN_ROWS_BESIDE_HINT: u16 = 3;
+
+/// The rows under a run's words on a page of this height.
+pub fn run_foot(height: u16) -> u16 {
+    if height >= RUN_FOOT + RUN_ROWS_BESIDE_HINT {
+        RUN_FOOT
     } else {
-        let sheet = sheet_rect(state, main);
-        (sheet, usize::from(sheet.height).saturating_sub(1))
-    };
-    let (rows, joins) = page_layout(state, usize::from(panel.width));
-    HealthPage {
-        panel,
-        rows,
-        joins,
-        room,
+        RUN_FOOT - 1
     }
 }
 
-/// A string with control characters replaced as the sheet prints them.
-fn printable_text(text: &str) -> String {
-    crate::text::printable(text)
+/// Whether a run's page of this height has the row for its key hints.
+pub fn run_hint_stands(height: u16) -> bool {
+    run_foot(height) == RUN_FOOT
+}
+
+/// The health page at one main pane.
+///
+/// A run's page covers the whole pane from its first row down to the hints and the footer, and
+/// pages through the state's own health scroll. The health and settings lists stand at the foot
+/// of the screen whatever pane is asked about, so their panel is the list's own rows.
+pub fn health(state: &State, main: Rect) -> HealthPage {
+    if state.run_sheet() {
+        let (rows, joins) = page_layout(state, usize::from(main.width));
+        return HealthPage {
+            panel: main,
+            rows,
+            joins,
+            room: usize::from(main.height.saturating_sub(run_foot(main.height))),
+        };
+    }
+    let screen = match (state.size.cols, state.size.rows) {
+        (0, _) | (_, 0) => main,
+        (cols, rows) => Rect::new(0, 0, cols, rows),
+    };
+    let (panel, rows, joins) = match state.health.as_ref() {
+        Some(open) if open.settings => (
+            setting_list(state, screen).place.rows,
+            Vec::new(),
+            Vec::new(),
+        ),
+        _ => {
+            let list = health_list(state, screen);
+            (list.place.rows, list.rows, list.joins)
+        }
+    };
+    HealthPage {
+        room: usize::from(panel.height),
+        panel,
+        rows,
+        joins,
+    }
+}
+
+/// Where a list of `content` rows stands on a screen: at its foot, above the two footer rows,
+/// between two rules and as tall as its content. A list taller than that leaves a few transcript
+/// rows above it, and on a screen too short for both it takes every row but the rules and footer.
+pub fn list_band(screen: Rect, content: usize) -> ListPlace {
+    let room = screen
+        .height
+        .saturating_sub(LIST_FOOTER_ROWS + LIST_RULE_ROWS);
+    let most = if room >= LIST_PAGE_ROWS_KEPT + LIST_ROWS_LEAST {
+        room - LIST_PAGE_ROWS_KEPT
+    } else {
+        room
+    };
+    let held = u16::try_from(content).unwrap_or(u16::MAX).min(most);
+    let height = held.saturating_add(LIST_RULE_ROWS).min(screen.height);
+    let outer = Rect {
+        y: screen
+            .bottom()
+            .saturating_sub(height.saturating_add(LIST_FOOTER_ROWS))
+            .max(screen.y),
+        height,
+        ..screen
+    };
+    ListPlace {
+        outer,
+        rows: Rect {
+            y: outer.y.saturating_add(1),
+            height: held,
+            ..outer
+        },
+    }
+}
+
+/// The part of a list longer than its room that is drawn, as the first item and the one past the
+/// last. A row of the room goes to each count of what stands above or below, and the window moves
+/// only as far as keeps the picked items in view, their first one before their last.
+pub fn pick_window(len: usize, pick: Range<usize>, room: usize) -> (usize, usize) {
+    if len <= room {
+        return (0, len);
+    }
+    let mut start = 0;
+    loop {
+        let left = room.saturating_sub(usize::from(start > 0));
+        let below = len - start > left;
+        let held = left.saturating_sub(usize::from(below)).max(1);
+        if pick.end <= start + held || start >= pick.start {
+            return (start, (start + held).min(len));
+        }
+        start += 1;
+    }
+}
+
+/// The width of the name column of a list: the longest name, held to a third of the row so the
+/// words after it keep their room.
+pub fn name_column(names: impl Iterator<Item = usize>, width: usize) -> usize {
+    names.max().unwrap_or(0).min((width / 3).max(8))
+}
+
+/// The health list on one screen: its title and hint, then its rows, windowed so the picked bot
+/// and the lines under it stay in view. A picked block taller than the room is read through the
+/// state's health scroll.
+pub fn health_list(state: &State, screen: Rect) -> HealthList {
+    let width = usize::from(screen.width);
+    let source = health_rows(state);
+    let names = source.iter().filter_map(|row| match row {
+        HealthRow::Bot { name, .. } => Some(UnicodeWidthStr::width(name.as_str())),
+        _ => None,
+    });
+    let indent = LIST_NAME_COLUMN + name_column(names, width) + 2;
+    let (rows, joins) = list_rows(source, width, indent);
+    // A narrow screen keeps the first problem in view rather than the blank row over it.
+    let skip = usize::from(width <= NARROW_LIST_COLS && rows.first() == Some(&HealthRow::Gap));
+    let head = [HealthLine::Title, HealthLine::Hint];
+    let body = rows.len() - skip;
+    let place = list_band(screen, head.len() + body + 1);
+    let height = usize::from(place.rows.height);
+    let mut lines = head.to_vec();
+    let (mut inner, mut inner_most) = (0, 0);
+    if head.len() + body <= height {
+        lines.extend((skip..rows.len()).map(HealthLine::Row));
+        lines.push(HealthLine::Blank);
+    } else {
+        // A screen too short for the hint beside a few rows keeps the rows.
+        if height < head.len() + 3 {
+            lines.truncate(1);
+        }
+        let picked = picked_health(state);
+        let held = |at: usize| health_target(&rows, at) == picked && picked.is_some();
+        let first = (skip..rows.len()).find(|at| held(*at)).unwrap_or(skip);
+        let past = (first..rows.len()).take_while(|at| held(*at)).count();
+        let pick = first - skip..first - skip + past;
+        // The picked block and the counts it stands between. The hint and then the title give way
+        // where that lets the whole of it show.
+        let need = past + usize::from(pick.start > 0) + usize::from(pick.end < body);
+        let whole = (0..=lines.len())
+            .rev()
+            .find(|kept| height.saturating_sub(*kept) >= need);
+        // A block no head makes room for keeps the title only beside a line and both counts.
+        lines.truncate(whole.unwrap_or(usize::from(height > 3)));
+        let room = height.saturating_sub(lines.len());
+        let window = |start: usize| {
+            let left = room.saturating_sub(usize::from(start > 0));
+            let below = body - start > left;
+            let shown = left.saturating_sub(usize::from(below)).max(1);
+            (start, (start + shown).min(body))
+        };
+        let (start, end) = if whole.is_some() {
+            // The window starts on a row of its own, never under another bot's name.
+            let opens = |at: usize| {
+                let row = health_target(&rows, at + skip);
+                at == 0 || row.is_none() || row != health_target(&rows, at + skip - 1)
+            };
+            (0..pick.start)
+                .filter(|at| opens(*at))
+                .map(window)
+                .find(|(_, end)| *end >= pick.end)
+                .unwrap_or_else(|| window(pick.start))
+        } else {
+            // A block taller than the room is read a line at a time, as far as its last line.
+            inner_most = (0..past)
+                .find(|down| window(pick.start + down).1 >= pick.end)
+                .unwrap_or(past.saturating_sub(1));
+            inner = state
+                .health
+                .as_ref()
+                .map_or(0, |open| open.scroll)
+                .min(inner_most);
+            window(pick.start + inner)
+        };
+        if start > 0 {
+            lines.push(HealthLine::Above(start));
+        }
+        lines.extend((start + skip..end + skip).map(HealthLine::Row));
+        if end < body {
+            lines.push(HealthLine::Below(body - end));
+        }
+    }
+    lines.truncate(height);
+    HealthList {
+        place,
+        rows,
+        joins,
+        indent,
+        lines,
+        inner,
+        inner_most,
+    }
+}
+
+/// The settings list on one screen: the search, the settings it leaves, what the picked one means
+/// and the keys.
+pub fn setting_list(state: &State, screen: Rect) -> SettingList {
+    let width = usize::from(screen.width);
+    let rows = settings_rows(state);
+    let picked = picked_setting(state);
+    let at = rows
+        .iter()
+        .position(|row| Some(row.setting) == picked)
+        .unwrap_or(0);
+    let explain: Vec<SettingLine> = rows
+        .get(at)
+        .map(|row| crate::text::wrap(&row.explain, width.saturating_sub(2).max(1)))
+        .unwrap_or_default()
+        .into_iter()
+        .map(SettingLine::Explain)
+        .collect();
+    let mut under = vec![SettingLine::Blank];
+    if !explain.is_empty() {
+        under.extend(explain);
+        under.push(SettingLine::Blank);
+    }
+    // The footer has one row for a failure, which would cut the file's path and the reason.
+    if let Some(error) = shell_failure(state) {
+        let words = crate::text::wrap(
+            error,
+            width.saturating_sub(SETTING_FAILED_INDENT + 1).max(1),
+        );
+        under.extend(
+            words
+                .into_iter()
+                .enumerate()
+                .map(|(line, words)| SettingLine::Failed(words, line == 0)),
+        );
+        under.push(SettingLine::Blank);
+    }
+    under.push(SettingLine::Hint);
+    let listed: Vec<SettingLine> = match rows.is_empty() {
+        true => vec![SettingLine::Nothing],
+        false => rows.into_iter().map(SettingLine::Row).collect(),
+    };
+    let mut head = vec![SettingLine::Search, SettingLine::Blank];
+    let content = head.len() + listed.len() + under.len();
+    let place = list_band(screen, content);
+    let height = usize::from(place.rows.height);
+    // A short screen gives up the blank rows first.
+    if content > height {
+        head.retain(|line| *line != SettingLine::Blank);
+        under.retain(|line| *line != SettingLine::Blank);
+    }
+    // While the rows under the list do not fit beside the search line and the picked row,
+    // they give way in a fixed order: the keys first, then what the picked setting means.
+    // A failure message outranks both, and one longer than the rows left keeps its last
+    // rows, where the reason stands.
+    if head.len() + 1 + under.len() > height {
+        let mut keys: Vec<SettingLine> = under
+            .iter()
+            .filter(|line| matches!(line, SettingLine::Hint))
+            .cloned()
+            .collect();
+        let mut meaning: Vec<SettingLine> = under
+            .iter()
+            .filter(|line| matches!(line, SettingLine::Explain(_)))
+            .cloned()
+            .collect();
+        let mut failure: Vec<SettingLine> = under
+            .iter()
+            .filter(|line| matches!(line, SettingLine::Failed(..)))
+            .cloned()
+            .collect();
+        let budget = height.saturating_sub(head.len() + 1);
+        if failure.len() > budget {
+            failure = failure.split_off(failure.len() - budget);
+            if let Some(SettingLine::Failed(_, first)) = failure.first_mut() {
+                *first = true;
+            }
+        }
+        let left = budget.saturating_sub(failure.len());
+        let meaning_keep = meaning.len().min(left);
+        let keys_keep = keys.len().min(left - meaning_keep);
+        under = meaning
+            .drain(..meaning_keep)
+            .chain(failure)
+            .chain(keys.drain(..keys_keep))
+            .collect();
+    }
+    let room = height.saturating_sub(head.len() + under.len());
+    let (start, end) = pick_window(listed.len(), at..at + 1, room);
+    let below = listed.len() - end;
+    let mut lines = head;
+    if start > 0 {
+        lines.push(SettingLine::Above(start));
+    }
+    lines.extend(listed.into_iter().take(end).skip(start));
+    if below > 0 {
+        lines.push(SettingLine::Below(below));
+    }
+    lines.extend(under);
+    // A count row can still overflow a window with no room to spare: the counts give way
+    // before the rows under the list.
+    while lines.len() > height {
+        let Some(at) = lines
+            .iter()
+            .position(|line| matches!(line, SettingLine::Above(_) | SettingLine::Below(_)))
+        else {
+            break;
+        };
+        lines.remove(at);
+    }
+    lines.truncate(height);
+    SettingList {
+        place,
+        value_column: SETTING_VALUE_COLUMN.min(width / 2),
+        picked,
+        lines,
+    }
+}
+
+/// The failure of something the screen itself did, such as saving a setting, which the settings
+/// list says whole in its own rows.
+pub fn shell_failure(state: &State) -> Option<&str> {
+    state
+        .last_error
+        .as_ref()
+        .filter(|line| line.source == Source::Shell)
+        .map(|line| line.text.as_str())
+}
+
+/// What a click on one terminal row of the health list reaches: a row and every line under it
+/// mean the same bot, and a blank row, a note or anything outside the list means nothing.
+pub fn health_hit_at(state: &State, row: u16) -> Option<HealthPick> {
+    if state.health.as_ref().is_none_or(|open| open.settings) || state.run_sheet() {
+        return None;
+    }
+    let list = health_list(state, Rect::new(0, 0, state.size.cols, state.size.rows));
+    let at = usize::from(row.checked_sub(list.place.rows.y)?);
+    match list.lines.get(at)? {
+        HealthLine::Row(index) => health_target(&list.rows, *index),
+        _ => None,
+    }
+}
+
+/// The setting a click on one terminal row of the settings list reaches, if it reaches one.
+pub fn setting_hit_at(state: &State, row: u16) -> Option<Setting> {
+    if state.health.as_ref().is_none_or(|open| !open.settings) || state.run_sheet() {
+        return None;
+    }
+    let list = setting_list(state, Rect::new(0, 0, state.size.cols, state.size.rows));
+    let at = usize::from(row.checked_sub(list.place.rows.y)?);
+    match list.lines.get(at)? {
+        SettingLine::Row(setting) => Some(setting.setting),
+        _ => None,
+    }
+}
+
+/// The health list's rows wrapped to the width. A bot's row never wraps, since the draw cuts it,
+/// and everything a bot needs stands under its words.
+fn list_rows(
+    source: Vec<HealthRow>,
+    width: usize,
+    indent: usize,
+) -> (Vec<HealthRow>, Vec<(usize, Join)>) {
+    let mut rows: Vec<HealthRow> = Vec::new();
+    let mut joins = Vec::new();
+    let under = width.saturating_sub(indent + 1).max(1);
+    for row in source {
+        let at = rows.len();
+        match row {
+            HealthRow::Bot {
+                bot_id,
+                name,
+                mark,
+                said,
+            } => {
+                let mut said = said
+                    .map(|said| wrap_marked(&said, under, at, &mut joins))
+                    .unwrap_or_default()
+                    .into_iter();
+                rows.push(HealthRow::Bot {
+                    bot_id,
+                    name,
+                    mark,
+                    said: said.next(),
+                });
+                rows.extend(said.map(HealthRow::Detail));
+            }
+            HealthRow::Detail(text) => {
+                let lines = wrap_marked(&text, under, at, &mut joins);
+                rows.extend(lines.into_iter().map(HealthRow::Detail));
+            }
+            HealthRow::Fix(text) => {
+                let lines = wrap_marked(&text, under, at, &mut joins);
+                rows.extend(lines.into_iter().map(HealthRow::Fix));
+            }
+            HealthRow::Listener { text, nth } => {
+                let room = width.saturating_sub(LIST_NAME_COLUMN + 1).max(1);
+                let lines = wrap_marked(&text, room, at, &mut joins);
+                rows.extend(
+                    lines
+                        .into_iter()
+                        .map(|text| HealthRow::Listener { text, nth }),
+                );
+            }
+            HealthRow::Note(text) => {
+                let room = width.saturating_sub(3).max(1);
+                let lines = wrap_marked(&text, room, at, &mut joins);
+                rows.extend(lines.into_iter().map(HealthRow::Note));
+            }
+            other => rows.push(other),
+        }
+    }
+    (rows, joins)
 }
 
 /// Wraps one value and records in `joins` each line after its first, `at` being the row the first
@@ -261,227 +751,64 @@ fn wrap_marked(text: &str, room: usize, at: usize, joins: &mut Vec<(usize, Join)
         .collect()
 }
 
-/// One value's rows at one width, so no value is cut: a value too long for its row goes on under
-/// its own column. Where `stacked`, the label stands on a row of its own and the value under it,
-/// because a narrow sheet has no room for two columns.
-fn field_rows(
-    label: &str,
-    value: &str,
-    ink: FieldInk,
-    width: usize,
-    stacked: bool,
-    at: usize,
-    joins: &mut Vec<(usize, Join)>,
-) -> Vec<HealthRow> {
-    let field = |label: String, value: String| HealthRow::Field { label, value, ink };
-    // A field draws two columns in, and a stacked value three further.
-    let under = " ".repeat(3);
-    let (mut rows, indent) = if stacked {
-        let name = label.trim_end();
-        let head = (!name.is_empty()).then(|| field(name.to_string(), String::new()));
-        (head.into_iter().collect::<Vec<_>>(), under)
-    } else {
-        (Vec::new(), " ".repeat(UnicodeWidthStr::width(label)))
-    };
-    let room = width.saturating_sub(2 + indent.len()).max(1);
-    let top = at + rows.len();
-    for (at, line) in wrap_marked(value, room, top, joins).into_iter().enumerate() {
-        let label = if at == 0 && !stacked {
-            label.to_string()
-        } else {
-            indent.clone()
-        };
-        rows.push(field(label, line));
-    }
-    rows
-}
-
-/// The health page's rows at one width, each detail indented under its bot and each one wrapped
-/// to a cell row, so the scroll counts the rows the panel draws and no value is cut.
+/// A run's page rows at one width, each one wrapped to a cell row, so the scroll counts the rows
+/// the panel draws and no value is cut.
 pub fn health_page_rows(state: &State, width: usize) -> Vec<HealthRow> {
     page_layout(state, width).0
 }
 
-/// The cells of a run's headline: its mark and a blank, its words, its count and its reason.
-fn diagnosis_width(standing: &RunStanding, steps: usize, reason: &str) -> usize {
-    let count = (steps > 0).then(|| crate::text::count(steps, "step", "steps"));
-    let facts = [count.as_deref().unwrap_or_default(), reason].into_iter();
-    let facts = facts.filter(|fact| !fact.is_empty());
-    let facts: usize = facts.map(|fact| 3 + UnicodeWidthStr::width(fact)).sum();
-    2 + UnicodeWidthStr::width(standing.words.as_str()) + facts
+/// One row of a run's page wrapped to the width, one cell kept free at the edge. Every part keeps
+/// its ink across the break and a line that goes on stands under the words it carries on.
+fn page_row(
+    lead: PageLead,
+    parts: &[(String, PageInk)],
+    width: usize,
+    at: usize,
+    joins: &mut Vec<(usize, Join)>,
+) -> Vec<HealthRow> {
+    let column = lead.column();
+    let full: String = parts.iter().map(|(text, _)| text.as_str()).collect();
+    let room = width.saturating_sub(column + 1).max(1);
+    let mut from = 0;
+    let mut rows = Vec::new();
+    for (line, words) in wrap_marked(&full, room, at, joins).into_iter().enumerate() {
+        // Each line is a run of the whole words, so its place says which parts it holds.
+        let start = full[from..].find(&words).map_or(from, |found| from + found);
+        let end = start + words.len();
+        from = end;
+        let mut held = Vec::new();
+        let mut part_start = 0;
+        for (text, ink) in parts {
+            let part_end = part_start + text.len();
+            let (low, high) = (start.max(part_start), end.min(part_end));
+            if low < high {
+                held.push((full[low..high].to_string(), *ink));
+            }
+            part_start = part_end;
+        }
+        let lead = match line {
+            0 => lead.clone(),
+            _ => PageLead::Under(column),
+        };
+        rows.push(HealthRow::Page { lead, parts: held });
+    }
+    rows
 }
 
-/// The page's rows with the places where the wrap broke a value, as `HealthPage::joins` holds them.
+/// A run's page rows with the places where the wrap broke a value, as `HealthPage::joins` holds
+/// them.
 fn page_layout(state: &State, width: usize) -> (Vec<HealthRow>, Vec<(usize, Join)>) {
     let width = width.max(1);
     let mut rows: Vec<HealthRow> = Vec::new();
     let mut joins = Vec::new();
-    let wrapped = |text: &str, indent: usize, at: usize, joins: &mut Vec<(usize, Join)>| {
-        let pad = " ".repeat(indent);
-        wrap_marked(text, width.saturating_sub(indent).max(1), at, joins)
-            .into_iter()
-            .map(|line| format!("{pad}{line}"))
-            .collect::<Vec<String>>()
+    let Some(read) = state.health.as_ref().and_then(|open| open.run.as_ref()) else {
+        return (rows, joins);
     };
-    let source = match state.health.as_ref() {
-        Some(crate::state::Health {
-            run: Some(read), ..
-        }) => crate::state::run_rows(state, read),
-        Some(open) if open.settings => crate::state::settings_rows(state),
-        _ => crate::state::health_rows(state),
-    };
-    let stacked = state.size.cols < NARROW_BELOW;
-    for row in source {
+    for row in crate::state::run_rows(state, read) {
         let at = rows.len();
         match row {
-            // The mark and its space take two columns, and a name that goes on stands under itself.
-            HealthRow::Bot { name, mark } => {
-                let room = width.saturating_sub(2).max(1);
-                let lines = wrap_marked(&name, room, at, &mut joins);
-                rows.extend(
-                    lines
-                        .into_iter()
-                        .enumerate()
-                        .map(|(line, name)| HealthRow::Bot {
-                            name,
-                            mark: mark.filter(|_| line == 0),
-                        }),
-                );
-            }
-            HealthRow::Field { label, value, ink } => {
-                rows.extend(field_rows(
-                    &label, &value, ink, width, stacked, at, &mut joins,
-                ));
-            }
-            HealthRow::Consequence(text) => rows.extend(
-                wrap_marked(&text, width.saturating_sub(2).max(1), at, &mut joins)
-                    .into_iter()
-                    .map(HealthRow::Consequence),
-            ),
-            HealthRow::Step { ok, text } => {
-                // The words start five columns in, after the glyph.
-                let room = width.saturating_sub(5).max(1);
-                let mut lines = wrap_marked(&text, room, at, &mut joins).into_iter();
-                if let Some(text) = lines.next() {
-                    rows.push(HealthRow::Step { ok, text });
-                }
-                let ink = if ok {
-                    FieldInk::Primary
-                } else {
-                    FieldInk::Failed
-                };
-                rows.extend(lines.map(|value| HealthRow::Field {
-                    label: " ".repeat(3),
-                    value,
-                    ink,
-                }));
-            }
-            HealthRow::Diagnosis {
-                mut standing,
-                steps,
-            } => {
-                let reason = standing.reason.take().unwrap_or_default();
-                let needs = |steps, reason: &str| diagnosis_width(&standing, steps, reason);
-                // The count goes before the reason does.
-                let kept = [steps, 0]
-                    .into_iter()
-                    .find(|steps| needs(*steps, &reason) <= width);
-                let alone = if needs(steps, "") <= width { steps } else { 0 };
-                if kept.is_some() && !reason.is_empty() {
-                    standing.reason = Some(reason.clone());
-                }
-                rows.push(HealthRow::Diagnosis {
-                    standing,
-                    steps: kept.unwrap_or(alone),
-                });
-                // A reason too long for the row stands whole under the words.
-                if kept.is_none() && !reason.is_empty() {
-                    let room = width.saturating_sub(2).max(1);
-                    let lines = wrap_marked(&reason, room, at + 1, &mut joins);
-                    rows.extend(lines.into_iter().map(|value| HealthRow::Field {
-                        label: String::new(),
-                        value,
-                        ink: FieldInk::Primary,
-                    }));
-                }
-            }
-            HealthRow::Detail(text) => {
-                let lines = wrapped(&text, 2, at, &mut joins);
-                rows.extend(lines.into_iter().map(HealthRow::Detail));
-            }
-            // The command sits deeper than the details, so it reads as the thing to copy.
-            HealthRow::Fix(text) => {
-                let lines = wrapped(&text, 4, at, &mut joins);
-                rows.extend(lines.into_iter().map(HealthRow::Fix));
-            }
-            HealthRow::Listener(text) => {
-                let lines = wrapped(&text, 0, at, &mut joins);
-                rows.extend(lines.into_iter().map(HealthRow::Listener));
-            }
-            HealthRow::Note(text) => {
-                let lines = wrapped(&text, 0, at, &mut joins);
-                rows.extend(lines.into_iter().map(HealthRow::Note));
-            }
-            HealthRow::Setting { name, value } => {
-                let full = format!("{name} \u{b7} {value}");
-                if UnicodeWidthStr::width(full.as_str()) <= width {
-                    rows.push(HealthRow::Setting { name, value });
-                } else {
-                    // The name keeps the edge and the lines under it stand in by the two columns
-                    // of a detail, so a long value never reads as the next setting.
-                    let room = width.saturating_sub(2).max(1);
-                    let lines = wrap_marked(&printable_text(&full), room, at, &mut joins);
-                    rows.extend(lines.into_iter().enumerate().map(|(line, words)| {
-                        HealthRow::Detail(match line {
-                            0 => words,
-                            _ => format!("  {words}"),
-                        })
-                    }));
-                }
-            }
-            // The facts share a row while they fit and go on to the next one, and a stacked
-            // sheet gives each one its label and value rows.
-            HealthRow::Facts(pairs) => {
-                let fits = |kept: &[(String, String)]| -> bool {
-                    let text: String = kept
-                        .iter()
-                        .map(|(label, value)| format!("{label}   {value}"))
-                        .collect::<Vec<_>>()
-                        .join("       ");
-                    UnicodeWidthStr::width(format!("  {text}").as_str()) <= width
-                };
-                let mut kept: Vec<(String, String)> = Vec::new();
-                for pair in pairs {
-                    if !stacked {
-                        kept.push(pair.clone());
-                        if fits(&kept) {
-                            continue;
-                        }
-                        kept.pop();
-                        if !kept.is_empty() {
-                            rows.push(HealthRow::Facts(std::mem::take(&mut kept)));
-                        }
-                        if fits(std::slice::from_ref(&pair)) {
-                            kept.push(pair);
-                            continue;
-                        }
-                    }
-                    let (label, value) = pair;
-                    let label = format!("{label}   ");
-                    let at = rows.len();
-                    rows.extend(field_rows(
-                        &label,
-                        &value,
-                        FieldInk::Primary,
-                        width,
-                        stacked,
-                        at,
-                        &mut joins,
-                    ));
-                }
-                if !kept.is_empty() {
-                    rows.push(HealthRow::Facts(kept));
-                }
+            HealthRow::Page { lead, parts } => {
+                rows.extend(page_row(lead, &parts, width, at, &mut joins));
             }
             other => rows.push(other),
         }
@@ -764,6 +1091,26 @@ pub fn palette_confirm_shown(state: &State) -> bool {
         && menu(state, panels_main(state, body_rect(state))).confirm
 }
 
+/// The confirm line a frame of this state draws whole, absent where it draws none. A window too
+/// small for the screen draws only the words that ask for a larger one.
+pub fn confirm_frame(state: &State) -> Option<ConfirmLine> {
+    if state.too_small() || !palette_confirm_shown(state) {
+        return None;
+    }
+    let palette = state.palette.as_ref()?;
+    Some(ConfirmLine {
+        pass: palette.pass.clone(),
+        verb: palette.confirm.clone(),
+        words: confirm_line(state)?,
+    })
+}
+
+/// Whether the last frame drew the very line that stands now, so a yes to it may go.
+pub fn confirm_was_drawn(state: &State) -> bool {
+    let drawn = state.palette.as_ref().and_then(|menu| menu.drawn.as_ref());
+    drawn.is_some_and(|line| confirm_frame(state).as_ref() == Some(line))
+}
+
 /// The entry rows the palette panel draws at the state's size: the body less the two borders, the filter line and the blank row under it.
 pub fn palette_visible(state: &State) -> usize {
     state.body_rows().saturating_sub(4)
@@ -830,13 +1177,13 @@ mod tests {
     fn menu_docks_under_one_rule_as_tall_as_its_content() {
         let state = menu_state("");
         let placed = menu(&state, main(80, 19));
-        // The head is four rows and the menu names ten commands with no bot shown: bots, health,
-        // help, permissions, settings, refresh, the three filters and the ask. A 19-row pane spares
+        // The head is four rows and the menu names seven commands with no bot shown: bots, health,
+        // help, permissions, settings, refresh and the ask. A 19-row pane spares
         // no blank row under them.
-        assert_eq!(placed.panel, Rect::new(1, 6, 78, 15));
-        assert_eq!(placed.window, (0, 10));
+        assert_eq!(placed.panel, Rect::new(1, 9, 78, 12));
+        assert_eq!(placed.window, (0, 7));
         assert!(!placed.confirm);
-        assert_eq!(pane(&state, main(80, 19)), Rect::new(0, 2, 80, 4));
+        assert_eq!(pane(&state, main(80, 19)), Rect::new(0, 2, 80, 7));
     }
 
     /// A pane of twenty rows or more also spares the blank row under the menu's content, so the
@@ -844,7 +1191,7 @@ mod tests {
     #[test]
     fn menu_takes_the_blank_row_a_tall_pane_spares() {
         let placed = menu(&menu_state(""), main(80, 35));
-        assert_eq!(placed.panel, Rect::new(1, 21, 78, 16));
+        assert_eq!(placed.panel, Rect::new(1, 24, 78, 13));
     }
 
     /// The menu pages its entries with the window the selection keeps, and it is never taller than
@@ -871,7 +1218,7 @@ mod tests {
         }
         let placed = menu(&state, main(80, 35));
         assert!(placed.confirm);
-        assert_eq!(placed.window, (0, 22));
+        assert_eq!(placed.window, (0, 19));
         // In a low pane the entries go first, then the blank rows of the head and then the filter.
         for (rows, head) in [(7, 4), (4, 2), (3, 1)] {
             let low = menu(&state, main(80, rows));
@@ -901,7 +1248,7 @@ mod tests {
             help: Some(HelpState::default()),
             ..State::default()
         };
-        let placed = help(&state, main(80, 100));
+        let placed = help(&state, main(80, 120));
         let names: Vec<String> = placed
             .rows
             .iter()
@@ -916,8 +1263,8 @@ mod tests {
             .expect("the key list names a section");
         assert_eq!(placed.rows.get(at - 1), Some(&HelpRow::Gap));
         assert_eq!(placed.room, placed.rows.len());
-        assert!(placed.panel.y > main(80, 100).y);
-        assert_eq!(pane(&state, main(80, 100)).bottom(), placed.panel.y);
+        assert!(placed.panel.y > main(80, 120).y);
+        assert_eq!(pane(&state, main(80, 120)).bottom(), placed.panel.y);
     }
 
     /// The window moves only when the selection would leave it.
@@ -938,8 +1285,8 @@ mod tests {
         assert_eq!(palette_window(4, 0, 3, 5), (2, 5));
     }
 
-    /// Every value of the run sheet and the health page reads whole at a narrow and a wide
-    /// width: no row is wider than the sheet and no character of a value is lost.
+    /// Every value of the run page reads whole at a narrow and a wide
+    /// width: no row is wider than the page and no character of a value is lost.
     #[test]
     fn no_value_is_cut() {
         let folder = "/Users/ada/state/system-skilled-bots/runs/github.com_2facme_2fweb-platform/nightly-dependency-audit/20261222T020004Z-5e1a8b39";
@@ -989,25 +1336,11 @@ mod tests {
             let rows = health_page_rows(&state, width);
             let mut said = String::new();
             for row in &rows {
-                let (used, words) = match row {
-                    HealthRow::Field { label, value, .. } => {
-                        (2 + label.len() + value.len(), value.clone())
-                    }
-                    HealthRow::Step { text, .. } => (5 + text.len(), text.clone()),
-                    HealthRow::Consequence(text) => (2 + text.len(), text.clone()),
-                    HealthRow::Diagnosis { standing, steps } => {
-                        let reason = standing.reason.clone().unwrap_or_default();
-                        (diagnosis_width(standing, *steps, &reason), reason)
-                    }
-                    HealthRow::Facts(pairs) => {
-                        let text: Vec<String> = pairs
-                            .iter()
-                            .map(|(label, value)| format!("{label}   {value}"))
-                            .collect();
-                        (2 + text.join("       ").len(), text.join(" "))
-                    }
-                    _ => (0, String::new()),
+                let HealthRow::Page { lead, parts } = row else {
+                    continue;
                 };
+                let words: String = parts.iter().map(|(text, _)| text.as_str()).collect();
+                let used = lead.column() + UnicodeWidthStr::width(words.as_str());
                 assert!(used <= width, "{cols}: {row:?} takes {used} of {width}");
                 said.push_str(&squeeze(&words));
             }
@@ -1015,22 +1348,18 @@ mod tests {
                 answer,
                 branch,
                 folder,
-                "a-reason-code-nobody-has-written-words-for-yet(environment)",
-                "2 files changed, 14 insertions(+), 3 deletions(-)",
+                "a-reason-code-nobody-has-written-words-for-yet",
+                "environment",
+                "2 files changed, 14 lines added, 3 lines removed",
                 "the remote branch moved while the run worked on it",
-                "30.0 min",
-                "$0.0123",
-                "2 of 3 runs done",
+                "30m",
+                "2 of 3 runs done since approval",
             ] {
                 assert!(
                     said.contains(&squeeze(value)),
                     "{cols}: lost {value:?} in {rows:#?}"
                 );
             }
-            let label_alone = rows.iter().any(|row| {
-                matches!(row, HealthRow::Field { label, value, .. } if label == "Evidence" && value.is_empty())
-            });
-            assert_eq!(label_alone, cols < 60, "{cols}: {rows:#?}");
         }
     }
 

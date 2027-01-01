@@ -1,7 +1,7 @@
 ---
 title: "skilled-bot-status"
 description: "Status mode of system-skilled-bots: read installed bots, last runs, deliveries, activity, routines and needs-you items. Read-only."
-version: 1.0.13.0
+version: 1.0.17.0
 ---
 
 # skilled-bot-status
@@ -30,6 +30,8 @@ The status mode answers what the bots did and what they need. Every read goes th
 The mode runs the read verbs below. Each takes `--repo <path>` for the consumer checkout.
 
 ```text
+node .skilled/bin/bots.cjs list --repo <path> [--state <group>] [--json]
+node .skilled/bin/bots.cjs show <bot> --repo <path> [--answered] [--json]
 node .skilled/bin/bots.cjs status --repo <path>
 node .skilled/bin/bots.cjs status --repo <path> --json
 node .skilled/bin/bots.cjs activity --repo <path>
@@ -49,7 +51,7 @@ node .skilled/bin/bots.cjs help [<verb>]
 
 The pure reads write nothing: `bots runs` lists every run and `runs show` prints what one did, `grants list` the live standing grants, `channel list` the channels and their listeners, `remember --list` the stored facts, `workflow check` the workflow files against the checker and `help` one verb's usage.
 
-`bots status` lists every installed bot with its last run and delivery, and the open needs-you items, read from the status index, then one `listener <identity> <channel>` line per configured channel, up since its lease start or down, and one `quarantined <identity> <reason> <count> <id,id,...>` line per identity and quarantine reason. `--json` returns the same rows as data, with a top-level `listeners` array, a top-level `quarantined` array and a closing `checkout` object. `bots activity` groups every bot as needs you, working, scheduled, done, stopped, failed or recurring, and `--json` returns the groups as one document. `bots inbox` lists open and expired needs-you items. `bots routines` lists every bot with a routine block: its start, what it does, its outcome, the switch it reads as and its failure streak, and `--json` returns the rows as one document. The switch reads as fatigued, disabled, completed, paused or enabled, the first that applies, and fatigued means the failure stop switched the bot off after `fatigueThreshold` failed runs in a row.
+`bots list` lists every bot once in its most urgent group. `bots show <bot>` prints one bot timeline of its schedule, messages, runs and questions. `bots status` lists every installed bot with its last run and delivery, and the open needs-you items, read from the status index, then one `listener <identity> <channel>` line per configured channel. That line names `up`, `degraded`, `credential-rejected`, `halted` or `down`. One `quarantined <identity> <reason> <count> <id,id,...>` line follows per identity and quarantine reason. `--json` returns the same rows as data, with a top-level `listeners` array, a top-level `quarantined` array and a closing `checkout` object. `bots activity` groups every bot as needs you, working, scheduled, done, stopped, failed or recurring, and `--json` returns the groups as one document. `bots inbox` lists open and expired needs-you items. `bots routines` lists every bot with a routine block: its start, what it does, its outcome, the switch it reads as and its failure streak, and `--json` returns the rows as one document. The switch reads as fatigued, disabled, completed, paused or enabled, the first that applies, and fatigued means the failure stop switched the bot off after `fatigueThreshold` failed runs in a row.
 
 `--rebuild` and `--unregister` write, so this mode never runs them. When the index looks stale, name `bots status --rebuild` as the operator's next step. `--unregister` hides an identity's rows without deleting anything, and it is the operator's call too.
 
@@ -81,6 +83,8 @@ A row can report a missing checkout, a changed runner path that needs a reinstal
 - `ROUTER.md`: the packet machine router.
 - `references/status-and-inbox.md`: the status verbs and their contract.
 - `references/terminal-screen.md`: the bots ui terminal screen, its keys, glyphs, panes, payloads and size floor.
+- `references/feature-catalog/feature-catalog.md`: what this mode does today, one page per feature.
+- `manual-testing-playbook/`: the scenarios a person runs to check it.
 - `changelog/`: release notes for this packet.
 
 ---
@@ -103,5 +107,7 @@ The run passes when it ends with `OK: parent-skill-check`. A routing replay with
 - [`ROUTER.md`](./ROUTER.md): this packet's machine router.
 - [`references/status-and-inbox.md`](./references/status-and-inbox.md): the status verbs and their contract.
 - [`references/terminal-screen.md`](./references/terminal-screen.md): the bots ui terminal screen, its keys, glyphs, panes, payloads and size floor.
-- [`../README.md`](../README.md): the hub overview with all four modes.
+- [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md): the feature inventory of this mode.
+- [`manual-testing-playbook/manual-testing-playbook.md`](./manual-testing-playbook/manual-testing-playbook.md): the manual scenarios of this mode.
+- [`../README.md`](../README.md): the hub overview with all five modes.
 - [`../mode-registry.json`](../mode-registry.json): the packet registration this mode resolves through.

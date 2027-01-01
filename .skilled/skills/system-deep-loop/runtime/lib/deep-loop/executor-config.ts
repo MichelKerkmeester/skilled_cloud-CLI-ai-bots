@@ -126,9 +126,8 @@ export const EXECUTOR_KIND_FLAG_SUPPORT: Record<ExecutorKind, readonly (keyof Ex
   // of the model id, so reasoningEffort is forwarded. It has no OS sandbox, but read-only
   // narrows its tools to a read allowlist, so sandboxMode is accepted. No service-tier surface.
   'cli-pi': ['model', 'reasoningEffort', 'sandboxMode', 'timeoutSeconds', 'liveTools'],
-  // Vibe 3.2.1 has `--thinking LEVEL`, but a dispatch omits it and the closed-roster rule
-  // refuses any level except max; parseExecutorConfig rejects reasoningEffort so a lineage
-  // cannot pass another level. It has no OS sandbox or persona surface. Read-only narrows
+  // Vibe 3.2.1 has `--thinking LEVEL`, but a lineage always runs at the row's max;
+  // parseExecutorConfig rejects reasoningEffort so a lineage cannot pass another level. It has no OS sandbox or persona surface. Read-only narrows
   // its tools to a read allowlist, so sandboxMode is accepted, and parseExecutorConfig
   // accepts no other sandbox value.
   'cli-mistral-vibe': ['model', 'sandboxMode', 'timeoutSeconds', 'liveTools'],
@@ -385,8 +384,8 @@ export function isPiModelAllowed(model: string): model is PiSupportedModel {
  * name: the roster maps `deepseek-flash` onto the `deepseek-v4-1-flash-1017` row, and
  * `mistral-5-flash` onto the row of the same name. A row
  * without a max thinking pin is off-roster. Vibe 3.2.1 has `--thinking LEVEL`, but
- * dispatches omit it and the closed-roster rule refuses any level except max, so
- * parseExecutorConfig rejects reasoningEffort and a lineage cannot pass another level.
+ * a lineage always runs at the row's max, so parseExecutorConfig rejects
+ * reasoningEffort and a lineage cannot pass another level.
  */
 export const VIBE_SUPPORTED_MODELS = ['deepseek-flash', 'mistral-5-flash'] as const;
 export type VibeSupportedModel = typeof VIBE_SUPPORTED_MODELS[number];
@@ -397,23 +396,23 @@ export function isVibeSupportedModel(model: string): model is VibeSupportedModel
 }
 
 /**
- * DeepSeek V4 Flash is a reasoning model pinned to its TOP tier: it is never dispatched at a
- * lower effort, and it tops out at `max` on every route reachable from here.
+ * DeepSeek V4 Flash is a reasoning model that runs at its top tier, `max`, unless the lineage
+ * names an effort. A named effort is the operator's choice, so it is never raised.
  *
  * The id is provider-prefixed on both cli-pi and cli-opencode (`opencode-go/deepseek-v4.1-flash`,
  * `deepseek/deepseek-v4-flash`), so the match runs on the trailing segment. The OpenRouter
- * `-latest` and `-vision-exp` variants are the same reasoning family and are pinned too.
+ * `-latest` and `-vision-exp` variants are the same reasoning family and share the default.
  */
-export function isFlashMaxPinnedModel(model: string): boolean {
+export function isFlashMaxDefaultModel(model: string): boolean {
   return /(^|\/)(deepseek-v4-flash(-latest|-vision-exp)?|deepseek-v4\.1-flash)$/.test(model);
 }
 
-/** Effective reasoning effort after the Flash top-tier pin. */
-export function pinReasoningEffortForModel(
+/** The effort a lineage runs at: the one it names, or `max` for a Flash model that names none. */
+export function resolveReasoningEffortForModel(
   model: string,
   reasoningEffort: string | null | undefined,
 ): string | null | undefined {
-  return isFlashMaxPinnedModel(model) ? 'max' : reasoningEffort;
+  return reasoningEffort || !isFlashMaxDefaultModel(model) ? reasoningEffort : 'max';
 }
 
 // ───────────────────────────────────────────────────────────────────

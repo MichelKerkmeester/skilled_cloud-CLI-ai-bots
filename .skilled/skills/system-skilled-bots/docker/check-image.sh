@@ -47,6 +47,8 @@ services:
       - "$STUB_DIR:/opt/bots-stub:ro"
     environment:
       PATH: /opt/bots-stub:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin
+  agents:
+    image: skilled-bots:check-build
 EOF
 
 if [ ! -f "$DOCKER_DIR/seccomp.json" ]; then
@@ -59,7 +61,8 @@ cleanup() {
     trap - EXIT
     docker rm -f "${PROJECT}-seed" "${PROJECT}-browser" >/dev/null 2>&1 || true
     docker compose -p "$PROJECT" -f "$COMPOSE_FILE" -f "$OVERRIDE" down -v --remove-orphans >/dev/null 2>&1 || true
-    docker volume rm "${PROJECT}_checkout" "${PROJECT}_state" "${PROJECT}_home" >/dev/null 2>&1 || true
+    docker volume rm "${PROJECT}_checkout" "${PROJECT}_state" "${PROJECT}_home" "${PROJECT}_tools" \
+        "${PROJECT}_agents-home" "${PROJECT}_agents-work" >/dev/null 2>&1 || true
     rm -f "$GENERATED"
     rm -rf "$WORK"
     docker rmi skilled-bots:check-build >/dev/null 2>&1 || true
@@ -91,29 +94,197 @@ read_version() {
 }
 
 container_id() {
-    compose_old ps -q bots 2>/dev/null | head -n 1
+    compose_old ps -q "${1:-bots}" 2>/dev/null | head -n 1
 }
 
 show_logs() {
-    compose_old logs --tail 40 bots 2>&1 | tail -n 40 >&2 || true
+    compose_old logs --tail 40 "${1:-bots}" 2>&1 | tail -n 40 >&2 || true
 }
 
 wait_healthy() {
+    service="${1:-bots}"
     deadline=$((SECONDS + 480))
     while [ "$SECONDS" -lt "$deadline" ]; do
-        cid=$(container_id)
+        cid=$(container_id "$service")
         if [ -n "$cid" ]; then
             state=$(docker inspect -f '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' "$cid" 2>/dev/null || true)
             case "$state" in
                 "running healthy") return 0 ;;
-                exited*|dead*) printf 'check-image: container stopped early: %s\n' "$state" >&2; show_logs; return 1 ;;
+                exited*|dead*) printf 'check-image: container %s stopped early: %s\n' "$service" "$state" >&2; show_logs "$service"; return 1 ;;
             esac
         fi
         sleep 5
     done
-    printf 'check-image: container did not turn healthy in time\n' >&2
-    show_logs
+    printf 'check-image: container %s did not turn healthy in time\n' "$service" >&2
+    show_logs "$service"
     return 1
+}
+
+# Proves a running agents container is closed off from the bots and keeps its limits.
+# The first argument is the container id, the second is plain or vault,
+# which picks the expected mounts so the encrypted form can be checked too,
+# and the third is the bots container id whose networks are compared.
+check_agents_wall() {
+    agents_cid="$1"
+    form="${2:-plain}"
+    bots_cid="${3:-}"
+    if [ -z "$agents_cid" ]; then
+        printf 'check-image: agents wall: no container id was given\n' >&2
+        return 1
+    fi
+    if [ -z "$bots_cid" ]; then
+        printf 'check-image: agents wall: no bots container id was given\n' >&2
+        return 1
+    fi
+    case "$form" in
+        plain|vault) ;;
+        *)
+            printf 'check-image: agents wall: unknown mount form %s\n' "$form" >&2
+            return 1
+            ;;
+    esac
+    if docker exec "$agents_cid" sh -c 'test -e /srv/bots/checkout/check-marker.txt || test -e /srv/bots/state/check-marker.txt || test -e /home/bots/.check-marker.txt' >/dev/null 2>&1; then
+        printf 'check-image: agents wall: a bots marker is readable in agents\n' >&2
+        return 1
+    fi
+    if ! docker exec "$agents_cid" sh -c 'test -z "${SKILLED_BOTS_STATE_ROOT:-}" && test -z "${SKILLED_BOTS_SCHEDULER:-}" && test -z "${BOTS_UI_BINARY:-}"' >/dev/null 2>&1; then
+        printf 'check-image: agents wall: the agents environment still names the bots layout\n' >&2
+        return 1
+    fi
+    privileged="$(docker inspect -f '{{.HostConfig.Privileged}}' "$agents_cid" 2>/dev/null || true)"
+    if [ "$privileged" != "false" ]; then
+        printf 'check-image: agents wall: agents privileged is %s\n' "$privileged" >&2
+        return 1
+    fi
+    user="$(docker inspect -f '{{.Config.User}}' "$agents_cid" 2>/dev/null || true)"
+    case "$user" in
+        bots|10001|10001:10001) ;;
+        *)
+            printf 'check-image: agents wall: agents runs as user %s\n' "$user" >&2
+            return 1
+            ;;
+    esac
+    ports="$(docker inspect -f '{{json .HostConfig.PortBindings}}' "$agents_cid" 2>/dev/null || true)"
+    case "$ports" in
+        ""|null|'{}') ;;
+        *) printf 'check-image: agents wall: agents has a port binding: %s\n' "$ports" >&2; return 1 ;;
+    esac
+    net_ports="$(docker inspect -f '{{json .NetworkSettings.Ports}}' "$agents_cid" 2>/dev/null || true)"
+    case "$net_ports" in
+        ""|null|'{}') ;;
+        *) printf 'check-image: agents wall: agents exposes a network port: %s\n' "$net_ports" >&2; return 1 ;;
+    esac
+    caps="$(docker inspect -f '{{json .HostConfig.CapAdd}}' "$agents_cid" 2>/dev/null || true)"
+    case "$caps" in
+        ""|null|'[]') ;;
+        *) printf 'check-image: agents wall: agents adds capabilities: %s\n' "$caps" >&2; return 1 ;;
+    esac
+    memory="$(docker inspect -f '{{.HostConfig.Memory}}' "$agents_cid" 2>/dev/null || true)"
+    if [ "$memory" != "12884901888" ]; then
+        printf 'check-image: agents wall: agents memory limit is %s instead of 12g\n' "$memory" >&2
+        return 1
+    fi
+    security="$(docker inspect -f '{{json .HostConfig.SecurityOpt}}' "$agents_cid" 2>/dev/null || true)"
+    case "$security" in
+        *'"seccomp=unconfined"'*)
+            printf 'check-image: agents wall: agents runs with seccomp unconfined\n' >&2
+            return 1
+            ;;
+        *'"seccomp='*) ;;
+        *)
+            printf 'check-image: agents wall: agents has no seccomp option: %s\n' "$security" >&2
+            return 1
+            ;;
+    esac
+    net_mode="$(docker inspect -f '{{.HostConfig.NetworkMode}}' "$agents_cid" 2>/dev/null || true)"
+    case "$net_mode" in
+        ""|host|none|container:*)
+            printf 'check-image: agents wall: agents network mode is %s\n' "${net_mode:-empty}" >&2
+            return 1
+            ;;
+        default|*_default)
+            printf 'check-image: agents wall: agents sits on the shared default network %s\n' "$net_mode" >&2
+            return 1
+            ;;
+    esac
+    agents_nets="$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}' "$agents_cid" 2>/dev/null || true)"
+    if [ -z "${agents_nets//[[:space:]]/}" ]; then
+        printf 'check-image: agents wall: agents is on no network\n' >&2
+        return 1
+    fi
+    bots_nets="$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{println $name}}{{end}}' "$bots_cid" 2>/dev/null || true)"
+    while IFS= read -r net_name; do
+        [ -n "$net_name" ] || continue
+        if printf '%s\n' "$bots_nets" | grep -Fxq "$net_name"; then
+            printf 'check-image: agents wall: agents shares the network %s with bots\n' "$net_name" >&2
+            return 1
+        fi
+    done <<EOF
+$agents_nets
+EOF
+    mounts="$(docker inspect -f '{{range .Mounts}}{{println .Destination .Name .Source}}{{end}}' "$agents_cid" 2>/dev/null)" || {
+        printf 'check-image: agents wall: the mounts of agents cannot be read\n' >&2
+        return 1
+    }
+    count=0
+    home_ok=0
+    work_ok=0
+    tmp_ok=0
+    var_tmp_ok=0
+    logs_ok=0
+    while IFS=' ' read -r destination mount_name mount_source; do
+        [ -n "$destination" ] || continue
+        count=$((count + 1))
+        case "$destination" in
+            /home/bots)
+                case "$mount_name $mount_source" in
+                    *agents-home*) home_ok=1 ;;
+                esac
+                ;;
+            /srv/agents)
+                case "$mount_name $mount_source" in
+                    *agents-work*) work_ok=1 ;;
+                esac
+                ;;
+            /tmp)
+                case "$mount_name $mount_source" in
+                    *agents-tmp*) tmp_ok=1 ;;
+                esac
+                ;;
+            /var/tmp)
+                case "$mount_name $mount_source" in
+                    *agents-var-tmp*) var_tmp_ok=1 ;;
+                esac
+                ;;
+            /var/log/bots)
+                case "$mount_name $mount_source" in
+                    *agents-logs*) logs_ok=1 ;;
+                esac
+                ;;
+        esac
+    done <<EOF
+$mounts
+EOF
+    expected_count=2
+    if [ "$form" = "vault" ]; then
+        expected_count=5
+    fi
+    if [ "$count" != "$expected_count" ] || [ "$home_ok" != "1" ] || [ "$work_ok" != "1" ]; then
+        printf 'check-image: agents wall: the agents mounts are not its expected %s volumes: %s\n' "$form" "$mounts" >&2
+        return 1
+    fi
+    if [ "$form" = "vault" ] && { [ "$tmp_ok" != "1" ] || [ "$var_tmp_ok" != "1" ] || [ "$logs_ok" != "1" ]; }; then
+        printf 'check-image: agents wall: the agents mounts are not its expected vault volumes: %s\n' "$mounts" >&2
+        return 1
+    fi
+    if [ "$form" = "vault" ]; then
+        readonly_root="$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' "$agents_cid" 2>/dev/null || true)"
+        if [ "$readonly_root" != "true" ]; then
+            printf 'check-image: agents wall: agents root is not read only in the vault form\n' >&2
+            return 1
+        fi
+    fi
+    return 0
 }
 
 # A bot that does not act leaves its reason only in the container, which the cleanup removes.
@@ -141,13 +312,21 @@ has_file() {
 check_tool_version() {
     tool="$1"
     want="$2"
+    also="${3:-}"
     # The stub folder leads PATH for the serve process. Call the real
     # binary by its full path so a stub version can never pass for a tool.
+    # The tools service does not run here, so the fixed version answers.
     out=$(exec_old "/usr/local/bin/$tool" --version 2>&1) || fail "$tool --version failed: $out"
     case "$out" in
         *"$want"*) ;;
         *) fail "$tool printed [$out] and versions.env asks for [$want]" ;;
     esac
+    if [ -n "$also" ]; then
+        case "$out" in
+            *"$also"*) ;;
+            *) fail "$tool printed [$out] without $also" ;;
+        esac
+    fi
 }
 
 # A schedule may not fire more often than every 15 minutes, so each test bot gets one start of its own
@@ -208,6 +387,7 @@ BOT
 printf 'check-marker\n' > /srv/bots/checkout/check-marker.txt
 printf 'check-marker\n' > /srv/bots/state/check-marker.txt
 printf 'check-marker\n' > /home/bots/.check-marker.txt
+printf 'check-marker\n' > /srv/agents/check-marker.txt
 git -C /srv/bots/checkout init -q
 git -C /srv/bots/checkout -c user.email=check@example.invalid -c user.name=check add -A
 git -C /srv/bots/checkout -c user.email=check@example.invalid -c user.name=check commit -q --no-verify -m "check world"
@@ -233,25 +413,40 @@ else
     printf 'check-image: note: this host has no AppArmor, so the profile is not tried here\n' >&2
 fi
 
-# Seed the three volumes with a throwaway checkout, a state marker and a home marker.
+# Seed the volumes with a throwaway checkout, a state marker, a home marker and an agents marker.
 docker rm -f "${PROJECT}-seed" >/dev/null 2>&1 || true
 docker run --rm -i --name "${PROJECT}-seed" \
     -v "${PROJECT}_checkout:/srv/bots/checkout" \
     -v "${PROJECT}_state:/srv/bots/state" \
     -v "${PROJECT}_home:/home/bots" \
+    -v "${PROJECT}_agents-work:/srv/agents" \
     -v "$REPO_ROOT:/host-repo:ro" \
     --entrypoint sh skilled-bots:check-old -s < "$SEED_SCRIPT" >/dev/null 2>&1 \
     || fail "seeding the checkout volume failed"
 
-compose_old up -d >/dev/null 2>&1 || fail "docker compose up failed"
-wait_healthy || fail "the container did not turn healthy"
+compose_old up -d bots agents >/dev/null 2>&1 || fail "docker compose up failed"
+wait_healthy bots || fail "the bots container did not turn healthy"
+wait_healthy agents || fail "the agents container did not turn healthy"
 printf 'ok: start\n'
+agents_cid=$(container_id agents)
+bots_cid=$(container_id bots)
+check_agents_wall "$agents_cid" plain "$bots_cid" || fail "the agents wall check failed"
+printf 'ok: agents wall\n'
 
 # Compare what the image prints with versions.env.
 check_tool_version claude "$(read_version CLAUDE_VERSION)"
 check_tool_version codex "$(read_version CODEX_VERSION)"
 check_tool_version opencode "$(read_version OPENCODE_VERSION)"
-check_tool_version pi "$(read_version PI_VERSION)"
+check_tool_version pi "$(read_version PI_BOLT_VERSION)" Pi-Bolt
+# The agents container can already have a newer Pi-Bolt, so only the name counts there.
+out=$(compose_old exec -T agents pi --version 2>&1) || fail "pi --version failed in agents: $out"
+case "$out" in
+    *Pi-Bolt*) ;;
+    *) fail "pi in agents printed [$out] without Pi-Bolt" ;;
+esac
+if exec_old test -e /opt/pi/pi; then
+    fail "the image still holds plain Pi in /opt/pi/pi"
+fi
 check_tool_version vibe "$(read_version VIBE_VERSION)"
 check_tool_version node "v$(read_version NODE_VERSION)"
 check_tool_version age "$(read_version AGE_VERSION)"
@@ -263,6 +458,23 @@ case "$ui_out" in
     *) fail "bots-ui printed [$ui_out] without its contract" ;;
 esac
 printf 'ok: versions\n'
+
+# A newer release in the tools volume answers under the same path, and bots can only read it.
+put_tool() {
+    docker run --rm -v "${PROJECT}_tools:/srv/bots-tools" --entrypoint sh skilled-bots:check-old -c "$1" 2>&1
+}
+# shellcheck disable=SC2016 # The container shell expands these values
+out=$(put_tool 'mkdir -p /srv/bots-tools/.local/bin && cd /srv/bots-tools/.local/bin \
+    && printf "#!/bin/sh\necho 99.0.0 \"\$1\"\n" > codex && chmod 755 codex') \
+    || fail "the bots user cannot write the tools volume: $out"
+out=$(exec_old /usr/local/bin/codex 'two words' 2>&1)
+[ "$out" = '99.0.0 two words' ] || fail "the newer codex in the tools volume did not answer: $out"
+if exec_old sh -c ': > /srv/bots-tools/.local/bin/codex' >/dev/null 2>&1; then
+    fail "the bots container can change a tool in the tools volume"
+fi
+out=$(put_tool 'rm -rf /srv/bots-tools/.local') || fail "the tools volume cannot be emptied: $out"
+check_tool_version codex "$(read_version CODEX_VERSION)"
+printf 'ok: newer tools\n'
 
 # Start one sandbox the way the tools start theirs.
 bwrap_out=$(exec_old bwrap --ro-bind / / --proc /proc --dev-bind /dev /dev -- /bin/true 2>&1) \
@@ -446,14 +658,17 @@ done
 exec_old node "$CLI" disable checkbot >/dev/null 2>&1 || true
 printf 'ok: stub bot\n'
 
-# Recreate the container and find the data again.
-compose_old down --remove-orphans >/dev/null 2>&1 || fail "stopping the container for the recreate failed"
-compose_old up -d >/dev/null 2>&1 || fail "starting the recreated container failed"
-wait_healthy || fail "the recreated container did not turn healthy"
+# Recreate the containers and find the data again.
+compose_old down --remove-orphans >/dev/null 2>&1 || fail "stopping the containers for the recreate failed"
+compose_old up -d bots agents >/dev/null 2>&1 || fail "starting the recreated containers failed"
+wait_healthy bots || fail "the recreated bots container did not turn healthy"
+wait_healthy agents || fail "the recreated agents container did not turn healthy"
 has_file /srv/bots/checkout/parked-note.txt.resumed || fail "the resumed work is gone after the recreate"
 has_file /srv/bots/checkout/check-marker.txt || fail "the checkout marker is gone after the recreate"
 has_file /srv/bots/state/check-marker.txt || fail "the state marker is gone after the recreate"
 has_file /home/bots/.check-marker.txt || fail "the home marker is gone after the recreate"
+compose_old exec -T agents test -f /srv/agents/check-marker.txt >/dev/null 2>&1 \
+    || fail "the agents marker is gone after the recreate"
 printf 'ok: recreate\n'
 
 # Rebuild with another Node version on the old volumes.
@@ -465,8 +680,12 @@ esac
 sed "s/^NODE_VERSION=.*/NODE_VERSION=$node_new/" "$DOCKER_DIR/versions.env" > "$VERSIONS_NEW"
 compose_new build >/dev/null 2>&1 || fail "the rebuild with NODE_VERSION=$node_new failed"
 docker tag skilled-bots:check-build skilled-bots:check-new || fail "the rebuilt image cannot be tagged as skilled-bots:check-new"
-compose_new up -d >/dev/null 2>&1 || fail "starting the rebuilt container failed"
-wait_healthy || fail "the rebuilt container did not turn healthy"
+compose_new up -d bots agents >/dev/null 2>&1 || fail "starting the rebuilt container failed"
+wait_healthy || fail "the rebuilt bots container did not turn healthy"
+wait_healthy agents || fail "the rebuilt agents container did not turn healthy"
+agents_cid=$(container_id agents)
+bots_cid=$(container_id bots)
+check_agents_wall "$agents_cid" plain "$bots_cid" || fail "the agents wall check failed after the rebuild"
 node_out=$(exec_old node --version 2>&1) || fail "node --version failed after the rebuild"
 case "$node_out" in
     *"$node_new"*) ;;
@@ -493,13 +712,19 @@ while [ "$SECONDS" -lt "$deadline" ]; do
 done
 [ "$running" = "1" ] || { show_bot sleepbot; fail "the sleeping stub job never started"; }
 cid=$(container_id)
+agents_cid=$(container_id agents)
 stop_started=$SECONDS
 compose_old stop -t 30 >/dev/null 2>&1 || fail "docker compose stop failed with a running job"
 elapsed=$((SECONDS - stop_started))
 [ -n "$cid" ] || fail "no container id was found for the stop check"
+[ -n "$agents_cid" ] || fail "no agents container id was found for the stop check"
 state=$(docker inspect -f '{{.State.Status}}' "$cid" 2>/dev/null || true)
 [ "$state" = "exited" ] || fail "the container did not stop with a running job, its state is [$state]"
 exit_code=$(docker inspect -f '{{.State.ExitCode}}' "$cid" 2>/dev/null || true)
 [ "$exit_code" = "0" ] || fail "the container stopped with a running job at exit code [$exit_code] instead of 0"
+agents_state=$(docker inspect -f '{{.State.Status}}' "$agents_cid" 2>/dev/null || true)
+[ "$agents_state" = "exited" ] || fail "the agents container did not stop, its state is [$agents_state]"
+agents_exit_code=$(docker inspect -f '{{.State.ExitCode}}' "$agents_cid" 2>/dev/null || true)
+[ "$agents_exit_code" = "0" ] || fail "the agents container stopped at exit code [$agents_exit_code] instead of 0"
 [ "$elapsed" -le 30 ] || fail "stopping took ${elapsed}s with a running job"
 printf 'ok: stop\n'

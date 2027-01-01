@@ -13,13 +13,14 @@ import { isAbsolute, join, posix, resolve, sep, win32 } from 'node:path';
 
 import { parse as parseYaml } from 'yaml';
 
+import { botsFolder } from './bots-folder.cjs';
 import { EXECUTOR_KINDS, executorConfigSchema } from '../engine/executor-config.js';
 
 import { isValidEgressEntry } from './egress.js';
 import { GATEWAY_KEY_SECRETS, GATEWAY_KINDS } from './gateway.js';
 import { ISOLATION_VALUES } from './repo-config.js';
 import { EVENT_FIELD_PATH_PATTERN } from './request-record.js';
-import { parseRoutine, renderTrigger, routineDelivery } from './routine.js';
+import { parseRoutine, renderTrigger, routineDelivery, cronExpressions } from './routine.js';
 import { unpricedSource } from './run-cost.js';
 import { COST_CAPPED } from './run-record.js';
 import { parseSkillEntries } from './skills.js';
@@ -78,6 +79,13 @@ export interface Budget {
   windowHours?: number;
 }
 
+/** One daily quiet window, read on the wall clock of its optional IANA zone. */
+export interface QuietHours {
+  from: string;
+  to: string;
+  timeZone?: string;
+}
+
 /**
  * Where a run's outcome is announced. escalateAfterMs is present only when the
  * bot opts into escalation: a parked question then goes to its first chat that
@@ -86,7 +94,14 @@ export interface Budget {
  */
 export type Delivery =
   | { mode: 'local-only' }
-  | { mode: 'targets'; targets: string[]; onFailure: string[] | null; escalateAfterMs?: number };
+  | {
+      mode: 'targets';
+      targets: string[];
+      onFailure: string[] | null;
+      escalateAfterMs?: number;
+      quietHours?: QuietHours;
+      repeatWindowMs?: number;
+    };
 
 /** The shortest and the longest escalation time a bot may declare, in minutes. A listener checks once a minute, and a day outlasts any prompt worth escalating. */
 export const ESCALATE_AFTER_MINUTES_MIN = 1;
@@ -144,6 +159,8 @@ export interface BotDefinition {
   skillReferences: string[];
   delivery: Delivery;
   posture: Posture;
+  /** The age limit in days for the bot's stored secret, null when the check is off. Absent, null and false read as off, true as 365 days. */
+  secretMaxAgeDays: number | null;
   /** Command whose non-zero exit or `[SILENT]` output skips the run. */
   precheck: string | null;
   /** Command run in the working folder after a completed run, whose non-zero exit turns the run into a failure. */
@@ -152,6 +169,8 @@ export interface BotDefinition {
   stallMinutes: number | null;
   /** What a schedule fire past its slot does: run anyway, skip past the grace window, or skip past this many minutes. Absent reads as run. */
   catchUp: CatchUp;
+  /** The age and count limits one poll pass keeps for this bot, null when the bot did not opt into the catch-up. */
+  pollCatchUp: PollCatchUp | null;
   /** How many times in a row the child may report the same tool error before the run is ended as stuck. Null means no judge. */
   stuckRepeats: number | null;
   /** MiB the run's stdout log may reach before the run is ended as output-capped. Null means no ceiling. */
@@ -182,9 +201,30 @@ export type CatchUp = 'run' | 'skip' | number;
 /** The longest lateness limit `catch_up` takes, in minutes: a week. */
 export const CATCH_UP_MINUTES_MAX = 7 * 24 * 60;
 
+/** The age and count limits one poll pass keeps for a bot that opts into the ClickUp catch-up. */
+export interface PollCatchUp {
+  /** Entries older than this many days are skipped. */
+  maxAgeDays: number;
+  /** The most entries one pass keeps for the bot. */
+  maxTasks: number;
+}
+
+/** The fewest and the most days `poll_catch_up.max_age_days` takes. */
+export const POLL_CATCH_UP_AGE_MIN = 1;
+export const POLL_CATCH_UP_AGE_MAX = 365;
+
+/** The fewest and the most tasks `poll_catch_up.max_tasks` takes. */
+export const POLL_CATCH_UP_TASKS_MIN = 1;
+export const POLL_CATCH_UP_TASKS_MAX = 5000;
+
 /** The fewest and the most repeats `stuck_repeats` takes. Fewer would end a run on a tool that failed twice and then worked. */
 export const STUCK_REPEATS_MIN = 3;
 export const STUCK_REPEATS_MAX = 50;
+
+/** The fewest and the most days `secret_max_age` takes, and the limit `true` means: one year. */
+export const SECRET_MAX_AGE_MIN = 1;
+export const SECRET_MAX_AGE_MAX = 3650;
+export const SECRET_MAX_AGE_DEFAULT_DAYS = 365;
 
 /**
  * The range `max_output_mib` takes, in MiB. A floor of one keeps a mistyped key from ending every
@@ -305,12 +345,14 @@ const FRONTMATTER_KEYS = new Set([
   'isolation',
   'sandbox',
   'secrets',
+  'secret_max_age',
   'apps',
   'skills',
   'precheck',
   'postcheck',
   'stall_minutes',
   'catch_up',
+  'poll_catch_up',
   'stuck_repeats',
   'max_output_mib',
   'spec_folder',
@@ -502,43 +544,74 @@ function parseDelivery(raw: unknown): Result<Delivery> {
   if (!isPlainObject(raw)) {
     return { ok: false, reason: 'delivery-invalid', detail: `expected ${LOCAL_ONLY} or an object` };
   }
-  const unknown = Object.keys(raw).find((key) => key !== 'targets' && key !== 'onFailure' && key !== 'escalateAfter');
+  const unknown = Object.keys(raw).find(
+    (key) => key !== 'targets' && key !== 'onFailure' && key !== 'escalateAfter' && key !== 'quietHours' && key !== 'repeatWindow',
+  );
   if (unknown !== undefined) return { ok: false, reason: 'unknown-key', detail: `delivery.${unknown}` };
   const targets = raw.targets ?? [];
   if (!isTargetList(targets)) return { ok: false, reason: 'delivery.targets-invalid' };
   const onFailure = raw.onFailure ?? null;
   if (onFailure !== null && !isTargetList(onFailure)) return { ok: false, reason: 'delivery.onFailure-invalid' };
-  const escalate = parseEscalateAfter(raw.escalateAfter);
+  const escalate = parseDeliveryDuration(raw.escalateAfter, 'delivery.escalateAfter-invalid');
   if (!escalate.ok) return escalate;
+  const quiet = parseQuietHours(raw.quietHours);
+  if (!quiet.ok) return quiet;
+  if (raw.repeatWindow === null) return { ok: false, reason: 'delivery.repeatWindow-invalid' };
+  const repeat = parseDeliveryDuration(raw.repeatWindow, 'delivery.repeatWindow-invalid');
+  if (!repeat.ok) return repeat;
   return {
     ok: true,
     value: {
       mode: 'targets',
       targets: [...targets],
       onFailure: onFailure === null ? null : [...onFailure],
-      // The key is left out when the bot declares none, so a bot that never escalates parses as it always did.
+      // The keys are left out when the bot declares none, so an unchanged delivery parses as it always did.
       ...(escalate.value === null ? {} : { escalateAfterMs: escalate.value }),
+      ...(quiet.value === null ? {} : { quietHours: quiet.value }),
+      ...(repeat.value === null ? {} : { repeatWindowMs: repeat.value }),
     },
   };
 }
 
-/**
- * Parse the optional escalation time into milliseconds. Absent or null means
- * the bot never escalates, which is the default: nothing reaches a second chat
- * unless the author asks for it.
- */
-function parseEscalateAfter(raw: unknown): Result<number | null> {
+/** Parse a delivery duration into milliseconds, with absent and null meaning off. */
+function parseDeliveryDuration(raw: unknown, reason: string): Result<number | null> {
   if (raw === undefined || raw === null) return { ok: true, value: null };
   const match = typeof raw === 'string' ? ESCALATE_AFTER_PATTERN.exec(raw.trim()) : null;
   const minutes = match === null ? null : Number(match[1]) * (match[2] === 'h' ? 60 : 1);
   if (minutes === null || minutes < ESCALATE_AFTER_MINUTES_MIN || minutes > ESCALATE_AFTER_MINUTES_MAX) {
     return {
       ok: false,
-      reason: 'delivery.escalateAfter-invalid',
+      reason,
       detail: `expected minutes or hours such as 10m or 2h, from ${ESCALATE_AFTER_MINUTES_MIN}m to ${ESCALATE_AFTER_MINUTES_MAX / 60}h`,
     };
   }
   return { ok: true, value: minutes * 60_000 };
+}
+
+const CLOCK_MINUTES_PATTERN = /^([01][0-9]|2[0-3]):([0-5][0-9])$/;
+
+/** Parse one daily quiet window and refuse a zone the host cannot resolve. */
+function parseQuietHours(raw: unknown): Result<QuietHours | null> {
+  if (raw === undefined) return { ok: true, value: null };
+  if (!isPlainObject(raw)) return { ok: false, reason: 'delivery.quietHours-invalid', detail: 'expected an object with from and to' };
+  const unknown = Object.keys(raw).find((key) => key !== 'from' && key !== 'to' && key !== 'timeZone');
+  if (unknown !== undefined) return { ok: false, reason: 'delivery.quietHours-invalid', detail: `delivery.quietHours.${unknown}` };
+  const from = typeof raw.from === 'string' ? raw.from.trim() : '';
+  const to = typeof raw.to === 'string' ? raw.to.trim() : '';
+  if (!CLOCK_MINUTES_PATTERN.test(from) || !CLOCK_MINUTES_PATTERN.test(to) || from === to) {
+    return { ok: false, reason: 'delivery.quietHours-invalid', detail: 'expected different HH:MM values for from and to' };
+  }
+  let timeZone: string | undefined;
+  if (raw.timeZone !== undefined) {
+    if (!nonEmptyString(raw.timeZone)) return { ok: false, reason: 'delivery.timeZone-invalid', detail: 'expected an IANA time zone' };
+    timeZone = raw.timeZone.trim();
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone }).format(new Date(0));
+    } catch {
+      return { ok: false, reason: 'delivery.timeZone-invalid', detail: `unknown IANA time zone ${timeZone}` };
+    }
+  }
+  return { ok: true, value: { from, to, ...(timeZone === undefined ? {} : { timeZone }) } };
 }
 
 function optionalString(raw: Record<string, unknown>, key: string): Result<string | null> {
@@ -819,6 +892,15 @@ export function collectDefinition(text: string): DefinitionCheck {
     refuse('catch_up-needs-cron', 'a fire is late only against a cron slot, so the key is read only for a bot whose trigger is a cron start');
   }
 
+  const pollCatchUp = take(parsePollCatchUp(raw.poll_catch_up));
+  // Only a bot whose cron start beside its clickup event start polls, so the key is read only for one.
+  if (
+    pollCatchUp !== null &&
+    (trigger === null || trigger.kind !== 'event' || trigger.source !== 'clickup' || cronExpressions(routine, trigger).length === 0)
+  ) {
+    refuse('poll_catch_up-needs-poll', 'poll_catch_up belongs to a bot whose cron start beside its clickup event start polls the intake');
+  }
+
   const stuck = raw.stuck_repeats;
   if (stuck !== undefined && stuck !== null && (typeof stuck !== 'number' || !Number.isInteger(stuck) || stuck < STUCK_REPEATS_MIN || stuck > STUCK_REPEATS_MAX)) {
     refuse('stuck_repeats-invalid', `expected a whole number from ${STUCK_REPEATS_MIN} to ${STUCK_REPEATS_MAX}`);
@@ -832,6 +914,8 @@ export function collectDefinition(text: string): DefinitionCheck {
   } else if (typeof ceiling === 'number' && runtime !== null && OUTPUT_UNCAPPED_KINDS.has(runtime.kind)) {
     refuse('max_output_mib-unsupported', `${runtime.kind} writes nothing to stdout until it ends, so its output cannot be capped while it runs`);
   }
+
+  const secretMaxAge = take(parseSecretMaxAge(raw.secret_max_age));
 
   // The list is shape only here: whether a name resolves is the runner's and the checker's to say.
   const skills = take(parseSkillEntries(raw.skills));
@@ -871,8 +955,10 @@ export function collectDefinition(text: string): DefinitionCheck {
       postcheck: strings.postcheck ?? null,
       stallMinutes: typeof stall === 'number' ? stall : null,
       catchUp: catchUp ?? 'run',
+      pollCatchUp,
       stuckRepeats: typeof stuck === 'number' ? stuck : null,
       maxOutputMib: typeof ceiling === 'number' ? ceiling : null,
+      secretMaxAgeDays: secretMaxAge,
       specFolder: strings.spec_folder ?? null,
       specValidate: raw.spec_validate === true,
       ...(pullRequest !== null ? { pullRequest } : {}),
@@ -886,12 +972,53 @@ export function collectDefinition(text: string): DefinitionCheck {
   };
 }
 
+// The age check is opt-in, so the key is off unless it is set: absent, null and false all mean no note.
+function parseSecretMaxAge(value: unknown): Result<number | null> {
+  if (value === undefined || value === null || value === false) return { ok: true, value: null };
+  if (value === true) return { ok: true, value: SECRET_MAX_AGE_DEFAULT_DAYS };
+  if (typeof value === 'number' && Number.isInteger(value) && value >= SECRET_MAX_AGE_MIN && value <= SECRET_MAX_AGE_MAX) {
+    return { ok: true, value };
+  }
+  return {
+    ok: false,
+    reason: 'secret_max_age-invalid',
+    detail: `expected true, false or a whole number of days from ${SECRET_MAX_AGE_MIN} to ${SECRET_MAX_AGE_MAX}`,
+  };
+}
+
 // A stale fire is a choice of the bot's, so the key is off unless it is set: absent and `run` both run every fire.
 function parseCatchUp(value: unknown): Result<CatchUp> {
   if (value === undefined || value === null || value === 'run') return { ok: true, value: 'run' };
   if (value === 'skip') return { ok: true, value: 'skip' };
   if (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= CATCH_UP_MINUTES_MAX) return { ok: true, value };
   return { ok: false, reason: 'catch_up-invalid', detail: `expected run, skip or a whole number of minutes from 1 to ${CATCH_UP_MINUTES_MAX}` };
+}
+
+// The catch-up limits are a choice of the bot's, so the key is off unless it is set: absent and null both mean no limits.
+function parsePollCatchUp(value: unknown): Result<PollCatchUp | null> {
+  if (value === undefined || value === null) return { ok: true, value: null };
+  if (!isPlainObject(value)) {
+    return { ok: false, reason: 'poll_catch_up-invalid', detail: 'expected an object with max_age_days and max_tasks' };
+  }
+  const unknown = Object.keys(value).find((key) => key !== 'max_age_days' && key !== 'max_tasks');
+  if (unknown !== undefined) return { ok: false, reason: 'poll_catch_up-invalid', detail: `poll_catch_up.${unknown}` };
+  const age = value.max_age_days;
+  if (typeof age !== 'number' || !Number.isInteger(age) || age < POLL_CATCH_UP_AGE_MIN || age > POLL_CATCH_UP_AGE_MAX) {
+    return {
+      ok: false,
+      reason: 'poll_catch_up-invalid',
+      detail: `max_age_days: expected a whole number of days from ${POLL_CATCH_UP_AGE_MIN} to ${POLL_CATCH_UP_AGE_MAX}`,
+    };
+  }
+  const tasks = value.max_tasks;
+  if (typeof tasks !== 'number' || !Number.isInteger(tasks) || tasks < POLL_CATCH_UP_TASKS_MIN || tasks > POLL_CATCH_UP_TASKS_MAX) {
+    return {
+      ok: false,
+      reason: 'poll_catch_up-invalid',
+      detail: `max_tasks: expected a whole number from ${POLL_CATCH_UP_TASKS_MIN} to ${POLL_CATCH_UP_TASKS_MAX}`,
+    };
+  }
+  return { ok: true, value: { maxAgeDays: age, maxTasks: tasks } };
 }
 
 // A pull request is pushed from the run's own branch, which only a worktree run has: a shared run's
@@ -952,9 +1079,9 @@ export function checkSpecFolder(checkoutRoot: string, specFolder: string): Resul
   return { ok: false, reason: 'spec-folder-missing', detail: `${specFolder} holds no spec.md` };
 }
 
-/** Where a bot's definition lives: one `BOT.md` per bot under `bots/<id>/`. */
+/** Where a bot's definition lives: one `BOT.md` per bot in the bots folder of the checkout. */
 export function definitionPath(checkoutRoot: string, botId: string): string {
-  return join(checkoutRoot, 'bots', botId, 'BOT.md');
+  return join(checkoutRoot, botsFolder(checkoutRoot), botId, 'BOT.md');
 }
 
 /**
@@ -1015,8 +1142,8 @@ export interface AgentsFile {
  * @returns The file, null when there is none, or `agents-md-too-large` or `agents-md-unreadable`.
  */
 export function readAgentsFile(checkoutRoot: string, botId: string): Result<AgentsFile | null> {
-  const relative = `bots/${botId}/${AGENTS_FILE}`;
-  const path = join(checkoutRoot, 'bots', botId, AGENTS_FILE);
+  const relative = `${botsFolder(checkoutRoot)}/${botId}/${AGENTS_FILE}`;
+  const path = join(checkoutRoot, relative);
   let bytes: Buffer;
   try {
     if (!lstatSync(path).isFile()) return { ok: false, reason: 'agents-md-unreadable', detail: `${relative} is not a regular file` };

@@ -1,11 +1,11 @@
 ---
 title: "system-skilled-bots"
-description: "AI bots that do recurring repository work on their own, each defined in one file: create, run, schedule and status modes routed by workflowMode through mode-registry.json."
+description: "AI bots that do recurring repository work on their own, each defined in one file: create, run, schedule, status and cloud modes routed by workflowMode through mode-registry.json."
 trigger_phrases:
   - "system-skilled-bots"
   - "skilled bots hub"
   - "headless bots"
-version: 1.0.50.0
+version: 1.0.61.0
 ---
 
 # Skilled Bots
@@ -19,7 +19,7 @@ You wake up to a report of last night's commits, a review of each one and a sing
 A bot is one `BOT.md` file in your repository. It says when to start, which AI tool to use, what it may touch and what to do. The bot then works on a schedule, on an event, from a chat message or when you ask.
 
 <p align="center">
-  <img src="app/design-system/pages/conversation/screenshots/conversation-full-screen.png" alt="A bot at work on a full screen: your request, what it read and thought, its change to a file, and a box with three questions, a tab for each and numbered answers" width="820" />
+  <img src="app/design-system/pages/conversation/screenshots/conversation-full-screen.png" alt="A bot at work on a full screen: your request, what it read and thought, its change to a file, and three questions with a tab for each and numbered answers" width="820" />
 </p>
 <p align="center"><sub>One bot at work: your request, its steps, its change and the questions only you can answer. All pictures here show invented bots.</sub></p>
 
@@ -34,7 +34,7 @@ A bot is one `BOT.md` file in your repository. It says when to start, which AI t
 | Aspect | What you get |
 |---|---|
 | **Use it for** | Recurring repository work that should happen without you |
-| **Invoke with** | Plain words that name a bot, one of the four `/bots:*` commands or the `bots` command line |
+| **Invoke with** | Plain words that name a bot, one of the five `/bots:*` commands or the `bots` command line |
 | **Works on** | The `bots/` folder of a repository, on macOS and Linux |
 | **Produces** | Finished work, a record of each run and questions for you |
 
@@ -65,6 +65,9 @@ These bots ship as ready-made recipes. `/bots:create` copies one and asks what i
 | `artifact-hand-off` | An earlier step | A short update made from the file that step wrote |
 | `scheduled-deep-review` | Each night | One bounded deep review of a folder, kept in a spec folder |
 | `deep-loop-sweep` | Each night | A fresh deep research or deep review run on one topic |
+| `watch-check` | A number stays past your line | A short report that the watch fired |
+| `forgotten-promises` | Each morning | One row for each open promise or buried request in your exported threads |
+| `meeting-tickets` | Every 15 minutes | One proposed ClickUp ticket for each action your meeting notes assign, posted only after your confirm |
 
 ---
 
@@ -168,7 +171,7 @@ A conversation fills the whole terminal. Your messages, the replies, the runs an
 
 ### See Who Needs You
 
-`Option+S` or `/bots` opens the bots list over the page. Bots stand in order of urgency: needs you, failed, working, scheduled, done and idle.
+`Option+S` or `/bots` opens the bots list in the place of the input. Bots stand in order of urgency: needs you, failed, working, scheduled, done and idle.
 
 - **Next question** - `Ctrl+N` jumps to the oldest question that waits
 - **Other repositories** - a question in another checkout shows there too, with the commands to open it
@@ -177,10 +180,10 @@ A conversation fills the whole terminal. Your messages, the replies, the runs an
 
 ### Answer A Question
 
-A bot that needs you pins its question to its page, with the choices and the time that is left. Nothing is chosen or sent until you do it.
+A bot that needs you stands its question in the place of the input, with the choices and the time that is left. Nothing is chosen or sent until you do it.
 
 <p align="center">
-  <img src="app/design-system/pages/question/screenshots/question.png" alt="A pinned question with numbered answers and the time that is left" width="820" />
+  <img src="app/design-system/pages/question/screenshots/question.png" alt="A question in the place of the input, with numbered answers and the time that is left" width="820" />
 </p>
 
 - **Pick or write** - choose a number or type your own answer, then confirm it with a second `Enter`
@@ -206,11 +209,11 @@ A bot that needs you pins its question to its page, with the choices and the tim
 Each run keeps its reason, duration, tokens and cost. It also says what was delivered and where unfinished changes are kept.
 
 <p align="center">
-  <img src="app/design-system/pages/run-detail/screenshots/run-detail.png" alt="The detail page of a failed run: what happened, where to look and the run record" width="820" />
+  <img src="app/design-system/pages/run-detail/screenshots/run-detail.png" alt="The page of a failed run: its steps, the facts it left and the way to ask why" width="820" />
 </p>
 
-- **Ask the bot why** - `a` in the bots list drafts the question for you
-- **Health page** - `Option+E` shows schedules, listeners and what needs a repair
+- **Ask the bot why** - `ask why` in the command menu drafts the question for you
+- **Health list** - `Option+E` shows what needs you, what needs a repair and each listener that is down
 - **Everything in one menu** - `Ctrl+P` finds each command, and `?` shows the keys
 
 The [design system](./app/design-system/README.md) holds more pictures of each page and part.
@@ -255,7 +258,7 @@ The backend does the work behind the app. It needs no server of its own: each ru
 - **Next person, please** - an unanswered question can move on to your other chats after a time you set
 - **One answer counts** - the first valid answer wins, and the other chats hear about it
 
-From an AI tool, `/bots:run` links a chat with `bots channel`. The [messaging channels](./skilled-bot-execution/references/messaging-channels.md) page has the steps for each one.
+From an AI tool, `/bots:run` links a chat with `bots channel`. The command is `bots channel link <channel>`. The [messaging channels](./skilled-bot-execution/references/messaging-channels.md) page has the steps for each one.
 
 ### Remember, Learn And Keep Secrets
 
@@ -328,7 +331,7 @@ The `bots` command refuses a bot that tries to start, schedule or answer another
 
 ## 6. SPEC KIT AND DEEP LOOPS
 
-[Spec Kit](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0579f71e7c92c9ae0ab6edafec5c58d5c9aa0519/.skilled/skills/system-spec-kit/README.md) keeps the plan, the tasks and the proof of a piece of work in one folder. A bot can work inside such a folder, so its work leaves the same record as yours.
+[Spec Kit](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/732162d333e3cb34f68f074f175a33a1a78c6900/.skilled/skills/system-spec-kit/README.md) keeps the plan, the tasks and the proof of a piece of work in one folder. A bot can work inside such a folder, so its work leaves the same record as yours.
 
 Two lines in `BOT.md` connect them:
 
@@ -345,7 +348,7 @@ spec_validate: true
 
 ### Deep Research And Deep Review On A Schedule
 
-[Deep loops](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/0579f71e7c92c9ae0ab6edafec5c58d5c9aa0519/.skilled/skills/system-deep-loop/README.md) look at one subject in several rounds and stop when a round finds little that is new. Two recipes run them for you:
+[Deep loops](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/732162d333e3cb34f68f074f175a33a1a78c6900/.skilled/skills/system-deep-loop/README.md) look at one subject in several rounds and stop when a round finds little that is new. Two recipes run them for you:
 
 - **`deep-loop-sweep`** starts a fresh `/deep:research` or `/deep:review` run in the folder you name, each night by default
 - **`scheduled-deep-review`** reviews a folder and keeps its findings and report under `review/` in the spec folder
@@ -362,7 +365,7 @@ Close your laptop and the bots go on. They run the same on a small Linux server,
 
 | Way | Best for |
 |---|---|
-| [Docker image](./docker/README.md) | A server in ten steps. You build the image yourself, with the five AI tools and Node at fixed versions, and a browser |
+| [Docker image](./docker/README.md) | A server in ten steps. You build the image yourself, with the five AI tools, Node and a browser. Four of the tools update each day |
 | [Plain Linux](./INSTALL-GUIDE.md#312-hosting-on-one-linux-vm-optional) | A machine you manage yourself, with systemd timers |
 
 - **No open port for bots** - reach the server over Tailscale. Mosh keeps the app open on a bad connection
@@ -375,6 +378,7 @@ Close your laptop and the bots go on. They run the same on a small Linux server,
 - **Encrypted backup** - `bots host backup` packs the bot data for a key that the server does not have
 - **Safe move** - a restored server waits in standby, so two servers never do the same work
 - **Locked data** - logins and bot data can sit in an encrypted folder that your Mac opens after a restart. A stolen disk copy then shows neither
+- **Disk care** - one script limits what Docker keeps on the server and warns you before the disk is full
 
 ### Limit What A Bot Can Reach
 
@@ -468,7 +472,7 @@ A kept worktree stays while a question or a run still needs it. Later runs check
 
 ---
 
-## 10. THE FOUR MODES
+## 10. THE FIVE MODES
 
 A request in plain words reaches the right mode by itself. The commands take you there directly.
 
@@ -478,8 +482,9 @@ A request in plain words reaches the right mode by itself. The commands take you
 | `/bots:run` | Run a bot, answer it, chat with it, store memory or link a chat app | [`skilled-bot-execution`](./skilled-bot-execution/README.md) |
 | `/bots:schedule` | Preview, install or remove a schedule. Pause or enable a bot | [`skilled-bot-scheduling`](./skilled-bot-scheduling/README.md) |
 | `/bots:status` | See what every bot is doing, its last runs and its open questions | [`skilled-bot-status`](./skilled-bot-status/README.md) |
+| `/bots:cloud` | Run a normal task on the server, follow the job and fetch its commits | [`skilled-bot-cloud`](./skilled-bot-cloud/README.md) |
 
-- A request that names two modes reads first and acts second. The order is status, create, schedule and run
+- A request that names two modes reads first and acts second. The order is status, create, schedule, run and cloud
 - `/doctor:bots` checks every bot file in the repository and changes nothing
 - No mode or command handles secrets. You run `bots secret` yourself, so a value never passes through an AI tool
 
@@ -516,13 +521,13 @@ It passes when it ends with `OK: parent-skill-check`. That proves the files are 
 |---|---|
 | [`ARCHITECTURE.md`](./ARCHITECTURE.md) | How every part connects, with a [map](./assets/architecture-map.html) |
 | [`app/design-system/`](./app/design-system/README.md) | Each visual part and page, with pictures and rules |
-| [`feature-catalog/`](./feature-catalog/feature-catalog.md) | Each feature with its source file and test |
-| [`manual-testing-playbook/`](./manual-testing-playbook/manual-testing-playbook.md) | The checks a person runs |
+| [`references/feature-catalog/feature-catalog.md`](references/feature-catalog/feature-catalog.md) | Each feature with its source file and test. The root leads to the catalog of each mode |
+| [`manual-testing-playbook/`](./manual-testing-playbook/manual-testing-playbook.md) | The checks a person runs. The root leads to the playbook of each mode |
 | [`SKILL.md`](./SKILL.md) | The instructions an AI tool follows |
 | [`ROUTER.md`](./ROUTER.md), [`hub-router.json`](./hub-router.json) and [`mode-registry.json`](./mode-registry.json) | How a request finds its mode and its reference files |
 | [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) | Code and rules taken from other projects, with their licences |
 
-The Rust code in `app/` follows the [Rust rules](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/tree/0579f71e7c92c9ae0ab6edafec5c58d5c9aa0519/.skilled/skills/sk-code/sk-code-skilled/references/rust) of `sk-code`. How the screen draws and holds its state stands in [`terminal-screen.md`](./skilled-bot-status/references/terminal-screen.md).
+The Rust code in `app/` follows the [Rust rules](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/tree/732162d333e3cb34f68f074f175a33a1a78c6900/.skilled/skills/sk-code/sk-code-skilled/references/rust) of `sk-code`. How the screen draws and holds its state stands in [`terminal-screen.md`](./skilled-bot-status/references/terminal-screen.md).
 
 <!-- readme-check
 allow-ref bots/digest/BOT.md | the reader creates this bot in the steps above

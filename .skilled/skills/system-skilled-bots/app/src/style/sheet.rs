@@ -23,11 +23,32 @@ pub const ARROWS_UNTIL: &str = "←→ Until";
 /// is already a run at work.
 pub const THINKING: Glyph = glyph("∴", "~");
 
+/// The branch from a tool call to a row under it that another one follows.
+pub const DETAIL_MORE: Glyph = glyph("├", "+");
+
+/// The branch from a tool call to the last row under it.
+pub const DETAIL_LAST: Glyph = glyph("└", "\\");
+
+/// The bar in front of a line an edit changed. Its sign says the same, so ASCII leaves it blank.
+pub const DIFF_BAR: Glyph = glyph("▌", " ");
+
 /// The mark of a list item inside a thought, which the round mark of a reply never stands for.
 pub const THOUGHT_BULLET: Glyph = glyph("•", "-");
 
 /// Opens the line for your words on a card. ASCII takes `:` since `>` marks the chosen row there.
 pub const WORDS_MARK: Glyph = glyph(">", ":");
+
+/// The tab of a question that holds an answer and of one that holds none. The two differ by shape,
+/// so the row reads without colour.
+pub const TAB_ANSWERED: Glyph = glyph("■", "#");
+pub const TAB_OPEN: Glyph = glyph("□", ".");
+
+/// The arrow at the left end of the tab row. Its right end takes the sheet's own arrow.
+pub const TAB_BACK: Glyph = glyph("←", "<");
+
+/// The marks round the end of a standing yes, which the arrows change.
+pub const END_BACK: Glyph = glyph("‹", "<");
+pub const END_ON: Glyph = glyph("›", ">");
 
 /// Reverse video turns this background into the open tab's lettering.
 pub const TAB_INK: Colour = tiers(DEFAULT, idx(234), hex("#1f1f1f"));
@@ -62,10 +83,10 @@ pub const SHEET: Sheet = Sheet {
         stopped: tiers(DARK_GRAY, idx(245), hex("#8f8f8f")),
         recurring: tiers(DARK_GRAY, idx(245), hex("#8f8f8f")),
         unknown: DEFAULT,
-        // Inline code reads as the text on a faint fill, and a reserved word as the text in bold.
-        // The code colours are Orca's: near-white text, a cyan keyword and a yellow string. At
-        // sixteen colours the keyword takes blue, the nearest word that is not the cyan slot the
-        // operator's palette draws as purple.
+        // A number in a highlighted block reads as near-white text, and a reserved word as the
+        // text in bold. The code colours are Orca's: near-white text, a cyan keyword and a yellow
+        // string. At sixteen colours the keyword takes blue, the nearest word that is not the cyan
+        // slot the operator's palette draws as purple.
         code: tiers(DEFAULT, idx(255), hex("#f8f8f2")),
         keyword: tiers(BLUE, idx(81), hex("#66d9ef")),
         literal: tiers(YELLOW, idx(186), hex("#e6db74")),
@@ -85,8 +106,6 @@ pub const SHEET: Sheet = Sheet {
         faint: tiers(DARK_GRAY, idx(247), hex("#a1a09f")),
         // The dot in front of a failed run, Orca's error red, the colour of a failed step's mark.
         failed_dot: tiers(RED, idx(209), hex("#ff8272")),
-        // The faint fill behind inline code.
-        hover: tiers(DEFAULT, idx(234), hex("#211e1d")),
         // The band behind the question chip, the ANSWER mode's mark in the footer. The sixteen
         // words hold no fill, so that tier draws no band and the chip's word and weight carry it.
         question_band: tiers(DEFAULT, idx(236), hex("#3a2a24")),
@@ -173,11 +192,11 @@ pub const SHEET: Sheet = Sheet {
         turn_text: role(Text),
         turn_head: role(Text).bold(),
         turn_failed: role(Error),
-        composer_frame: role(Rule).dim16(),
+        composer_frame: role(Accent),
         // The operator's turn opens on a grey mark, its words white on the band.
         turn_bar: role(Dim).dim16(),
         composer: role(Text),
-        composer_rule: role(Dim).dim16(),
+        composer_rule: role(Accent),
         composer_rule_typing: role(Text).bold(),
         hint: role(Dim).dim16(),
         note: role(Text),
@@ -188,9 +207,11 @@ pub const SHEET: Sheet = Sheet {
         panel_rule: role(Accent).bold(),
         md_bold: role(Text).bold(),
         md_italic: role(Text).italic(),
-        md_code: role(Code).on(Hover),
+        // Inline code wears the accent ink with no fill and no added weight, as a path, a command
+        // and a list bullet do.
+        md_code: role(Accent),
         md_heading: role(Text).bold().underlined(),
-        md_bullet: role(Dim).dim16(),
+        md_bullet: role(Accent),
         md_block: role(Text),
         code_keyword: role(Keyword).bold(),
         code_string: role(Literal),
@@ -248,6 +269,8 @@ pub const SHEET: Sheet = Sheet {
         arrow_down: glyph("↓", "v"),
         ellipsis: glyph("…", "..."),
         list_bullet: glyph("◦", "-"),
+        accent_bullet: glyph("◉", "o"),
+        queued_arrow: glyph("↳", "->"),
         quote_bar: glyph("▎", "|"),
         idle: glyph("○", "."),
         fold_closed: glyph("▸", "[+]"),
@@ -321,11 +344,11 @@ mod tests {
     use ratatui::style::Color;
     use unicode_width::UnicodeWidthStr;
 
-    use super::{SHEET, THINKING, WORDS_MARK};
+    use super::{END_BACK, END_ON, SHEET, TAB_ANSWERED, TAB_BACK, TAB_OPEN, THINKING, WORDS_MARK};
     use crate::style::look::{Glyph, Glyphs, Look, Role, Roles, Tier};
 
     /// Every glyph line of the sheet with its name, so a sweep cannot miss one.
-    fn every_glyph() -> [(&'static str, Glyph); 25] {
+    fn every_glyph() -> [(&'static str, Glyph); 27] {
         let Glyphs {
             needs_you,
             working,
@@ -347,6 +370,8 @@ mod tests {
             arrow_down,
             ellipsis,
             list_bullet,
+            accent_bullet,
+            queued_arrow,
             quote_bar,
             idle,
             fold_closed,
@@ -374,6 +399,8 @@ mod tests {
             ("arrow_down", arrow_down),
             ("ellipsis", ellipsis),
             ("list_bullet", list_bullet),
+            ("accent_bullet", accent_bullet),
+            ("queued_arrow", queued_arrow),
             ("quote_bar", quote_bar),
             ("idle", idle),
             ("fold_closed", fold_closed),
@@ -585,6 +612,9 @@ mod tests {
             // mark keeps its brackets, since a bare sign reads as an added or removed line.
             if matches!(name, "ellipsis" | "fold_closed" | "fold_open") {
                 assert_eq!(chars, 3, "the {name} stand-in {:?}", glyph.stand_in);
+            } else if name == "queued_arrow" {
+                // A bare `>` is the prompt mark, so the row of a held line draws a whole arrow.
+                assert_eq!(glyph.stand_in, "->");
             } else {
                 assert_eq!(
                     chars, 1,
@@ -599,7 +629,15 @@ mod tests {
     /// takes the sign of a run at work or of the chosen row.
     #[test]
     fn marks_beside_the_table_are_one_cell_with_ascii_stand_ins() {
-        for (mark, stand_in) in [(THINKING, "~"), (WORDS_MARK, ":")] {
+        for (mark, stand_in) in [
+            (THINKING, "~"),
+            (WORDS_MARK, ":"),
+            (TAB_ANSWERED, "#"),
+            (TAB_OPEN, "."),
+            (TAB_BACK, "<"),
+            (END_BACK, "<"),
+            (END_ON, ">"),
+        ] {
             assert_eq!(UnicodeWidthStr::width(mark.glyph), 1, "{:?}", mark.glyph);
             assert_eq!(mark.stand_in, stand_in, "{:?}", mark.glyph);
         }
@@ -833,7 +871,6 @@ mod tests {
             inks.band,
             inks.faint,
             inks.failed_dot,
-            inks.hover,
             inks.question_band,
             inks.card_surface,
             inks.error_surface,

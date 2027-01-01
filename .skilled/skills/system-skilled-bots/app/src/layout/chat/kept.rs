@@ -3,7 +3,7 @@
 // ───────────────────────────────────────────────────────────────────
 
 //! The rows of a finished run whose steps are kept, laid out where the run stands on the page:
-//! its head, then its thoughts, words and tools in the order they happened, each drawn whole.
+//! its thoughts, words and tools in the order they happened, each drawn whole.
 
 // ───────────────────────────────────────────────────────────────────
 // 1. IMPORTS
@@ -13,11 +13,12 @@ use super::block::{is_spoken, step_cells, talk_fold, MARK_CELLS};
 use super::groups::{call_rows, page_rows, CallRow, PageRow};
 use super::step_column;
 use crate::layout::live::{
-    body_column, step_rows_within, text_column as live_text_column, whole_words,
+    body_column, page_tool_rows, step_rows_within, text_column as live_text_column, whole_words,
 };
-use crate::model::{Role, RunEntry, TimelineEntry};
+use crate::model::Role;
 use crate::state::{
-    page_items, shown_timeline, turn_words, Fold, FollowEnd, PageItem, RunStep, State, StepLine,
+    ask_run_id, page_items, turn_words, Fold, FollowEnd, PageItem, PagePart, RunStep, State,
+    StepLine,
 };
 use crate::text::words::{not_shown, NOT_KEPT};
 use std::collections::BTreeMap;
@@ -28,10 +29,6 @@ use std::collections::BTreeMap;
 
 /// The step number the run's own rows carry, which no step takes: steps count from zero.
 pub const NO_STEP: u64 = u64::MAX;
-
-/// The column the words of a run's head row start on: the clock and two blanks, the mark and a
-/// blank, all left out of a copy.
-const HEAD_WORDS_COLUMN: usize = 9;
 
 /// One row of a finished run's kept steps.
 #[derive(Clone, Debug, PartialEq)]
@@ -61,8 +58,6 @@ impl KeptRow {
 /// How one row of a finished run draws.
 #[derive(Clone, Debug, PartialEq)]
 pub enum KeptDraw {
-    /// The run's head row, with no key on it.
-    Head,
     /// A quiet line about the run: that its work was not kept, or how many steps the store let go.
     Note(String),
     /// A row of a thought or of speech: whether it thinks, and the row as laid out.
@@ -98,7 +93,7 @@ pub fn talk_step_rows(mut lines: Vec<StepLine>) -> Vec<StepLine> {
     lines
 }
 
-/// The rows of a finished run's kept steps, oldest first: its head, the count of the steps the
+/// The rows of a finished run's kept steps, oldest first: the count of the steps the
 /// store let go, then each step's rows in the order they happened, and the line that says the work
 /// was not kept where no step was kept. Empty while the run's steps are not held.
 pub fn kept_rows(state: &State, run_id: &str, width: usize) -> Vec<KeptRow> {
@@ -109,15 +104,6 @@ pub fn kept_rows(state: &State, run_id: &str, width: usize) -> Vec<KeptRow> {
     // front of a head row.
     let words = step_column() + MARK_CELLS;
     let mut rows = Vec::new();
-    // The run's own head row, where its entry stands on the page.
-    if run_entry(state, run_id).is_some() {
-        rows.push(KeptRow {
-            step: None,
-            row: 0,
-            draw: KeptDraw::Head,
-            from: HEAD_WORDS_COLUMN,
-        });
-    }
     // The steps the store let go are the oldest, so their count stands over the kept ones.
     if store.dropped > 0 {
         rows.push(KeptRow {
@@ -200,13 +186,19 @@ pub fn kept_rows(state: &State, run_id: &str, width: usize) -> Vec<KeptRow> {
                 let number = step.number;
                 let spoken = is_spoken(step);
                 let tool = step.record.record == "tool";
-                // A thought or a word said is drawn whole. A tool draws the rows its open state
-                // gives, folded until the operator opens it; any other step keeps all its rows.
+                // A thought or a word said is drawn whole. A tool draws its own line and the rows
+                // under it that its open state gives; any other step keeps all its rows.
                 let lines = match (spoken, tool) {
                     (true, _) => talk_step_rows(whole_words(&step.record, room)),
                     (false, true) => {
+                        rows.push(KeptRow {
+                            step: Some(number),
+                            row: take(number),
+                            draw: KeptDraw::Calls(vec![number]),
+                            from: words,
+                        });
                         let open = store.is_tool_open(run_id, number);
-                        talk_step_rows(step_rows_within(step, open, cells, fold, false))
+                        page_tool_rows(step, open, width, state.size.rows)
                     }
                     (false, false) => {
                         talk_step_rows(step_rows_within(step, true, cells, fold, false))
@@ -229,6 +221,7 @@ pub fn kept_rows(state: &State, run_id: &str, width: usize) -> Vec<KeptRow> {
                         (false, true) => KeptDraw::Quiet(line),
                         (false, false) => KeptDraw::Step,
                     };
+                    let from = from + cells_before(&draw);
                     rows.push(KeptRow {
                         step: Some(number),
                         row,
@@ -250,11 +243,18 @@ pub fn kept_rows(state: &State, run_id: &str, width: usize) -> Vec<KeptRow> {
                 let first = calls[0].number;
                 // The call the last row belongs to, which a blank row between two calls takes too.
                 let mut above = first;
-                let plan = call_rows(
+                let mut plan = call_rows(
                     calls,
                     |call| store.is_tool_open(run_id, call.number),
-                    |call| talk_step_rows(step_rows_within(call, true, cells, fold, false)),
+                    |call| page_tool_rows(call, true, width, state.size.rows),
                 );
+                // A call that stands alone says how it ended also while folded.
+                if let [call] = calls.as_slice() {
+                    if !store.is_tool_open(run_id, call.number) {
+                        let under = page_tool_rows(call, false, width, state.size.rows);
+                        plan.extend(under.into_iter().map(|line| CallRow::Output(call, line)));
+                    }
+                }
                 for (index, row) in plan.into_iter().enumerate() {
                     match row {
                         CallRow::Line(line_calls) => {
@@ -288,11 +288,13 @@ pub fn kept_rows(state: &State, run_id: &str, width: usize) -> Vec<KeptRow> {
                         CallRow::Output(call, line) => {
                             let number = call.number;
                             let row = take(number);
+                            let draw = KeptDraw::Quiet(line);
+                            let from = words + cells_before(&draw);
                             rows.push(KeptRow {
                                 step: Some(number),
                                 row,
-                                draw: KeptDraw::Quiet(line),
-                                from: words,
+                                draw,
+                                from,
                             });
                         }
                     }
@@ -313,6 +315,23 @@ pub fn kept_rows(state: &State, run_id: &str, width: usize) -> Vec<KeptRow> {
     rows
 }
 
+/// The cells a row under a call opens on that a copy leaves out: the branch or the indent, and
+/// the bar beside a changed line, whose sign stays.
+pub(crate) fn part_cells(part: PagePart) -> usize {
+    match part {
+        PagePart::None => 0,
+        PagePart::Code => 3,
+        _ => 2,
+    }
+}
+
+fn cells_before(draw: &KeptDraw) -> usize {
+    match draw {
+        KeptDraw::Quiet(line) => part_cells(line.part),
+        _ => 0,
+    }
+}
+
 /// Whether a task step repeats the operator's message standing right above the run, so drawing it
 /// would say the same words twice.
 fn repeats_the_message(step: &RunStep, above: Option<&str>) -> bool {
@@ -327,6 +346,9 @@ fn message_above<'a>(state: &'a State, run_id: &str) -> Option<&'a str> {
     let items = page_items(state);
     let at = items.iter().position(|item| match item {
         PageItem::KeptSteps(run) | PageItem::Run(run) => run.run_id.as_deref() == Some(run_id),
+        // The run that asked is parked and lists no row of its own: its steps draw above the ask
+        // row, so the message above that row is the one a first task may repeat.
+        PageItem::Ask { item, .. } => ask_run_id(state, item) == Some(run_id),
         _ => false,
     })?;
     let PageItem::Message(index) = items.get(at.checked_sub(1)?)? else {
@@ -334,19 +356,6 @@ fn message_above<'a>(state: &'a State, run_id: &str) -> Option<&'a str> {
     };
     let message = state.chat.rows.messages.get(*index)?;
     (message.role == Role::Human).then_some(message.text.as_str())
-}
-
-/// The run's entry on the shown page, absent while the page does not name it.
-fn run_entry<'a>(state: &'a State, run_id: &str) -> Option<&'a RunEntry> {
-    shown_timeline(state)?
-        .payload
-        .as_ref()?
-        .entries
-        .iter()
-        .find_map(|entry| match entry {
-            TimelineEntry::Run(run) if run.run_id.as_deref() == Some(run_id) => Some(run),
-            _ => None,
-        })
 }
 
 /// How the read of the run's steps ended, from the live store when it names the run, else from
@@ -370,8 +379,8 @@ mod tests {
     use super::*;
     use crate::ids::BotId;
     use crate::layout::chat::MESSAGE_TEXT_COLUMN;
-    use crate::model::{Message, StepRecord, TimelinePayload, Transcript};
-    use crate::state::{Shown, StepLineKind};
+    use crate::model::{Message, RunEntry, StepRecord, TimelineEntry, TimelinePayload, Transcript};
+    use crate::state::Shown;
 
     /// One `say` record, the smallest step a read can bring back.
     fn say(seq: u64, text: &str) -> StepRecord {
@@ -464,8 +473,11 @@ mod tests {
             FollowEnd::Ended,
         );
         let rows = kept_rows(&state, "r1", 80);
-        assert_eq!((rows[0].step, rows[0].row), (None, 0), "the head row");
-        assert!(matches!(rows[0].draw, KeptDraw::Head));
+        assert_eq!(
+            rows[0].step,
+            Some(0),
+            "no row of the run stands over its steps"
+        );
         let steps: Vec<u64> = rows.iter().filter_map(|row| row.step).collect();
         assert!(
             steps.windows(2).all(|pair| pair[0] <= pair[1]),
@@ -549,19 +561,18 @@ mod tests {
         );
     }
 
-    /// A run whose read kept nothing draws one quiet line with the one wording, under its head.
+    /// A run whose read kept nothing draws one quiet line with the one wording.
     #[test]
     fn a_run_whose_work_was_not_kept_draws_the_line() {
         let mut state = page("r1");
         hold(&mut state, "r1", Vec::new(), FollowEnd::NothingKept);
         let rows = kept_rows(&state, "r1", 80);
-        assert_eq!(rows.len(), 2, "{rows:?}");
-        assert!(matches!(rows[0].draw, KeptDraw::Head));
+        assert_eq!(rows.len(), 1, "{rows:?}");
         assert!(
-            matches!(&rows[1].draw, KeptDraw::Note(words) if words == NOT_KEPT),
+            matches!(&rows[0].draw, KeptDraw::Note(words) if words == NOT_KEPT),
             "{rows:?}"
         );
-        assert_eq!((rows[1].step, rows[1].row), (None, 2));
+        assert_eq!((rows[0].step, rows[0].row), (None, 2));
     }
 
     /// A run whose steps are not held gives no rows.
@@ -616,8 +627,7 @@ mod tests {
     }
 
     /// A step's words start on the message's column at every width, past the mark the page draws
-    /// in front of them, so a copy of a step row starts where a copy of a message row does. The
-    /// run's own head row opens on its clock and keeps its own column.
+    /// in front of them, so a copy of a step row starts where a copy of a message row does.
     #[test]
     fn steps_stand_at_the_column_of_the_messages() {
         for width in [120usize, 80, 40] {
@@ -634,9 +644,8 @@ mod tests {
             assert!(rows.len() > 3, "{width}: the run's rows draw: {rows:?}");
             for row in &rows {
                 match &row.draw {
-                    // The run's own head row opens on its clock and keeps its own column.
-                    KeptDraw::Head => assert_eq!(row.from, HEAD_WORDS_COLUMN, "{width}: {row:?}"),
-                    KeptDraw::Blank => {}
+                    // A row under a call leaves its branch out of a copy as well.
+                    KeptDraw::Blank | KeptDraw::Quiet(_) => {}
                     // Every step row's words start at the message's column.
                     _ => assert_eq!(row.from, MESSAGE_TEXT_COLUMN, "{width}: {row:?}"),
                 }
@@ -672,15 +681,11 @@ mod tests {
             );
             let head = rows
                 .iter()
-                .position(|row| {
-                    matches!(&row.draw, KeptDraw::Quiet(line) if line.kind == StepLineKind::Head)
-                })
+                .position(|row| matches!(&row.draw, KeptDraw::Calls(calls) if calls == &[3]))
                 .expect("the edit's head draws");
             let last = rows
                 .iter()
-                .rposition(|row| {
-                    matches!(&row.draw, KeptDraw::Quiet(line) if matches!(line.kind, StepLineKind::Removed | StepLineKind::Added))
-                })
+                .rposition(|row| row.step == Some(3) && matches!(&row.draw, KeptDraw::Quiet(_)))
                 .expect("the edit's changed lines draw");
             assert!(head >= 2 && last + 2 < rows.len(), "{height}: {rows:?}");
             assert!(
@@ -708,6 +713,62 @@ mod tests {
     #[test]
     fn a_task_that_repeats_the_message_is_not_drawn() {
         let mut state = page("r1");
+        state.chat.last_ok_at = Some(0);
+        state.chat.rows.messages.push(Message {
+            id: "m1".to_string(),
+            bot_id: "hello".to_string(),
+            role: Role::Human,
+            text: "go fix it".to_string(),
+            at: "2026-11-25T21:00:00.000Z".to_string(),
+            run_id: None,
+            by: "ada".to_string(),
+        });
+        hold(
+            &mut state,
+            "r1",
+            vec![
+                task(1, "go fix it"),
+                task(2, "write the tests"),
+                say(3, "done"),
+            ],
+            FollowEnd::Ended,
+        );
+        let rows = kept_rows(&state, "r1", 80);
+        let drawn: Vec<u64> = rows.iter().filter_map(|row| row.step).collect();
+        assert!(
+            !drawn.contains(&0),
+            "the task that repeats the message draws no row: {rows:?}"
+        );
+        assert!(
+            drawn.contains(&1),
+            "a task whose words stand nowhere on the page is still drawn: {rows:?}"
+        );
+    }
+
+    /// The run that asked is parked, so the page lists no row for it and its steps draw above the
+    /// ask row: the message above that row is still the one its first task repeats, and a task
+    /// whose words stand nowhere is still drawn.
+    #[test]
+    fn the_asking_runs_task_does_not_repeat_the_message_above_the_ask() {
+        let mut state = page("r1");
+        // The read lists no run for the question, only the item that asked it.
+        state.timelines.by_bot.insert(
+            "hello".to_string(),
+            Shown {
+                payload: Some(TimelinePayload {
+                    entries: vec![TimelineEntry::Item(crate::model::ItemEntry {
+                        id: crate::ids::ItemId("r1".to_string()),
+                        at: "2026-11-25T21:00:30.000Z".to_string(),
+                        question: "Ship it?".to_string(),
+                        state: crate::model::ItemState::Open,
+                        expires_at: "2026-11-26T01:14:04.000Z".to_string(),
+                        ..crate::model::ItemEntry::default()
+                    })],
+                    ..TimelinePayload::default()
+                }),
+                error: None,
+            },
+        );
         state.chat.last_ok_at = Some(0);
         state.chat.rows.messages.push(Message {
             id: "m1".to_string(),

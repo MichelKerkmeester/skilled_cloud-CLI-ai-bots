@@ -204,7 +204,7 @@ fn scrolled_page(state: &State) -> ScrolledPage {
         // keeps the old behavior, whose first row says nothing.
         let window = chat_window(state, width, chat_window_rows(state));
         let start = match window.first() {
-            Some(ChatLine::Earlier(_, above) | ChatLine::EarlierLines(above)) => *above,
+            Some(ChatLine::EarlierLines(above)) => *above,
             Some(ChatLine::Blank) => 0,
             _ => usize::MAX,
         };
@@ -954,7 +954,7 @@ mod tests {
             false,
             false,
         );
-        let title: String = crate::screens::bot_panel::title(&state, &look)
+        let title: String = crate::components::sidebar::list_title_line(&state, &look, 80)
             .spans
             .iter()
             .map(|span| span.content.as_ref())

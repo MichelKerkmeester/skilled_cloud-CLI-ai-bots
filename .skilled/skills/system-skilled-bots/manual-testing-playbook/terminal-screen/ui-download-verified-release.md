@@ -1,7 +1,7 @@
 ---
 title: "BOT-182 -- bots ui --download installs a verified release binary after a typed yes, and refuses a tampered one with nothing installed"
 description: "This scenario proves that bots ui --download, at a real terminal, names what it will download, check and install, reads a typed yes, installs the binary only when the release speaks the CLI's contract, its SHA-256 matches the release manifest and gh attestation verify ties it to the release workflow, refuses a tampered binary, a failed attestation and a missing gh with nothing installed, and refuses without a terminal."
-version: 1.0.9.0
+version: 1.0.13.0
 ---
 
 # BOT-182 -- bots ui --download installs a verified release binary after a typed yes, and refuses a tampered one with nothing installed
@@ -119,8 +119,8 @@ rm -rf "$W" && unset -f pbots download tree landed
 ### Expected
 
 - `Darwin` or `Linux`, an `expect` path with `expect: exit=0`, `contract: 2`, `target: <target>`, `manifest: exit=0` and `gh without a stand-in: none`.
-- The first download prints four offer lines: `  download <rel>/bots-ui-manifest.json and <rel>/bots-ui-<target>`, `  check its SHA-256 against the manifest and its contract against 2`, `  check its build attestation with gh attestation verify --repo MichelKerkmeester/skilled_cloud-CLI-ai-bots --signer-workflow MichelKerkmeester/skilled_cloud-CLI-ai-bots/.github/workflows/bots-ui-release.yml --source-ref refs/heads/main` and `  install it at <tree>/.../app/target/release/bots-ui`, then `bots: bots-ui 0.1.0 (contract 2, <target>) verified sha256 <64 hex>, installed at <path>` and `exit=0`.
-- `gh called with: attestation verify <private copy>/bots-ui-<target> --repo MichelKerkmeester/skilled_cloud-CLI-ai-bots --signer-workflow MichelKerkmeester/skilled_cloud-CLI-ai-bots/.github/workflows/bots-ui-release.yml --source-ref refs/heads/main`.
+- The first download prints four offer lines: `  download <rel>/bots-ui-manifest.json and <rel>/bots-ui-<target>`, `  check its SHA-256 against the manifest and its contract against 2`, `  check its build attestation with gh attestation verify --repo MichelKerkmeester/skilled_app_autonomous-cloud-bots --signer-workflow MichelKerkmeester/skilled_app_autonomous-cloud-bots/.github/workflows/bots-ui-release.yml --source-ref refs/heads/main` and `  install it at <tree>/.../app/target/release/bots-ui`, then `bots: bots-ui 0.1.0 (contract 2, <target>) verified sha256 <64 hex>, installed at <path>` and `exit=0`.
+- `gh called with: attestation verify <private copy>/bots-ui-<target> --repo MichelKerkmeester/skilled_app_autonomous-cloud-bots --signer-workflow MichelKerkmeester/skilled_app_autonomous-cloud-bots/.github/workflows/bots-ui-release.yml --source-ref refs/heads/main`.
 - `installed: bots-ui 0.1.0 contract 2`.
 - The tampered download prints the four offer lines, then `bots: ui-checksum-mismatch: <target> hashes to <hex>, the manifest says <hex>; nothing installed` and `exit=4`, `skilled2 target: absent` and `gh calls so far: 1`, since the checksum refuses before gh is asked.
 - The failing attestation prints the four offer lines, then `bots: ui-attestation-failed: gh attestation verify did not verify the binary against <signer workflow>: X Failed to verify: no attestations matched the signer workflow; nothing installed`, `exit=4` and `skilled3 target: absent`.
@@ -156,6 +156,7 @@ The offer lines, the verified line with its exit, the gh call, the installed ver
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/ui-download-verified-release.md` | Canonical per-feature execution contract |
+| [Terminal screen](../../references/feature-catalog/features--terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 

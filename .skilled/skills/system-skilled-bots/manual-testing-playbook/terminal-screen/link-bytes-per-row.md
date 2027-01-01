@@ -1,7 +1,7 @@
 ---
 title: "BOT-090 -- A long link costs one OSC 8 pair per row, not one per cell"
 description: "This scenario proves that a chat reply holding six links of about 100 characters, drawn on a terminal that takes links, reaches the terminal with every OSC 8 open matched by a close, no pair wrapping a single character, and at most one open per link row per frame, so a redraw pays a link's target once per row instead of once per cell."
-version: 1.0.7.0
+version: 1.0.12.0
 ---
 
 # BOT-090 -- A long link costs one OSC 8 pair per row, not one per cell
@@ -93,7 +93,7 @@ rm -rf "$W" && unset -f penv pbots
 ### Turn 1 -- the screen opens on the links bot
 
 - Action: open the terminal at 160 columns by 30 rows, run step 2 and wait for the first reads to land.
-- Expected: the page's first rows hold the welcome block, `pb-links · 1 bot ready` with `No run yet` under it, and the composer row reads `❯ Message pb-links`.
+- Expected: the page's first rows hold the start header — the word `bots`, its key rows and the notice `pb-links has no conversation yet. Write a message to start one.` — and the composer row reads a bare `❯`.
 
 ### Turn 2 -- the reply of six links lands and the rows redraw
 
@@ -145,6 +145,7 @@ Copy the frame with the six link rows. Copy the count line and its exit line. Na
 |---|---|
 | [manual-testing-playbook.md](../manual-testing-playbook.md) | Root directory page and scenario summary |
 | `terminal-screen/link-bytes-per-row.md` | Canonical per-feature execution contract |
+| [Terminal screen](../../references/feature-catalog/features--terminal-screen.md#terminal-screen) | Feature-catalog source describing the implementation contract |
 
 ### Implementation And Test Anchors
 
