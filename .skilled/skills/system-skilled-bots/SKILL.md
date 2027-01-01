@@ -2,7 +2,7 @@
 name: system-skilled-bots
 description: "Parent hub for file-defined headless bots and normal agent work on the server: create, run, schedule, status and cloud modes, routed by workflowMode in mode-registry.json."
 allowed-tools: [Read, Write, Edit, Bash, Grep, Glob]
-version: 0.24.5.0
+version: 0.24.6.0
 metadata:
   family: system
 ---
@@ -151,4 +151,4 @@ system-skilled-bots/
 - [`manual-testing-playbook/manual-testing-playbook.md`](manual-testing-playbook/manual-testing-playbook.md): manual scenarios of the hub, with the playbook of each mode.
 - [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md): the adapted third-party sources and their licences.
 
-The `.skilled/skills/system-skilled-bots/app` Rust crate is written and reviewed against `sk-code` through its [`sk-code-skilled`](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/732162d333e3cb34f68f074f175a33a1a78c6900/.skilled/skills/sk-code/sk-code-skilled/SKILL.md) surface, whose Rust set lives in [`references/rust/`](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/tree/732162d333e3cb34f68f074f175a33a1a78c6900/.skilled/skills/sk-code/sk-code-skilled/references/rust) and [`assets/checklists/rust-checklist/`](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/tree/732162d333e3cb34f68f074f175a33a1a78c6900/.skilled/skills/sk-code/sk-code-skilled/assets/checklists/rust-checklist). That set holds no rendering or terminal-state rules for ratatui or crossterm yet, so read [`skilled-bot-status/references/terminal-screen.md`](skilled-bot-status/references/terminal-screen.md) for how the screen draws and holds its state.
+The `.skilled/skills/system-skilled-bots/app` Rust crate is written and reviewed against `sk-code` through its [`sk-code-skilled`](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/blob/eeb0c9541b279e9cd4142474db0c1f73f09cd963/.skilled/skills/sk-code/sk-code-skilled/SKILL.md) surface, whose Rust set lives in [`references/rust/`](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/tree/eeb0c9541b279e9cd4142474db0c1f73f09cd963/.skilled/skills/sk-code/sk-code-skilled/references/rust) and [`assets/checklists/rust-checklist/`](https://github.com/MichelKerkmeester/skilled_harness-for-spec-driven-loops/tree/eeb0c9541b279e9cd4142474db0c1f73f09cd963/.skilled/skills/sk-code/sk-code-skilled/assets/checklists/rust-checklist). That set holds no rendering or terminal-state rules for ratatui or crossterm yet, so read [`skilled-bot-status/references/terminal-screen.md`](skilled-bot-status/references/terminal-screen.md) for how the screen draws and holds its state.
